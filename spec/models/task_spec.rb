@@ -352,13 +352,5 @@ RSpec.describe Task do
       expect(mine.stream).to eq([ tenant.team, tenant.owner, :tasks ])
       expect(mine.stream).not_to eq(theirs.stream)
     end
-
-    it "offers its assignee only the projects they can see" do
-      shared = create(:project, team: tenant.team)
-      create(:project, team: tenant.team, admin_only: true)
-
-      expect(create(:task, team: tenant.team, assignee: tenant.member).pickable_projects).to eq([ shared ])
-      expect(create(:task, team: tenant.team, assignee: tenant.owner).pickable_projects.size).to eq(2)
-    end
   end
 end

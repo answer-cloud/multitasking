@@ -1,0 +1,42 @@
+<%# What an open row shows under its title. Fetched by the row's frame, so %>
+<%# there is always somebody signed in to ask the policy about. %>
+<div class="checklist__panel">
+  <% if task.link %>
+    <p class="checklist__open"><%= open_link(task) %></p>
+  <% end %>
+
+  <% if task.notes.present? %>
+    <div class="checklist__notes"><%= simple_format(task.notes) %></div>
+  <% end %>
+
+  <%# A task that is already an agent's conversation opens that instead. %>
+  <% unless task.app_link? %>
+    <div class="checklist__actions">
+      <% Task::AGENTS.each do |agent| %>
+        <%= hand_off_button(task, agent) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <dl class="checklist__facts">
+    <dt>Project</dt>
+    <dd><%= render "tasks/project_picker", task: task, projects: projects %></dd>
+    <dt>Added</dt>
+    <dd><%= time_ago_in_words(task.created_at) %> ago<%= " by #{task.created_by.name}" if task.created_by %></dd>
+    <% if task.last_activity_at > task.created_at + 1.minute %>
+      <dt>Last heard</dt>
+      <dd><%= time_ago_in_words(task.last_activity_at) %> ago</dd>
+    <% end %>
+  </dl>
+
+  <div class="checklist__actions">
+    <% if policy(task).update? %>
+      <%= link_to "Edit", edit_task_path(task), class: "btn-link" %>
+      <%= render "tasks/low_priority_toggle", task: task %>
+    <% end %>
+    <% if policy(task).destroy? %>
+      <%= button_to "Delete", task, method: :delete, class: "btn-link btn-link--danger",
+            form: { data: { turbo_confirm: "Delete this task for good?" } } %>
+    <% end %>
+  </div>
+</div>

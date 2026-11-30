@@ -10,7 +10,7 @@ class TasksController < ApplicationController
     done = policy_scope(scoped_tasks).assigned_to(Current.user).done.search(params[:q])
     @days = done.days_done
     @day = day
-    @page = paginate(done.done_on(@day).recently_done)
+    @page = paginate(done.done_on(@day).recently_done.includes(project: :latest_linked_task))
     @summaries = summaries_for(@page.map { |task| task.completed_at.to_date }.uniq)
     set_month_chart
   end
@@ -114,7 +114,7 @@ class TasksController < ApplicationController
     done = policy_scope(scoped_tasks).assigned_to(Current.user).done
     @month = Date.current.all_month
     @month_days = done.where(completed_at: @month.first.beginning_of_day..@month.last.end_of_day)
-      .includes(:project).order(:completed_at)
+      .includes(project: :latest_linked_task).order(:completed_at)
       .group_by { |task| task.completed_at.to_date }
     @best_day_ever = done.days_done.values.max.to_i
   end
