@@ -266,14 +266,30 @@ def codex_task(input)
   }
 end
 
+# Tries once more when the app is slow to answer, because a hook that gives up
+# quietly loses the task and nobody is told. A connection that never opened
+# sent nothing, so that is always safe to send again. One that opened and then
+# went quiet may have been saved: sending it again is safe only with an
+# `external_id`, which makes the second post update the first. Without one
+# (`assign`) it could put the same task on somebody's list twice.
 def deliver(task, settings)
   uri = URI.join(settings[:url], "/inbox/tasks")
   request = Net::HTTP::Post.new(uri, "Content-Type" => "application/json",
                                      "Authorization" => "Bearer #{settings[:token]}")
   request.body = JSON.generate(task)
+  attempts = 0
 
-  Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 2, read_timeout: 3) do |http|
-    http.request(request)
+  begin
+    attempts += 1
+    Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 2, read_timeout: 3) do |http|
+      http.request(request)
+    end
+  rescue Net::OpenTimeout
+    retry if attempts < 2
+    raise
+  rescue Net::ReadTimeout
+    retry if attempts < 2 && !task[:external_id].to_s.empty?
+    raise
   end
 end
 
