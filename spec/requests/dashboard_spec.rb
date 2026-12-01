@@ -136,10 +136,10 @@ RSpec.describe "Dashboard" do
 
   it "links a pushed task back to its conversation in the agent's app" do
     tenant = create_tenant
-    create(:task, team: tenant.team, assignee: tenant.owner, source: "claude", url: "claude://code/continue?session=local_abc-123")
+    task = create(:task, team: tenant.team, assignee: tenant.owner, source: "claude", url: "claude://code/continue?session=local_abc-123")
     sign_in tenant.owner
 
-    get dashboard_path
+    get task_panel_path(task)
 
     expect(response.body).to include('href="claude://code/continue?session=local_abc-123"')
     expect(response.body).to include("Open in Claude ↗")

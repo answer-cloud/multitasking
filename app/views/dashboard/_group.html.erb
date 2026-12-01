@@ -6,6 +6,6 @@
     <%= render "projects/hiding_toggle", project: project, hidden: false if project %>
   </div>
   <ul class="checklist">
-    <%= render partial: "tasks/task", collection: tasks, as: :task, locals: { projects: projects } %>
+    <%= render partial: "tasks/task", collection: tasks, as: :task %>
   </ul>
 </section>

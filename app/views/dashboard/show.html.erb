@@ -25,7 +25,7 @@
     </div>
     <%= render "tasks/columns", labels: %w[Task From Age], starred: true %>
     <ul class="checklist" id="priorities" data-checklist-target="list" data-controller="sortable">
-      <%= render partial: "tasks/task", collection: @priorities, as: :task, locals: { projects: @projects } %>
+      <%= render partial: "tasks/task", collection: @priorities, as: :task %>
     </ul>
   </section>
 
@@ -37,14 +37,14 @@
       <%# No dragging here: a place in one project's list is no place in the whole. %>
       <div class="task-groups" data-checklist-target="list" data-controller="grouped">
         <ul class="checklist" id="tasks" hidden></ul>
-        <template data-grouped-target="template"><%= render "dashboard/group", project: nil, tasks: [], projects: [] %></template>
+        <template data-grouped-target="template"><%= render "dashboard/group", project: nil, tasks: [] %></template>
         <% @groups.each do |project, tasks| %>
-          <%= render "dashboard/group", project: project, tasks: tasks, projects: @projects %>
+          <%= render "dashboard/group", project: project, tasks: tasks %>
         <% end %>
       </div>
     <% else %>
       <ul class="checklist" id="tasks" data-checklist-target="list" data-controller="sortable">
-        <%= render partial: "tasks/task", collection: @tasks, as: :task, locals: { projects: @projects } %>
+        <%= render partial: "tasks/task", collection: @tasks, as: :task %>
       </ul>
     <% end %>
 
@@ -63,7 +63,7 @@
     </div>
     <%= render "tasks/columns", labels: %w[Task From Age], starred: true %>
     <ul class="checklist" id="low_priorities" data-checklist-target="list" data-controller="sortable">
-      <%= render partial: "tasks/task", collection: @low_priorities, as: :task, locals: { projects: @projects } %>
+      <%= render partial: "tasks/task", collection: @low_priorities, as: :task %>
     </ul>
   </section>
 

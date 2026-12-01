@@ -1,0 +1,6 @@
+<% content_for :title, @task.headline %>
+
+<%# The frame the row holds open for it. See tasks/_task. %>
+<%= turbo_frame_tag dom_id(@task, :panel), target: "_top" do %>
+  <%= render "tasks/panel", task: @task, projects: visible_projects.alphabetical %>
+<% end %>
