@@ -10,6 +10,7 @@ class ConnectionsController < ApplicationController
   def show
     authorize current_team, :show?, policy_class: TeamPolicy
     @slack = current_team.slack_connections.find_by(user: current_user)
+    @grants = Current.user.oauth_grants.connected.includes(:oauth_client).order(:created_at)
   end
 
   def update

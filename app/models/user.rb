@@ -53,6 +53,8 @@ class User < ApplicationRecord
                               dependent: :destroy, inverse_of: :invited_by
   has_many :impersonation_events, dependent: :destroy
   has_many :slack_connections, dependent: :destroy
+  # The apps that may ask what this person got done. See McpController.
+  has_many :oauth_grants, dependent: :destroy
   has_many :performed_impersonations, class_name: "ImpersonationEvent",
                                       foreign_key: :admin_id, dependent: :destroy,
                                       inverse_of: :admin
