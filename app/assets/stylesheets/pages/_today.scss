@@ -39,16 +39,73 @@
   }
 }
 
-// The box stays in reach while you scroll the list: it sticks to the top of
-// the window on the page's own paper, so rows slide under it rather than
+// The box stays in reach while you scroll the list: its bar sticks to the top
+// of the window on the page's own paper, so rows slide under it rather than
 // showing through.
-.today .quick-add {
+.today__bar {
+  --bar-gap: var(--space-3);
+
   position: sticky;
   top: 0;
   z-index: 20;
+  display: flex;
+  align-items: flex-start;
   margin-bottom: var(--space-8);
   padding-block: var(--space-3);
   background-color: var(--paper);
+
+  @include sm { --bar-gap: var(--space-4); }
+
+  .quick-add {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+}
+
+// The brand and today's tally, which the masthead carries until it scrolls
+// away. Shown only while the bar is stuck, or the page would open with two.
+// As tall as the field beside it, so the word sits on the field's centre line.
+//
+// It opens sideways rather than appearing, so the field gives up its room
+// gradually: a grid column can be animated from nothing to the width of what
+// is in it, which a width cannot. The gap is the brand's own margin, not the
+// bar's, so it closes with it. Hidden, it is out of the tab order too — but
+// only once it has finished closing.
+.today__brand {
+  display: grid;
+  grid-template-columns: 0fr;
+  flex: none;
+  height: calc(var(--text-lg) + var(--space-6));
+  margin-inline-end: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-columns var(--bar-slide), margin-inline-end var(--bar-slide),
+              opacity var(--bar-slide), visibility 0s linear 220ms;
+
+  --bar-slide: 220ms ease-out;
+}
+
+.today__brand-inner {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.today__bar.is-stuck .today__brand {
+  grid-template-columns: 1fr;
+  margin-inline-end: var(--bar-gap);
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+// On a phone the word would cost the field a third of its line, so the bright
+// number stands for the brand alone. The word is still read out.
+.today__brand-word {
+  @include below-sm { @include visually-hidden; }
 }
 
 .today__section + .today__section { margin-top: var(--space-9); }

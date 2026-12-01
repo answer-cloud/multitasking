@@ -98,6 +98,12 @@ module TasksHelper
   # a colleague's list never moves your own number.
   def done_count_selector(user) = %([data-done-count="#{user&.id}"])
 
+  # What you finished today, for the brand. Kept for the request, because the
+  # brand is drawn twice on your list: in the masthead and in the sticky bar.
+  def done_today_count
+    @done_today_count ||= current_team.tasks.assigned_to(Current.user).done_today.count
+  end
+
   def greeting(user)
     hour = Time.current.hour
     part = if hour < 5 then "Burning the midnight oil"

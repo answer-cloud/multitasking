@@ -16,7 +16,14 @@
     <p class="today__summary"><%= list_summary(@person, @priorities.size + @tasks.size + @low_priorities.size, @done_today.size) %></p>
   <% end %>
 
-  <%= render "tasks/quick_add", task: @new_task %>
+  <%# The masthead scrolls away and the box does not. Once the box sticks, %>
+  <%# the brand and your tally ride along with it. %>
+  <div class="today__bar" data-controller="stuck">
+    <%= link_to dashboard_path, class: "masthead__brand today__brand" do %>
+      <span class="today__brand-inner"><span class="today__brand-word">Done</span> <span class="tally numeric" data-done-count="<%= Current.user.id %>"><%= done_today_count %></span></span>
+    <% end %>
+    <%= render "tasks/quick_add", task: @new_task %>
+  </div>
 
   <%# Hidden until something is in it; the star on any row puts it here. %>
   <section class="today__section priorities" aria-labelledby="priorities_heading">
