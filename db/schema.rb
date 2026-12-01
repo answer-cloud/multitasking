@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_20_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_100000) do
     t.index ["team_id"], name: "index_memberships_on_team_id"
     t.index ["user_id", "team_id"], name: "index_memberships_on_user_id_and_team_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "oauth_clients", force: :cascade do |t|
+    t.string "client_id", null: false
+    t.string "name", null: false
+    t.string "redirect_uris", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_oauth_clients_on_client_id", unique: true
+  end
+
+  create_table "oauth_grants", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "oauth_client_id", null: false
+    t.string "redirect_uri", null: false
+    t.string "code_challenge", null: false
+    t.string "code_digest"
+    t.datetime "code_expires_at"
+    t.string "access_token_digest"
+    t.datetime "access_expires_at"
+    t.string "refresh_token_digest"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["access_token_digest"], name: "index_oauth_grants_on_access_token_digest", unique: true, where: "(access_token_digest IS NOT NULL)"
+    t.index ["code_digest"], name: "index_oauth_grants_on_code_digest", unique: true, where: "(code_digest IS NOT NULL)"
+    t.index ["oauth_client_id"], name: "index_oauth_grants_on_oauth_client_id"
+    t.index ["refresh_token_digest"], name: "index_oauth_grants_on_refresh_token_digest", unique: true, where: "(refresh_token_digest IS NOT NULL)"
+    t.index ["user_id"], name: "index_oauth_grants_on_user_id"
   end
 
   create_table "projects", force: :cascade do |t|
@@ -239,6 +267,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_100000) do
   add_foreign_key "impersonation_events", "users", column: "admin_id"
   add_foreign_key "memberships", "teams"
   add_foreign_key "memberships", "users"
+  add_foreign_key "oauth_grants", "oauth_clients"
+  add_foreign_key "oauth_grants", "users"
   add_foreign_key "projects", "teams"
   add_foreign_key "projects", "users", column: "created_by_id"
   add_foreign_key "slack_connections", "teams"

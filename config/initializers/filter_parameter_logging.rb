@@ -8,3 +8,8 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
+
+# The line "Redirected to …" is logged too. When an app is connected the
+# address carries a one-time code (Oauth::AuthorizationsController), and a log
+# is no place for it, short-lived as it is.
+Rails.application.config.filter_redirect += [ /[?&]code=/ ]

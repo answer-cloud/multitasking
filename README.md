@@ -265,6 +265,22 @@ only the messages they pin or paste, and keeps their token encrypted. Slack sign
 every event and `Slack::EventsController` refuses anything unsigned or older
 than five minutes.
 
+## Asking what you did (MCP)
+
+`/mcp` is a Model Context Protocol server with one read-only tool,
+`what_i_did`: the tasks the signed-in person ticked off on a day, or over a run
+of days, in every team they are on. Paste the address into Claude, ChatGPT,
+Claude Code or Codex — the Connections page has the steps — and ask "what did
+I do yesterday?" in any chat.
+
+There is no token to copy and nothing to configure. The app finds
+`/.well-known/oauth-protected-resource`, registers itself, and sends the person
+to a consent page here; `OauthGrant` holds what they agreed to, as digests only.
+It is OAuth 2.1 with PKCE and no client secrets. Access tokens last an hour and
+refresh tokens change on every use. Each person disconnects their own apps on
+the Connections page. A day is cut in the team's time zone
+(**Team settings**), because there is no browser to ask.
+
 ## Credentials and configuration
 
 The split is deliberate:

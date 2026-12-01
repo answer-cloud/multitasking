@@ -69,6 +69,24 @@ Rails.application.routes.draw do
     resources :tasks, only: :create
   end
 
+  # Claude, ChatGPT and Codex ask what you got done here. Bearer token, no
+  # session, no CSRF — see McpController.
+  resource :mcp, only: %i[show create], controller: :mcp
+
+  # How those apps get that token: they read the two documents, register,
+  # send you to the consent page, and trade its code in. See OauthGrant.
+  get ".well-known/oauth-protected-resource(/mcp)", to: "oauth/metadata#protected_resource", as: :oauth_protected_resource
+  get ".well-known/oauth-authorization-server", to: "oauth/metadata#authorization_server"
+
+  scope :oauth, module: :oauth, as: :oauth do
+    get "authorize", to: "authorizations#new", as: :authorize
+    post "authorize", to: "authorizations#create"
+    post "register", to: "clients#create", as: :register
+    post "token", to: "tokens#create", as: :token
+    # Disconnecting an app, from the connections page.
+    resources :grants, only: :destroy
+  end
+
   resources :teams, only: %i[new create edit update destroy] do
     resource :switch, only: :create, module: :teams, as: :switch
     resources :members, only: %i[index update destroy], module: :teams
