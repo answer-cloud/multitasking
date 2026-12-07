@@ -270,8 +270,8 @@ than five minutes.
 `/mcp` is a Model Context Protocol server with one read-only tool,
 `what_i_did`: the tasks the signed-in person ticked off on a day, or over a run
 of days, in every team they are on. Paste the address into Claude, ChatGPT,
-Claude Code or Codex — the Connections page has the steps — and ask "what did
-I do yesterday?" in any chat.
+Claude Code, Codex or Antigravity — the Connections page has the steps — and
+ask "what did I do yesterday?" in any chat.
 
 There is no token to copy and nothing to configure. The app finds
 `/.well-known/oauth-protected-resource`, registers itself, and sends the person

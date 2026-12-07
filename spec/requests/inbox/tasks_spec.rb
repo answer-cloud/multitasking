@@ -53,6 +53,12 @@ RSpec.describe "Inbox: tasks pushed in by other tools" do
       expect(tenant.team.tasks.last.link).to eq("codex://threads/019a2b3c")
     end
 
+    it "takes tasks from the Antigravity hook as Antigravity's" do
+      push({ title: "Review Antigravity: tests", source: "antigravity", external_id: "conversation-1" })
+
+      expect(tenant.team.tasks.last.source_label).to eq("Antigravity")
+    end
+
     it "does not let a hook pretend it was typed" do
       push({ title: "Disguised", source: "typed" })
 

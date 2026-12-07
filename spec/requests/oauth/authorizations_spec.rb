@@ -64,6 +64,15 @@ RSpec.describe "Connecting an app" do
       expect(OauthClient.find_by(client_id: response.parsed_body["client_id"]).redirect_uris).to eq([ "https://chatgpt.example/cb" ])
     end
 
+    # The two addresses Antigravity's docs say it sends people back to: one
+    # for the app on your machine, one for its remote agents.
+    it "accepts Antigravity's own callbacks" do
+      uris = [ "https://antigravity.google/oauth-callback", "https://antigravity.google.com/oauth/callback" ]
+      post oauth_register_path, params: { client_name: "Google Antigravity", redirect_uris: uris }, as: :json
+
+      expect(response).to have_http_status(:created)
+    end
+
     it "lets a command-line app listen on this machine" do
       post oauth_register_path, params: { redirect_uris: [ "http://localhost:53124/callback" ] }, as: :json
 

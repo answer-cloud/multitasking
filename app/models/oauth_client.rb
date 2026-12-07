@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# An app somebody connects to their account — Claude, ChatGPT, Codex — so it
-# can ask what they got done. See McpController.
+# An app somebody connects to their account — Claude, ChatGPT, Codex,
+# Antigravity — so it can ask what they got done. See McpController.
 #
 # Apps register themselves (Oauth::ClientsController) and nobody vets them, so
 # a client's name is only what it calls itself. What can be trusted is where it

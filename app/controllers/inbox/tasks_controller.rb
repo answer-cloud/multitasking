@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Inbox
-  # Where other tools push tasks in: Claude Code and Codex hooks today, and the
-  # Chrome extension and email later. Slack has its own door; see
+  # Where other tools push tasks in: Claude Code, Codex and Antigravity hooks
+  # today, and the Chrome extension and email later. Slack has its own door; see
   # Slack::EventsController.
   #
   # There is no session here. The caller proves who it is with a person's

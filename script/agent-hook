@@ -1,8 +1,8 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Sends a task to the Multitasking inbox when Claude Code or Codex finishes a
-# turn or needs you.
+# Sends a task to the Multitasking inbox when Claude Code, Codex or
+# Antigravity finishes a turn or needs you.
 #
 #   Claude Code (~/.claude/settings.json), on Stop, Notification, and
 #   PreToolUse for AskUserQuestion and ExitPlanMode:
@@ -10,6 +10,9 @@
 #
 #   Codex (~/.codex/config.toml):
 #     notify = ["/path/to/script/agent-hook", "codex"]   # JSON arrives as the last argument
+#
+#   Antigravity (~/.gemini/config/hooks.json), on Stop:
+#     script/agent-hook antigravity     # hook JSON arrives on stdin
 #
 #   Putting a task on somebody's list, from a terminal or from Claude (see
 #   script/assign-skill.md):
@@ -266,6 +269,67 @@ def codex_task(input)
   }
 end
 
+# Antigravity's transcript is one JSON step per line. What you typed is a
+# USER_INPUT step wrapped in <USER_REQUEST>, with the app's own metadata after
+# it; what the agent said is the `content` of a PLANNER_RESPONSE.
+def antigravity_request(step)
+  text = step["content"].to_s
+  (text[%r{<USER_REQUEST>(.*?)</USER_REQUEST>}m, 1] || text).strip
+end
+
+def antigravity_prompt(entries)
+  entries.each do |entry|
+    next unless entry["type"] == "USER_INPUT"
+
+    text = antigravity_request(entry)
+    return text unless text.empty?
+  end
+  nil
+end
+
+def antigravity_reply(entries)
+  entries.reverse_each
+         .select { |entry| entry["type"] == "PLANNER_RESPONSE" }
+         .map { |entry| entry["content"].to_s }
+         .find { |text| !text.strip.empty? }
+end
+
+# Stop fires every time the agent's loop ends. Two of those are not a turn
+# for you to review: you pressed stop yourself, so you are already there; or
+# another hook has told the agent to carry on.
+ANTIGRAVITY_NOT_DONE = %w[USER_CANCELED].freeze
+
+def antigravity_turn_over?(input)
+  input["hookEventName"] == "Stop" && !ANTIGRAVITY_NOT_DONE.include?(input["terminationReason"]) &&
+    input["continuationActive"] != true
+end
+
+# The folder the agent runs commands in, which is empty when the conversation
+# has no workspace; then the first workspace folder, if there is one.
+def antigravity_cwd(input)
+  input["cwd"].to_s.empty? ? Array(input["workspacePaths"]).first : input["cwd"]
+end
+
+def antigravity_task(input)
+  return unless antigravity_turn_over?(input)
+
+  cwd = antigravity_cwd(input)
+  project = project_name(cwd)
+  entries = transcript_entries(input["transcriptPath"])
+  prompt = antigravity_prompt(entries) || input["lastUserInput"]
+  asked = without_pastes(prompt)
+  topic = asked.empty? ? "conversation in #{project}" : summary(asked)
+
+  {
+    source: "antigravity",
+    external_id: input["conversationId"],
+    title: "Review Antigravity: #{topic}",
+    directory: repository(cwd),
+    prompt: one_line(prompt),
+    notes: notes(input["error"], antigravity_reply(entries), asked, cwd)
+  }
+end
+
 # Tries once more when the app is slow to answer, because a hook that gives up
 # quietly loses the task and nobody is told. A connection that never opened
 # sent nothing, so that is always safe to send again. One that opened and then
@@ -339,6 +403,7 @@ begin
     case agent
     when "claude" then claude_task(JSON.parse($stdin.read))
     when "codex" then codex_task(JSON.parse(ARGV.last))
+    when "antigravity" then antigravity_task(JSON.parse($stdin.read))
     end
 
   deliver(task, settings) if task

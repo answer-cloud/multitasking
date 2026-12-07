@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# How to plug Claude Code, Codex and Slack into the team's inbox.
+# How to plug Claude Code, Codex, Antigravity and Slack into the team's inbox.
 #
 # The token is your own: it is what puts a hook's tasks on your list rather
 # than a colleague's. It only lets a hook add tasks to this team, which you
