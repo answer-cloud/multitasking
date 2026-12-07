@@ -67,8 +67,10 @@ gem "aws-actionmailer-ses", "~> 1.0"
 gem "aws-sdk-s3", require: false
 gem "image_processing", "~> 2.3"
 # image_processing 2 no longer brings libvips' Ruby binding with it, and Active
-# Storage needs it both to resize pictures and to read their size.
-gem "ruby-vips", "~> 2.3"
+# Storage needs it both to resize pictures and to read their size. Not loaded
+# at boot: it opens libvips the moment it is required, and a machine without
+# libvips must still start. Active Storage requires it when it needs it.
+gem "ruby-vips", "~> 2.3", require: false
 
 # ---------------------------------------------------------------------------
 # Observability
