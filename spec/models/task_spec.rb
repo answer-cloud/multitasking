@@ -103,6 +103,7 @@ RSpec.describe Task do
     it "drops the hook's review prefix and keeps everything else" do
       expect(build(:task, title: "Review Claude: Fix the login bug").headline).to eq("Fix the login bug")
       expect(build(:task, title: "Review Codex: Add dark mode").headline).to eq("Add dark mode")
+      expect(build(:task, title: "Review Antigravity: Ship it").headline).to eq("Ship it")
       expect(build(:task, title: "Claude needs you: Pick a font").headline).to eq("Claude needs you: Pick a font")
       expect(build(:task, title: "Review the deck").headline).to eq("Review the deck")
     end

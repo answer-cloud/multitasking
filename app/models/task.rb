@@ -8,9 +8,9 @@
 # page.
 #
 # A task is typed or spoken into the app, or pushed in by another tool — a
-# Claude Code or Codex hook, a 📌 in Slack, later Chrome and email. Pushed
-# tasks carry an `external_id`, so a second ping about the same session moves
-# the task back to the top instead of adding a duplicate.
+# Claude Code, Codex or Antigravity hook, a 📌 in Slack, later Chrome and
+# email. Pushed tasks carry an `external_id`, so a second ping about the same
+# session moves the task back to the top instead of adding a duplicate.
 # == Schema Information
 #
 # Table name: tasks
@@ -58,15 +58,16 @@ class Task < ApplicationRecord
   include TenantScoped
 
   SOURCES = {
-    "typed"  => "Typed",
-    "voice"  => "Spoken",
-    "tab"    => "Tab",
-    "claude" => "Claude",
-    "codex"  => "Codex",
-    "chrome" => "Chrome",
-    "slack"  => "Slack",
-    "email"  => "Email",
-    "social" => "Social"
+    "typed"       => "Typed",
+    "voice"       => "Spoken",
+    "tab"         => "Tab",
+    "claude"      => "Claude",
+    "codex"       => "Codex",
+    "antigravity" => "Antigravity",
+    "chrome"      => "Chrome",
+    "slack"       => "Slack",
+    "email"       => "Email",
+    "social"      => "Social"
   }.freeze
 
   # The sources a signed-in person can pick from inside the app: the quick-add
@@ -80,12 +81,14 @@ class Task < ApplicationRecord
   APP_LINK = %r{\A(?:claude://code/continue\?session=local_[\w-]+|codex://threads/[\w-]+)\z}
 
   # The agents a task can be handed to from its row. See #agent_link.
+  # Antigravity reports in like the other two but is not here: its links are
+  # not documented, so there is no new-session link to build or open.
   AGENTS = %w[claude codex].freeze
 
   # What script/agent-hook puts in front of a finished session's title. The
   # list shows the agent's logo there instead; see TasksHelper#task_title.
   # "Claude needs you:" stays, because it says something the logo cannot.
-  REVIEW_PREFIX = /\AReview (?:Claude|Codex): /
+  REVIEW_PREFIX = /\AReview (?:Claude|Codex|Antigravity): /
 
   # Long enough for a whole first prompt from an agent session, which is
   # what its task is called. The list shows titles in full, never cut.

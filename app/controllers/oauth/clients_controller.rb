@@ -2,8 +2,9 @@
 
 module Oauth
   # Where an app introduces itself before it sends anybody to sign in (dynamic
-  # client registration, RFC 7591). Claude, ChatGPT and Codex all do this by
-  # themselves, which is why connecting takes nothing but one address.
+  # client registration, RFC 7591). Claude, ChatGPT, Codex and Antigravity all
+  # do this by themselves, which is why connecting takes nothing but one
+  # address.
   #
   # Open to anybody, so registering earns nothing: a client can only ask a
   # signed-in person for permission, on a page that says where the answer goes.

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# How Claude, ChatGPT and Codex ask what you got done: a Model Context Protocol
-# server with one read-only tool.
+# How Claude, ChatGPT, Codex and Antigravity ask what you got done: a Model
+# Context Protocol server with one read-only tool.
 #
 # One address speaking JSON-RPC, answered in plain JSON. No streams and no
 # server-side session — every call is one question and one answer, which is
