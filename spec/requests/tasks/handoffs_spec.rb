@@ -51,6 +51,17 @@ RSpec.describe "Handing a task to an agent" do
     expect(titles).to eq("tests" => true, "Read the thread" => true, "Fix the login bug" => false)
   end
 
+  it "leads an Antigravity task with its logo as a silent image" do
+    create(:task, team: tenant.team, assignee: tenant.member, title: "Review Antigravity: ship it", source: "antigravity")
+
+    get dashboard_path
+
+    title = Nokogiri::HTML(response.body).css(".checklist__title").find { |node| node.text == "ship it" }
+    logo = title.at_css(".source-logo img")
+    expect(logo["src"]).to match(%r{/assets/sources/antigravity-\w+\.svg})
+    expect(logo["alt"]).to eq("")
+  end
+
   # The redirect leaves this app for a custom scheme, so only the two links the
   # model builds may come out of it — never one named in the request.
   it "refuses an agent it does not know" do
