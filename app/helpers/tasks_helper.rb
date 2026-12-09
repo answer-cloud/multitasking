@@ -156,14 +156,26 @@ module TasksHelper
     Rails.root.join("app/assets/images/sources/#{source}.svg").read.strip.html_safe
   }.freeze
 
+  # Logos shown as an image rather than inlined. Antigravity's, from its press
+  # kit, is drawn with a mask and blurs that point at each other by id; inlined
+  # on every row, those ids would repeat and the colours could break. It is in
+  # full colour already, so it has nothing to take from the text.
+  IMAGE_LOGOS = %w[antigravity].freeze
+
   # A task's title, led by its source's logo where it has one. The logo is
   # decoration: the source column already names it, so it says nothing to a
   # screen reader.
   def task_title(task)
-    logo = SOURCE_LOGOS[task.source]
+    logo = source_logo(task.source)
     return task.headline unless logo
 
     safe_join([ tag.span(logo, class: "source-logo"), task.headline ])
+  end
+
+  def source_logo(source)
+    return image_tag("sources/#{source}.svg", alt: "") if IMAGE_LOGOS.include?(source)
+
+    SOURCE_LOGOS[source]
   end
 
   # Where the work came from, in plain words. Colour belongs to the project.
@@ -172,8 +184,8 @@ module TasksHelper
     tag.span(task.with_agent? ? "With #{task.handed_to_name}" : task.source_label, class: "source")
   end
 
-  # Starts a new Claude or Codex session on the task. A real form posted
-  # without Turbo: see Tasks::HandoffsController for why.
+  # Starts a new Claude, Codex or Antigravity session on the task. A real form
+  # posted without Turbo: see Tasks::HandoffsController for why.
   def hand_off_button(task, agent)
     button_to "Complete on #{Task::SOURCES.fetch(agent)} ↗", task_handoff_path(task),
       params: { agent: agent }, class: "btn btn--sm", form: { data: { turbo: false } }
