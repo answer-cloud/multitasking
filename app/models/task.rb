@@ -76,9 +76,12 @@ class Task < ApplicationRecord
   IN_APP_SOURCES = %w[typed voice tab].freeze
 
   # The deep links that open a conversation back up in the Claude or Codex
-  # desktop app. Exactly these two shapes and no other custom scheme: a
-  # browser hands an unknown scheme to whichever app claims it.
-  APP_LINK = %r{\A(?:claude://code/continue\?session=local_[\w-]+|codex://threads/[\w-]+)\z}
+  # desktop app, or Antigravity at the project a conversation is in: it has
+  # no link to the conversation itself. Exactly these shapes and no other
+  # custom scheme: a browser hands an unknown scheme to whichever app claims
+  # it. Antigravity's takes a project and nothing else, because the same link
+  # with a prompt would type that prompt in for you.
+  APP_LINK = %r{\A(?:claude://code/continue\?session=local_[\w-]+|codex://threads/[\w-]+|antigravity://open\?project=[\w-]+)\z}
 
   # The agents a task can be handed to from its row. See #agent_link.
   AGENTS = %w[claude codex antigravity].freeze

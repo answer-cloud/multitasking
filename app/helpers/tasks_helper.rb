@@ -140,8 +140,9 @@ module TasksHelper
   # new tab so the list stays put. Task#link is nil for anything that is not a
   # web link, so this renders nothing rather than a dangerous href.
   #
-  # An app link opens the Claude or Codex conversation instead. It gets no
-  # target: there is no page to open, and a new tab would be left blank.
+  # An app link opens the Claude or Codex conversation, or the Antigravity
+  # project, instead. It gets no target: there is no page to open, and a new
+  # tab would be left blank.
   def open_link(task, label = nil, css: "btn-link", **options)
     return if task.link.nil?
     return link_to(label || "Open in #{task.app_name} ↗", task.link, class: css, **options) if task.app_link?
