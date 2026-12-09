@@ -72,13 +72,17 @@ RSpec.describe Task do
     end
 
     # The one exception: a link back to the conversation in the Claude or
-    # Codex app, in exactly the shape each app opens.
-    it "accepts links back to a Claude session or a Codex thread, and no other app link" do
+    # Codex app, or to its project in Antigravity, in exactly the shape each
+    # app opens.
+    it "accepts links back to a Claude session, a Codex thread or an Antigravity project, and no other app link" do
       expect(build(:task, url: "claude://code/continue?session=local_cc0dd8fb-2cc7")).to be_valid
       expect(build(:task, url: "codex://threads/019a2b3c-4d5e")).to be_valid
+      expect(build(:task, url: "antigravity://open?project=ac125bf3-40cc-479f-8918-510fc503e788")).to be_valid
 
       expect(build(:task, url: "claude://code/new?q=rm+-rf")).not_to be_valid
       expect(build(:task, url: "codex://threads/abc?prompt=hi")).not_to be_valid
+      expect(build(:task, url: "antigravity://open?prompt=rm+-rf")).not_to be_valid
+      expect(build(:task, url: "antigravity://open?project=ac125bf3&prompt=hi")).not_to be_valid
       expect(build(:task, url: "slack://open")).not_to be_valid
     end
   end
@@ -89,6 +93,7 @@ RSpec.describe Task do
 
       expect(task.link).to eq("codex://threads/019a2b3c")
       expect(task.app_name).to eq("Codex")
+      expect(build(:task, url: "antigravity://open?project=ac125bf3").app_name).to eq("Antigravity")
     end
 
     it "is nil for a url written around the validation" do
