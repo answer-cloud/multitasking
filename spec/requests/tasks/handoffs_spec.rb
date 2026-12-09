@@ -22,6 +22,13 @@ RSpec.describe "Handing a task to an agent" do
     expect(response.location).to eq("codex://threads/new?path=%2Fcode%2Fstorefront&prompt=Fix+the+login+bug")
   end
 
+  it "sends the browser to Antigravity with the task typed in" do
+    post task_handoff_path(task), params: { agent: "antigravity" }
+
+    expect(response.location).to eq("antigravity://open?prompt=Fix+the+login+bug")
+    expect(task.reload.handed_to).to eq("antigravity")
+  end
+
   it "notes who has it, and shows it in the row" do
     post task_handoff_path(task), params: { agent: "claude" }
 
@@ -30,14 +37,14 @@ RSpec.describe "Handing a task to an agent" do
     expect(Nokogiri::HTML(response.body).at_css("##{ActionView::RecordIdentifier.dom_id(task)} .source").text).to eq("With Claude")
   end
 
-  it "offers both agents on a task, and neither on one that is already an agent's conversation" do
+  it "offers every agent on a task, and none on one that is already an agent's conversation" do
     create(:task, team: tenant.team, assignee: tenant.member, title: "Review Claude: tests", source: "claude", url: "claude://code/continue?session=local_abc")
 
     get dashboard_path
 
     rows = Nokogiri::HTML(response.body).css(".checklist__item")
     buttons = rows.to_h { |row| [ row.at_css(".checklist__title").text, row.css("button.btn").map(&:text) ] }
-    expect(buttons["Fix the login bug"]).to eq([ "Complete on Claude ↗", "Complete on Codex ↗" ])
+    expect(buttons["Fix the login bug"]).to eq([ "Complete on Claude ↗", "Complete on Codex ↗", "Complete on Antigravity ↗" ])
     expect(buttons["tests"]).to be_empty
   end
 
@@ -62,8 +69,8 @@ RSpec.describe "Handing a task to an agent" do
     expect(logo["alt"]).to eq("")
   end
 
-  # The redirect leaves this app for a custom scheme, so only the two links the
-  # model builds may come out of it — never one named in the request.
+  # The redirect leaves this app for a custom scheme, so only the links the model
+  # builds may come out of it — never one named in the request.
   it "refuses an agent it does not know" do
     post task_handoff_path(task), params: { agent: "https://evil.example" }
 

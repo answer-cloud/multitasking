@@ -184,8 +184,8 @@ module TasksHelper
     tag.span(task.with_agent? ? "With #{task.handed_to_name}" : task.source_label, class: "source")
   end
 
-  # Starts a new Claude or Codex session on the task. A real form posted
-  # without Turbo: see Tasks::HandoffsController for why.
+  # Starts a new Claude, Codex or Antigravity session on the task. A real form
+  # posted without Turbo: see Tasks::HandoffsController for why.
   def hand_off_button(task, agent)
     button_to "Complete on #{Task::SOURCES.fetch(agent)} ↗", task_handoff_path(task),
       params: { agent: agent }, class: "btn btn--sm", form: { data: { turbo: false } }

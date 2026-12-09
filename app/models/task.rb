@@ -81,9 +81,7 @@ class Task < ApplicationRecord
   APP_LINK = %r{\A(?:claude://code/continue\?session=local_[\w-]+|codex://threads/[\w-]+)\z}
 
   # The agents a task can be handed to from its row. See #agent_link.
-  # Antigravity reports in like the other two but is not here: its links are
-  # not documented, so there is no new-session link to build or open.
-  AGENTS = %w[claude codex].freeze
+  AGENTS = %w[claude codex antigravity].freeze
 
   # What script/agent-hook puts in front of a finished session's title. The
   # list shows the agent's logo there instead; see TasksHelper#task_title.
@@ -212,12 +210,17 @@ class Task < ApplicationRecord
   # These are the apps' own "new session" links, and they differ: Claude reads
   # `q` and `folder`, Codex `prompt` and `path`. Change one only against the
   # app that reads it.
+  #
+  # Antigravity reads `prompt` and nothing that names a folder: it files work
+  # under projects of its own, by an id this app never sees. Its new
+  # conversation starts in whichever project is open there.
   def agent_link(agent)
     folder = project&.directory
 
     case agent
     when "claude" then "claude://code/new?#{{ q: agent_prompt, folder: folder }.compact.to_query}"
     when "codex" then "codex://threads/new?#{{ prompt: agent_prompt, path: folder }.compact.to_query}"
+    when "antigravity" then "antigravity://open?#{{ prompt: agent_prompt }.to_query}"
     end
   end
 

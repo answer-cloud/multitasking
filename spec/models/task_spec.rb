@@ -290,6 +290,14 @@ RSpec.describe Task do
       expect(query(link)).to eq("prompt" => "Fix the login bug\n\nOnly on Safari.", "path" => "/code/storefront")
     end
 
+    # Antigravity has no way to be told the folder, so the link does not try.
+    it "opens Antigravity with the task typed in, and no folder" do
+      link = task.agent_link("antigravity")
+
+      expect(link).to start_with("antigravity://open?")
+      expect(query(link)).to eq("prompt" => "Fix the login bug\n\nOnly on Safari.")
+    end
+
     it "leaves the folder to the app when the project has none" do
       task.update!(project: nil, notes: nil)
 

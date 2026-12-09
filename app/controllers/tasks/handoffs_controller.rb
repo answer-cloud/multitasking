@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
 module Tasks
-  # Handing a task to Claude or Codex: notes who has it, then sends the browser
-  # to the agent's app with the task typed into a new session. See
-  # Task#agent_link.
+  # Handing a task to Claude, Codex or Antigravity: notes who has it, then
+  # sends the browser to the agent's app with the task typed into a new
+  # session. See Task#agent_link.
   #
-  # The form posts without Turbo. The answer is a redirect to a claude:// or
-  # codex:// link, which a fetch cannot follow and a browser hands straight to
-  # the app, leaving the page where it was. The open dashboard hears about the
-  # change the way it hears about agent pings: a broadcast.
+  # The form posts without Turbo. The answer is a redirect to a claude://,
+  # codex:// or antigravity:// link, which a fetch cannot follow and a browser
+  # hands straight to the app, leaving the page where it was. The open
+  # dashboard hears about the change the way it hears about agent pings: a
+  # broadcast.
   class HandoffsController < ApplicationController
     before_action :set_task
 
