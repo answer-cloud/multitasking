@@ -103,6 +103,7 @@ RSpec.describe Task do
     it "drops the hook's review prefix and keeps everything else" do
       expect(build(:task, title: "Review Claude: Fix the login bug").headline).to eq("Fix the login bug")
       expect(build(:task, title: "Review Codex: Add dark mode").headline).to eq("Add dark mode")
+      expect(build(:task, title: "Review Antigravity: Ship it").headline).to eq("Ship it")
       expect(build(:task, title: "Claude needs you: Pick a font").headline).to eq("Claude needs you: Pick a font")
       expect(build(:task, title: "Review the deck").headline).to eq("Review the deck")
     end
@@ -287,6 +288,14 @@ RSpec.describe Task do
 
       expect(link).to start_with("codex://threads/new?")
       expect(query(link)).to eq("prompt" => "Fix the login bug\n\nOnly on Safari.", "path" => "/code/storefront")
+    end
+
+    # Antigravity has no way to be told the folder, so the link does not try.
+    it "opens Antigravity with the task typed in, and no folder" do
+      link = task.agent_link("antigravity")
+
+      expect(link).to start_with("antigravity://open?")
+      expect(query(link)).to eq("prompt" => "Fix the login bug\n\nOnly on Safari.")
     end
 
     it "leaves the folder to the app when the project has none" do

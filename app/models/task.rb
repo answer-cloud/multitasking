@@ -8,9 +8,9 @@
 # page.
 #
 # A task is typed or spoken into the app, or pushed in by another tool — a
-# Claude Code or Codex hook, a 📌 in Slack, later Chrome and email. Pushed
-# tasks carry an `external_id`, so a second ping about the same session moves
-# the task back to the top instead of adding a duplicate.
+# Claude Code, Codex or Antigravity hook, a 📌 in Slack, later Chrome and
+# email. Pushed tasks carry an `external_id`, so a second ping about the same
+# session moves the task back to the top instead of adding a duplicate.
 # == Schema Information
 #
 # Table name: tasks
@@ -58,15 +58,16 @@ class Task < ApplicationRecord
   include TenantScoped
 
   SOURCES = {
-    "typed"  => "Typed",
-    "voice"  => "Spoken",
-    "tab"    => "Tab",
-    "claude" => "Claude",
-    "codex"  => "Codex",
-    "chrome" => "Chrome",
-    "slack"  => "Slack",
-    "email"  => "Email",
-    "social" => "Social"
+    "typed"       => "Typed",
+    "voice"       => "Spoken",
+    "tab"         => "Tab",
+    "claude"      => "Claude",
+    "codex"       => "Codex",
+    "antigravity" => "Antigravity",
+    "chrome"      => "Chrome",
+    "slack"       => "Slack",
+    "email"       => "Email",
+    "social"      => "Social"
   }.freeze
 
   # The sources a signed-in person can pick from inside the app: the quick-add
@@ -80,12 +81,12 @@ class Task < ApplicationRecord
   APP_LINK = %r{\A(?:claude://code/continue\?session=local_[\w-]+|codex://threads/[\w-]+)\z}
 
   # The agents a task can be handed to from its row. See #agent_link.
-  AGENTS = %w[claude codex].freeze
+  AGENTS = %w[claude codex antigravity].freeze
 
   # What script/agent-hook puts in front of a finished session's title. The
   # list shows the agent's logo there instead; see TasksHelper#task_title.
   # "Claude needs you:" stays, because it says something the logo cannot.
-  REVIEW_PREFIX = /\AReview (?:Claude|Codex): /
+  REVIEW_PREFIX = /\AReview (?:Claude|Codex|Antigravity): /
 
   # Long enough for a whole first prompt from an agent session, which is
   # what its task is called. The list shows titles in full, never cut.
@@ -212,12 +213,17 @@ class Task < ApplicationRecord
   # These are the apps' own "new session" links, and they differ: Claude reads
   # `q` and `folder`, Codex `prompt` and `path`. Change one only against the
   # app that reads it.
+  #
+  # Antigravity reads `prompt` and nothing that names a folder: it files work
+  # under projects of its own, by an id this app never sees. Its new
+  # conversation starts in whichever project is open there.
   def agent_link(agent)
     folder = project&.directory
 
     case agent
     when "claude" then "claude://code/new?#{{ q: agent_prompt, folder: folder }.compact.to_query}"
     when "codex" then "codex://threads/new?#{{ prompt: agent_prompt, path: folder }.compact.to_query}"
+    when "antigravity" then "antigravity://open?#{{ prompt: agent_prompt }.to_query}"
     end
   end
 

@@ -9,4 +9,5 @@ $bp-lg: 68rem;   // 1088px — desktop and up
 @mixin lg { @media (min-width: $bp-lg) { @content; } }
 
 // For the handful of places where a max-width query genuinely reads better.
+@mixin below-sm { @media (max-width: #{$bp-sm - 0.01rem}) { @content; } }
 @mixin below-md { @media (max-width: #{$bp-md - 0.01rem}) { @content; } }

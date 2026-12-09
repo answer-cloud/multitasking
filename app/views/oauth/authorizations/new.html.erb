@@ -1,0 +1,32 @@
+<% content_for :title, "Connect #{@client.name}" %>
+
+<div class="container--narrow section">
+  <p class="eyebrow">Connect an app</p>
+  <h1>Let <%= @client.name %> see what you got done?</h1>
+
+  <p class="lede" style="margin-top: var(--space-4);">
+    It will be able to read the tasks you have ticked off — their titles, notes,
+    links and projects — in every team you are on. It cannot add, change or
+    delete anything, and it cannot see anybody else’s list.
+  </p>
+
+  <%# The name is only what the app calls itself. The address is the part that cannot be faked. %>
+  <p class="muted" style="margin-top: var(--space-4);">
+    Signed in as <%= Current.user.email %>. You will be sent back to
+    <strong><%= URI.parse(@redirect_uri).host %></strong>. Only carry on if you
+    started this from an app you trust. You can disconnect it at any time under
+    Connect agents.
+  </p>
+
+  <%# No Turbo: the answer is a redirect to another site, which a Turbo fetch cannot follow. %>
+  <%= form_with url: oauth_authorize_path, class: "form", style: "margin-top: var(--space-6);", data: { turbo: false } do %>
+    <% %i[client_id redirect_uri response_type code_challenge code_challenge_method state].each do |name| %>
+      <%= hidden_field_tag name, params[name], id: nil %>
+    <% end %>
+
+    <div class="form-actions">
+      <%= button_tag "Allow", name: "decision", value: "allow", class: "btn btn--primary" %>
+      <%= button_tag "Cancel", name: "decision", value: "deny", class: "btn btn--ghost" %>
+    </div>
+  <% end %>
+</div>

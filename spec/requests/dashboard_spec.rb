@@ -194,6 +194,21 @@ RSpec.describe "Dashboard" do
     expect(response.body).to include(%(Done <span class="tally numeric" data-done-count="#{tenant.owner.id}">1</span>))
   end
 
+  it "carries the brand and your own tally in the bar that sticks, never the tally of whose list it is" do
+    tenant = create_tenant
+    create(:task, :done, team: tenant.team, assignee: tenant.owner)
+    create_list(:task, 2, :done, team: tenant.team, assignee: tenant.member)
+    sign_in tenant.owner
+
+    get person_path(tenant.team.memberships.find_by!(user: tenant.member))
+
+    # The brand is yours wherever it is drawn. A colleague's count stays over
+    # their own jar, so a stream about their list cannot move your number.
+    bar = Nokogiri::HTML(response.body).at_css(".today__bar .today__brand")
+    expect(bar.text.squish).to eq("Done 1")
+    expect(bar.at_css(".tally")["data-done-count"]).to eq(tenant.owner.id.to_s)
+  end
+
   it "names the talk shortcut the way the keyboard does" do
     tenant = create_tenant
     sign_in tenant.owner

@@ -15,6 +15,7 @@ import ModalController from "./modal_controller"
 import QuickAddController from "./quick_add_controller"
 import RichTextEditorController from "./rich_text_editor_controller"
 import SortableController from "./sortable_controller"
+import StuckController from "./stuck_controller"
 import TabsController from "./tabs_controller"
 import ToggleController from "./toggle_controller"
 
@@ -34,6 +35,7 @@ application.register("modal", ModalController)
 application.register("quick-add", QuickAddController)
 application.register("rich-text-editor", RichTextEditorController)
 application.register("sortable", SortableController)
+application.register("stuck", StuckController)
 application.register("tabs", TabsController)
 application.register("toggle", ToggleController)
 

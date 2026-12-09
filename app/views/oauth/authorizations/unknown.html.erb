@@ -1,0 +1,14 @@
+<% content_for :title, "Cannot connect" %>
+
+<div class="section--tall" style="text-align: center;">
+  <p class="eyebrow">Connect an app</p>
+  <h1 class="display">Cannot connect</h1>
+  <p class="lede" style="margin-inline: auto;">
+    The app that sent you here is not one we know, or it asked to send you
+    somewhere it never registered. Nothing was shared. Try connecting again
+    from the app.
+  </p>
+  <p style="margin-top: var(--space-6);">
+    <%= link_to "Back to dashboard", dashboard_path, class: "btn btn--primary" %>
+  </p>
+</div>
