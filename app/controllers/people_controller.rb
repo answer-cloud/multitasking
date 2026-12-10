@@ -11,7 +11,7 @@ class PeopleController < ApplicationController
 
   def index
     @memberships = policy_scope(scoped_memberships.ordered.includes(:user))
-    waiting, listed = policy_scope(current_team.tasks).pending.in_order.includes(:project).partition(&:invitation_id)
+    waiting, listed = policy_scope(current_team.tasks).pending.in_order.includes(project: :latest_linked_task).partition(&:invitation_id)
 
     @pending = listed.group_by(&:assignee_id)
     @unassigned = @pending.delete(nil) || []

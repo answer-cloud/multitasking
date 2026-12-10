@@ -38,7 +38,7 @@ module Tasks
     # The stream redraws the whole done list, newest first: the one on the
     # list the task was ticked on, which is its assignee's.
     def done_today
-      policy_scope(current_team.tasks).assigned_to(@task.assignee).done_today.recently_done.includes(:project)
+      policy_scope(current_team.tasks).assigned_to(@task.assignee).done_today.recently_done.includes(project: :latest_linked_task)
     end
   end
 end

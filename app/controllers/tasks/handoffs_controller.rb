@@ -33,8 +33,7 @@ module Tasks
     end
 
     def broadcast
-      Turbo::StreamsChannel.broadcast_replace_to(*@task.stream, target: @task, partial: "tasks/task",
-                                                                locals: { task: @task, projects: @task.pickable_projects })
+      Turbo::StreamsChannel.broadcast_replace_to(*@task.stream, target: @task, partial: "tasks/task", locals: { task: @task })
     end
   end
 end

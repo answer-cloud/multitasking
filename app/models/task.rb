@@ -145,6 +145,9 @@ class Task < ApplicationRecord
   scope :unprioritized, -> { where(priority: false, low_priority: false) }
   scope :low_prioritized, -> { where(low_priority: true) }
   scope :done_today, -> { where(completed_at: Time.current.beginning_of_day..) }
+  # With somewhere to go back to: a web link or an app link, the two shapes
+  # #link hands to a view. Looser than #link, which still has the last word.
+  scope :linked, -> { where("tasks.url ~* ?", "^(https?|claude|codex)://") }
   scope :fresh_first, -> { order(last_activity_at: :desc) }
   # The order you dragged them into. Ties — every task from before dragging —
   # fall back to freshest first, which is the order they were already in.
@@ -265,10 +268,6 @@ class Task < ApplicationRecord
   # The name to show for that: the person's, or the address they were invited at.
   def owner_name = assignee&.name || invitation&.email
 
-  # The projects its row's picker offers: the ones its assignee can see. For
-  # the broadcasts, which render the row with nobody signed in.
-  def pickable_projects = team.projects.visible_to(assignee&.membership_for(team)).alphabetical.to_a
-
   # Moves the task to the top of any open copy of its assignee's list, and out
   # of the jar if it had been ticked off. A priority task stays in the
   # priority list. For tasks that arrive from outside — the inbox, Slack —
@@ -280,7 +279,7 @@ class Task < ApplicationRecord
     Turbo::StreamsChannel.broadcast_remove_to(*stream, target: self)
     Turbo::StreamsChannel.broadcast_remove_to(*stream, target: ActionView::RecordIdentifier.dom_id(self, :done))
     Turbo::StreamsChannel.broadcast_prepend_to(*stream, target: ApplicationController.helpers.task_list_id(self), partial: "tasks/task",
-                                                        locals: { task: self, projects: pickable_projects })
+                                                        locals: { task: self })
     Turbo::StreamsChannel.broadcast_update_to(*stream, targets: ApplicationController.helpers.done_count_selector(assignee),
                                                        html: team.tasks.assigned_to(assignee).done_today.count.to_s)
   end

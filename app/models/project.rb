@@ -50,6 +50,16 @@ class Project < ApplicationRecord
 
   belongs_to :created_by, class_name: "User", optional: true
   has_many :tasks, dependent: :nullify
+  # The task most recently heard from that has somewhere to go back to — where
+  # work on the project last happened. Ones with no link, like a spoken task,
+  # are skipped for the next one down.
+  #
+  # An association rather than a method so a list can preload it: one query
+  # for every project on the page, and one row each. DISTINCT ON is what keeps
+  # it to one row — without it a preload would fetch every linked task the
+  # projects ever had.
+  has_one :latest_linked_task, -> { linked.select("DISTINCT ON (tasks.project_id) tasks.*").order(:project_id, last_activity_at: :desc) },
+          class_name: "Task", inverse_of: :project
 
   validates :name, presence: true, length: { maximum: 120 }
   validates :directory, length: { maximum: 1_000 },
@@ -81,16 +91,6 @@ class Project < ApplicationRecord
   # every one from before colours — gets one from its id. Stored as nil, so
   # do not query on the column: read it through here.
   def color = super || COLORS[id.to_i % COLORS.size]
-
-  # The task most recently heard from that has somewhere to go back to — where
-  # work on the project last happened. Ones with no link, like a spoken task,
-  # are skipped for the next one down. Remembered, so a list with many rows
-  # from one project asks once.
-  def latest_linked_task
-    return @latest_linked_task if defined?(@latest_linked_task)
-
-    @latest_linked_task = tasks.where.not(url: [ nil, "" ]).fresh_first.detect(&:link)
-  end
 
   # The other names a project answers to, as the form shows them: "Slater,
   # Slater Sweet". Mostly for voice, which hears what it likes.
