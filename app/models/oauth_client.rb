@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # An app somebody connects to their account — Claude, ChatGPT, Codex,
-# Antigravity — so it can ask what they got done. See McpController.
+# Antigravity — so it can ask what they got done, and add to their list. See
+# McpController.
 #
 # Apps register themselves (Oauth::ClientsController) and nobody vets them, so
 # a client's name is only what it calls itself. What can be trusted is where it
@@ -38,6 +39,19 @@ class OauthClient < ApplicationRecord
   # The registered address this one matches, or nil. Exact, never a prefix: a
   # looser match is how a code ends up at somebody else's server.
   def registered(redirect_uri) = redirect_uris.find { |uri| uri == redirect_uri.to_s }
+
+  # Where a task it adds says it came from. Only a label, from the name the app
+  # gave itself, so it decides nothing; an app nobody recognises is an
+  # assistant.
+  def source
+    case name
+    when /chatgpt|openai/i then "chatgpt"
+    when /codex/i then "codex"
+    when /antigravity|gemini/i then "antigravity"
+    when /claude/i then "claude"
+    else "assistant"
+    end
+  end
 
   private
 
