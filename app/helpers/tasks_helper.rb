@@ -150,11 +150,12 @@ module TasksHelper
     link_to label || "Open ↗", task.link, class: css, target: "_blank", rel: "noopener noreferrer", **options
   end
 
-  # The sources whose logo leads a task's title. Codex wears OpenAI's. The
-  # files come from thesvg.org and are ours, so they are safe to inline, and
-  # inline is what lets OpenAI's black mark take the text colour in dark mode.
-  SOURCE_LOGOS = %w[claude codex slack].index_with { |source|
-    Rails.root.join("app/assets/images/sources/#{source}.svg").read.strip.html_safe
+  # The sources whose logo leads a task's title. Codex and ChatGPT both wear
+  # OpenAI's. The files come from thesvg.org and are ours, so they are safe to
+  # inline, and inline is what lets OpenAI's black mark take the text colour in
+  # dark mode.
+  SOURCE_LOGOS = { "claude" => "claude", "codex" => "codex", "chatgpt" => "codex", "slack" => "slack" }.transform_values { |file|
+    Rails.root.join("app/assets/images/sources/#{file}.svg").read.strip.html_safe
   }.freeze
 
   # Logos shown as an image rather than inlined. Antigravity's, from its press

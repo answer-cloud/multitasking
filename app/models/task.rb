@@ -8,9 +8,10 @@
 # page.
 #
 # A task is typed or spoken into the app, or pushed in by another tool — a
-# Claude Code, Codex or Antigravity hook, a 📌 in Slack, later Chrome and
-# email. Pushed tasks carry an `external_id`, so a second ping about the same
-# session moves the task back to the top instead of adding a duplicate.
+# Claude Code, Codex or Antigravity hook, a 📌 in Slack, an assistant asked
+# through the connector (McpController), later Chrome and email. Pushed tasks
+# carry an `external_id`, so a second ping about the same session moves the
+# task back to the top instead of adding a duplicate.
 # == Schema Information
 #
 # Table name: tasks
@@ -64,6 +65,8 @@ class Task < ApplicationRecord
     "claude"      => "Claude",
     "codex"       => "Codex",
     "antigravity" => "Antigravity",
+    "chatgpt"     => "ChatGPT",
+    "assistant"   => "Assistant",
     "chrome"      => "Chrome",
     "slack"       => "Slack",
     "email"       => "Email",

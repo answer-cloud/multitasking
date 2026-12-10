@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
-# One person's say-so that one app may read what they got done.
+# One person's say-so that one app may read what they got done, and add tasks.
 #
 # A grant starts as a one-time code handed to the app through the person's
 # browser, and becomes an access token and a refresh token when the app trades
 # the code in (Oauth::TokensController). Deleting the row is disconnecting.
 #
 # It belongs to the person and not to a team: "what did I do" does not care
-# which team the work was for. It unlocks nothing by itself — WorkLog reads
-# through the person's memberships, so leaving a team ends the app's view of it.
+# which team the work was for. It unlocks nothing by itself — WorkLog and
+# Tasks::AddFromChat go through the person's memberships, so leaving a team
+# ends the app's view of it and its way onto its lists.
 #
 # Only digests are stored. The code and the tokens are shown once, to the app,
 # and a copy of this table lets nobody in.

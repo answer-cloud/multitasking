@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe "MCP: asking what you got done" do
+RSpec.describe "MCP: asking what you got done, and adding tasks" do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:tenant) { create_tenant }
@@ -78,12 +78,14 @@ RSpec.describe "MCP: asking what you got done" do
       expect(response.body).to be_empty
     end
 
-    it "lists one tool, marked as read-only so an assistant need not ask before using it" do
+    it "lists its two tools, marking only the one that reads as read-only" do
       rpc("tools/list")
 
-      tools = response.parsed_body.dig("result", "tools")
-      expect(tools.pluck("name")).to eq([ "what_i_did" ])
-      expect(tools.first.dig("annotations", "readOnlyHint")).to be(true)
+      tools = response.parsed_body.dig("result", "tools").index_by { |tool| tool["name"] }
+      expect(tools.keys).to eq(%w[what_i_did add_task])
+      expect(tools["what_i_did"].dig("annotations", "readOnlyHint")).to be(true)
+      expect(tools["add_task"].dig("annotations", "readOnlyHint")).to be(false)
+      expect(tools["add_task"].dig("inputSchema", "required")).to eq([ "title" ])
     end
 
     it "says so when asked for a method or a tool it does not have" do
@@ -223,6 +225,117 @@ RSpec.describe "MCP: asking what you got done" do
       ask
 
       expect(said).not_to include("Draft the announcement", "Layoffs")
+    end
+  end
+
+  describe "adding a task" do
+    def add(arguments) = rpc("tools/call", { name: "add_task", arguments: arguments })
+
+    def failed? = response.parsed_body.dig("result", "isError")
+
+    it "puts it on the person's own list, marked with the app it came from" do
+      chatgpt = connected_as(member, client: create(:oauth_client, name: "ChatGPT"))
+
+      rpc("tools/call", { name: "add_task", arguments: { title: "Reply to Sam", notes: "About the invoice.", url: "https://example.com/1" } },
+          with: chatgpt)
+
+      task = tenant.team.tasks.last
+      expect(task).to have_attributes(title: "Reply to Sam", notes: "About the invoice.", url: "https://example.com/1",
+                                      assignee: member, created_by: member, source: "chatgpt", completed_at: nil)
+      expect(failed?).to be(false)
+      expect(said).to eq("Added “Reply to Sam” to your list in #{tenant.team.name}.")
+    end
+
+    it "labels a task from Claude as Claude's, and one from an app it does not know as an assistant's" do
+      add(title: "From Claude")
+      expect(tenant.team.tasks.last.source).to eq("claude")
+
+      helper = connected_as(member, client: create(:oauth_client, name: "Some Helper"))
+      rpc("tools/call", { name: "add_task", arguments: { title: "From a helper" } }, with: helper)
+      expect(tenant.team.tasks.last.source).to eq("assistant")
+    end
+
+    it "puts it on a colleague's list, and files it under a project" do
+      create(:project, team: tenant.team, name: "Storefront")
+
+      add(title: "Check the navbar", assignee: tenant.owner.name, project: "storefront")
+
+      task = tenant.team.tasks.last
+      expect(task.assignee).to eq(tenant.owner)
+      expect(task.project.name).to eq("Storefront")
+      expect(said).to include("#{tenant.owner.name}’s list", "under Storefront")
+    end
+
+    it "refuses a name that picks out nobody, and says who there is" do
+      expect { add(title: "Check the navbar", assignee: "Nobody Atall") }.not_to change(Task, :count)
+
+      expect(failed?).to be(true)
+      expect(said).to include("Nobody on #{tenant.team.name}", tenant.owner.name)
+    end
+
+    it "refuses a project it does not know, and a title that is blank" do
+      expect { add(title: "Check the navbar", project: "Nope") }.not_to change(Task, :count)
+      expect(failed?).to be(true)
+
+      expect { add(title: "  ") }.not_to change(Task, :count)
+      expect(failed?).to be(true)
+    end
+
+    it "refuses a link that is not a web link" do
+      expect { add(title: "Click me", url: "javascript:alert(1)") }.not_to change(Task, :count)
+
+      expect(failed?).to be(true)
+    end
+
+    it "goes to the team named, or else the one the person last had open" do
+      other = create_tenant
+      create(:membership, user: member, team: other.team, role: :member)
+      member.update!(last_team: other.team)
+
+      add(title: "To the last one")
+      expect(other.team.tasks.last.title).to eq("To the last one")
+
+      add(title: "To the named one", team: tenant.team.name.upcase)
+      expect(tenant.team.tasks.last.title).to eq("To the named one")
+    end
+
+    it "never adds to a team the person is not on, or names one" do
+      other = create_tenant
+
+      expect { add(title: "Sneaky", team: other.team.name) }.not_to change(Task, :count)
+
+      expect(failed?).to be(true)
+      expect(said).to include("Their teams are: #{tenant.team.name}.")
+    end
+
+    it "never assigns to somebody on another team" do
+      other = create_tenant
+
+      expect { add(title: "Sneaky", assignee: other.member.email) }.not_to change(Task, :count)
+    end
+
+    it "never files under a project kept to admins, for a member" do
+      create(:project, team: tenant.team, name: "Layoffs", admin_only: true)
+
+      expect { add(title: "Draft it", project: "Layoffs") }.not_to change(Task, :count)
+
+      expect(said).not_to include("Its projects are: Layoffs")
+    end
+
+    it "lets an admin give it to somebody invited who has not joined yet" do
+      invitation = create(:team_invitation, team: tenant.team, email: "pat@example.com")
+
+      rpc("tools/call", { name: "add_task", arguments: { title: "Welcome pack", assignee: "pat@example.com" } },
+          with: connected_as(tenant.owner))
+
+      expect(tenant.team.tasks.last.invitation).to eq(invitation)
+      expect(said).to include("pat@example.com’s list", "It is theirs when they accept.")
+    end
+
+    it "does not let a member reach an invitation" do
+      create(:team_invitation, team: tenant.team, email: "pat@example.com")
+
+      expect { add(title: "Welcome pack", assignee: "pat@example.com") }.not_to change(Task, :count)
     end
   end
 end
