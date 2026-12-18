@@ -9,11 +9,11 @@
 <div class="today"
      data-controller="checklist hidden-projects"
      data-hidden-projects-ids-value="<%= hidden_ids.to_json %>"
-     data-checklist-count-value="<%= @done_today.size %>"
+     data-checklist-count-value="<%= @tally %>"
      data-checklist-faces-value="<%= TasksHelper::INBOX_ZERO_FACES.to_json %>"
      data-action="turbo:before-stream-render@document->checklist#holdStream turbo:submit-end->checklist#settled">
   <%= page_title list_title(@person), eyebrow: own ? today_label : link_to("Team", people_path) do %>
-    <p class="today__summary"><%= list_summary(@person, @priorities.size + @tasks.size + @low_priorities.size, @done_today.size) %></p>
+    <p class="today__summary"><%= list_summary(@person, @priorities.size + @tasks.size + @low_priorities.size, @tally) %></p>
   <% end %>
 
   <%# The masthead scrolls away and the box does not. Once the box sticks, %>
@@ -78,7 +78,7 @@
     <div class="today__head">
       <h2 id="done_today_heading">
         Done today
-        <span class="tally numeric" id="jar_count" data-checklist-target="count" data-done-count="<%= @person.id %>"><%= @done_today.size %></span>
+        <span class="tally numeric" id="jar_count" data-checklist-target="count" data-done-count="<%= @person.id %>"><%= @tally %></span>
       </h2>
       <button type="button" class="btn-link today__sound"
               data-checklist-target="sound" data-action="checklist#toggleSound"

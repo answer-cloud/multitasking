@@ -14,7 +14,7 @@ module Tasks
       @task.complete! unless @task.done?
 
       respond_to do |format|
-        format.turbo_stream { @done_today = done_today }
+        format.turbo_stream { load_jar }
         format.html { redirect_to dashboard_path, status: :see_other }
       end
     end
@@ -24,7 +24,7 @@ module Tasks
       @task.reopen! if @task.done?
 
       respond_to do |format|
-        format.turbo_stream { @done_today = done_today }
+        format.turbo_stream { load_jar }
         format.html { redirect_back fallback_location: dashboard_path, status: :see_other }
       end
     end
@@ -35,10 +35,12 @@ module Tasks
       @task = policy_scope(current_team.tasks).find(params[:task_id])
     end
 
-    # The stream redraws the whole done list, newest first: the one on the
-    # list the task was ticked on, which is its assignee's.
-    def done_today
-      policy_scope(current_team.tasks).assigned_to(@task.assignee).done_today.recently_done.includes(:project)
+    # The stream redraws the whole done list, newest first, and its tally: the
+    # ones on the list the task was ticked on, which is its assignee's.
+    def load_jar
+      list = policy_scope(current_team.tasks).assigned_to(@task.assignee)
+      @done_today = list.done_today.recently_done.includes(:project)
+      @tally = list.done_tally
     end
   end
 end

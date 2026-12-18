@@ -129,6 +129,19 @@ RSpec.describe "Inbox: tasks pushed in by other tools" do
       expect(tenant.team.tasks.first.title).to eq("Claude needs you: first")
     end
 
+    it "counts every ping after the first toward the day's tally" do
+      3.times { push({ title: "Review Claude: first", source: "claude", external_id: "session-1" }) }
+
+      expect(tenant.team.tasks.sole.pings.count).to eq(2)
+      expect(tenant.team.tasks.assigned_to(tenant.member).done_tally).to eq(2)
+    end
+
+    it "counts nothing for a task pushed without an id, which is never pinged again" do
+      2.times { push({ title: "Read the RFC", source: "chrome" }) }
+
+      expect(TaskPing.count).to eq(0)
+    end
+
     it "reopens a task that was already ticked off, and marks it fresh" do
       task = create(:task, :done, :quiet, team: tenant.team, source: "codex", external_id: "thread-9")
 
@@ -186,6 +199,13 @@ RSpec.describe "Inbox: tasks pushed in by other tools" do
       2.times { push({ title: "Review Claude: Fix the login bug", source: "claude", external_id: "session-1", prompt: "Fix the login bug" }) }
 
       expect(tenant.team.tasks.count).to eq(1)
+    end
+
+    # Taking the task over is the session's first ping, not a second one.
+    it "counts only the session's pings after it took the task over" do
+      2.times { push({ title: "Review Claude: Fix the login bug", source: "claude", external_id: "session-1", prompt: "Fix the login bug" }) }
+
+      expect(task.pings.count).to eq(1)
     end
 
     it "is not taken over by the other agent" do

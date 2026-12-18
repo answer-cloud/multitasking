@@ -1,6 +1,8 @@
-<%# One bar a day for the month, one block a task, in its project's colour. The
-    scale tops out at the best day ever, so a good day this month looks as good
-    as it was, not as good as this month allows. %>
+<%# One bar a day for the month, one block each time a task counted, in its
+    project's colour: once when it was finished, and once more for each time an
+    agent pinged about it again (Task.done_tally). The scale tops out at the best day
+    ever, so a good day this month looks as good as it was, not as good as this
+    month allows. %>
 <% counts = days.transform_values(&:size) %>
 <% month_best = counts.values.max.to_i %>
 <% top = [ best_day_ever, month_best, 1 ].max %>
