@@ -23,7 +23,8 @@ module Inbox
   # A caller that sends an `external_id` (a Claude session, a Codex thread)
   # gets one task per id. A second ping updates that task, moves it back to the
   # top and reopens it, because "the agent needs you again" is news even if you
-  # ticked it off an hour ago.
+  # ticked it off an hour ago. Each such ping also counts toward the day's done
+  # tally, as a TaskPing: the session took another turn of work.
   #
   # A caller that sends a `directory` — the repository an agent was working
   # in — gets the task filed under that folder's project, made on the spot if
@@ -41,13 +42,11 @@ module Inbox
 
     def create
       task = find_or_build_task
-      task.assign_attributes(pushed_attributes)
-      task.completed_at = nil
-      task.last_activity_at = Time.current
-      task.put_on_top if task.persisted?
-      task.project ||= named_project || projects.claim_directory(params[:directory])
+      pinged_again = pinged_again?(task)
+      refresh(task)
 
       if task.save
+        task.pings.create!(team: @team) if pinged_again
         task.broadcast_arrival
         render_saved(task)
       else
@@ -56,6 +55,20 @@ module Inbox
     end
 
     private
+
+    # Not the ping that makes the task, nor the one that takes over a task
+    # handed to the agent: only a session's second ping onwards. Asked before
+    # the task takes this ping's id.
+    def pinged_again?(task) = task.persisted? && task.external_id_in_database.present?
+
+    # What this ping says, on top, open, and filed if it can be.
+    def refresh(task)
+      task.assign_attributes(pushed_attributes)
+      task.completed_at = nil
+      task.last_activity_at = Time.current
+      task.put_on_top if task.persisted?
+      task.project ||= named_project || projects.claim_directory(params[:directory])
+    end
 
     # The assignee's name goes back so the caller can say whose list it is on.
     def render_saved(task)

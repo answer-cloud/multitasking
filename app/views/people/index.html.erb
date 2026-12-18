@@ -17,7 +17,7 @@
       <p class="person__counts">
         <span class="numeric"><%= tasks.size %></span> to do
         <span aria-hidden="true">·</span>
-        <span class="numeric"><%= @done_today.fetch(membership.user_id, 0) %></span> done today
+        <span class="numeric"><%= @tallies.fetch(membership.user_id, 0) %></span> done today
       </p>
 
       <% if tasks.any? %>

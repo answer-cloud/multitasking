@@ -194,6 +194,19 @@ RSpec.describe "Dashboard" do
     expect(response.body).to include(%(Done <span class="tally numeric" data-done-count="#{tenant.owner.id}">1</span>))
   end
 
+  it "adds each time an agent pinged about a task again to the brand and the jar" do
+    tenant = create_tenant
+    create(:task, :done, team: tenant.team, assignee: tenant.owner)
+    session = create(:task, team: tenant.team, assignee: tenant.owner, source: "claude", external_id: "session-1")
+    2.times { session.pings.create!(team: tenant.team) }
+    sign_in tenant.owner
+
+    get dashboard_path
+
+    expect(response.body).to include(%(Done <span class="tally numeric" data-done-count="#{tenant.owner.id}">3</span>))
+    expect(Nokogiri::HTML(response.body).at_css("#jar_count").text).to eq("3")
+  end
+
   it "carries the brand and your own tally in the bar that sticks, never the tally of whose list it is" do
     tenant = create_tenant
     create(:task, :done, team: tenant.team, assignee: tenant.owner)

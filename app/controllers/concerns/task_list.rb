@@ -29,10 +29,12 @@ module TaskList
     load_done_today
   end
 
-  # What went in the person's jar today, and Claude's note on the team's day
+  # What went in the person's jar today, how much that counts for once an
+  # agent's pings are added (Task.done_tally), and Claude's note on the team's day
   # — written at 9pm, so nil for most of it.
   def load_done_today
     @done_today = list_of(@person).done_today.recently_done.includes(:project)
+    @tally = list_of(@person).done_tally
     @summary = policy_scope(current_team.daily_summaries).find_by(day: Date.current)
   end
 

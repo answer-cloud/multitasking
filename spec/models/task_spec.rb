@@ -125,6 +125,57 @@ RSpec.describe Task do
     end
   end
 
+  describe "the done tally" do
+    let(:tenant) { create_tenant }
+    let(:team) { tenant.team }
+    let(:session) { create(:task, team: team, assignee: tenant.member, source: "claude", external_id: "session-1") }
+
+    it "counts each task finished today, and each time an agent pinged about one again" do
+      create(:task, :done, team: team, assignee: tenant.member)
+      2.times { session.pings.create!(team: team) }
+
+      expect(team.tasks.assigned_to(tenant.member).done_tally).to eq(3)
+    end
+
+    it "counts a pinged task once more when it is ticked off too" do
+      session.pings.create!(team: team)
+      session.complete!
+
+      expect(team.tasks.done_tally).to eq(2)
+    end
+
+    it "leaves out pings from before today" do
+      session.pings.create!(team: team, created_at: 1.day.ago)
+
+      expect(team.tasks.done_tally).to eq(0)
+    end
+
+    # The tally starts from a team's tasks, so another team's pings are not
+    # there to count.
+    it "never counts another team's pings" do
+      other = create_tenant
+      create(:task, team: other.team, source: "claude", external_id: "session-1").pings.create!(team: other.team)
+
+      expect(team.tasks.done_tally).to eq(0)
+    end
+
+    it "adds up each person's pings and finished tasks separately" do
+      session.pings.create!(team: team)
+      create(:task, :done, team: team, assignee: tenant.owner)
+      create(:task, :done, team: team, assignee: tenant.owner)
+
+      expect(team.tasks.done_tallies).to eq(tenant.member.id => 1, tenant.owner.id => 2)
+    end
+
+    it "counts each ping on the day it came in" do
+      create(:task, :done, team: team, completed_at: 2.days.ago)
+      session.pings.create!(team: team, created_at: 2.days.ago)
+      session.pings.create!(team: team)
+
+      expect(team.tasks.days_tallied).to eq(2.days.ago.to_date => 2, Date.current => 1)
+    end
+  end
+
   describe "finishing and reopening" do
     let(:task) { create(:task, :quiet) }
 
