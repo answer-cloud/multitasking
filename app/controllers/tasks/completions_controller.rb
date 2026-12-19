@@ -39,7 +39,7 @@ module Tasks
     # ones on the list the task was ticked on, which is its assignee's.
     def load_jar
       list = policy_scope(current_team.tasks).assigned_to(@task.assignee)
-      @done_today = list.done_today.recently_done.includes(:project)
+      @done_today = list.done_today.recently_done.includes(project: :latest_linked_task)
       @tally = list.done_tally
     end
   end

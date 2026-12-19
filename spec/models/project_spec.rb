@@ -148,6 +148,36 @@ RSpec.describe Project do
     end
   end
 
+  describe "the latest linked task" do
+    let(:project) { create(:project, team: team) }
+
+    it "is the one most recently heard from that has a link, skipping newer ones without" do
+      create(:task, team: team, project: project, url: "https://example.com/old", last_activity_at: 2.days.ago)
+      latest = create(:task, team: team, project: project, url: "claude://code/continue?session=local_abc", last_activity_at: 1.hour.ago)
+      create(:task, team: team, project: project, url: nil, last_activity_at: 1.minute.ago)
+
+      expect(project.latest_linked_task).to eq(latest)
+    end
+
+    it "is nil when none of its tasks has a link" do
+      create(:task, team: team, project: project, url: nil)
+
+      expect(project.latest_linked_task).to be_nil
+    end
+
+    it "preloads as one row for each project, never every linked task they have had" do
+      other = create(:project, team: team)
+      create_list(:task, 3, team: team, project: project, url: "https://example.com/a")
+      newest = create(:task, team: team, project: other, url: "https://example.com/b")
+      create(:task, team: team, project: other, url: "https://example.com/c", last_activity_at: 1.day.ago)
+
+      loaded = team.projects.includes(:latest_linked_task).index_by(&:id)
+
+      expect(loaded[project.id].association(:latest_linked_task)).to be_loaded
+      expect(loaded[other.id].latest_linked_task).to eq(newest)
+    end
+  end
+
   describe "deleting" do
     it "keeps its tasks, unfiled" do
       project = create(:project, team: team)

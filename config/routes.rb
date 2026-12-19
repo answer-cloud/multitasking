@@ -31,6 +31,8 @@ Rails.application.routes.draw do
     resource :priority, only: %i[create destroy], module: :tasks
     # Putting it off into the low priority list, and bringing it back.
     resource :low_priority, only: %i[create destroy], module: :tasks
+    # What its row shows once opened, fetched when it is.
+    resource :panel, only: :show, module: :tasks
     # Filing it under a project, from the picker in its row.
     resource :project, only: :update, module: :tasks
     # Dragging it up or down the list.

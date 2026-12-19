@@ -59,10 +59,10 @@ RSpec.describe "Filing a task under a project" do
     expect(theirs.reload.project).to be_nil
   end
 
-  it "offers the team's projects in each row of the list" do
+  it "offers the team's projects in the row's panel" do
     create(:project, name: "Their secret project")
 
-    get dashboard_path
+    get task_panel_path(task)
 
     expect(response.body).to include(%(<option value="#{project.id}">Storefront</option>))
     expect(response.body).not_to include("Their secret project")
