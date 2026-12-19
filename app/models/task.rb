@@ -311,7 +311,15 @@ class Task < ApplicationRecord
     Turbo::StreamsChannel.broadcast_prepend_to(*stream, target: ApplicationController.helpers.task_list_id(self), partial: "tasks/task",
                                                         locals: { task: self, projects: pickable_projects })
     Turbo::StreamsChannel.broadcast_update_to(*stream, targets: ApplicationController.helpers.done_count_selector(assignee),
-                                                       html: team.tasks.assigned_to(assignee).done_tally.to_s)
+                                                       html: assignee_tally.to_s)
+  end
+
+  # The assignee's done count for today. No browser here to say when today
+  # began, so it is cut where theirs last did, as their own page cuts it, then
+  # the team's. Midnight UTC would send a smaller number every evening in the
+  # Americas, and the next reload would put the bigger one back.
+  def assignee_tally
+    Time.use_zone(assignee.zone || team.zone) { team.tasks.assigned_to(assignee).done_tally }
   end
 
   # Drops the task into its list of things still to do at `index`, counting

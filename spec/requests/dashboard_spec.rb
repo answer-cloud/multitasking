@@ -248,6 +248,18 @@ RSpec.describe "Dashboard" do
     expect(response.body).to include(">08:30</time>")
   end
 
+  # So the counts pushed from outside a request, like an agent's ping, can
+  # cut the day where this person's browser does.
+  it "remembers the browser's time zone for the person" do
+    tenant = create_tenant
+    sign_in tenant.owner
+    cookies[:time_zone] = "America/Denver"
+
+    get dashboard_path
+
+    expect(tenant.owner.reload.zone).to eq(ActiveSupport::TimeZone["America/Denver"])
+  end
+
   it "falls back to UTC when the browser names a zone that does not exist" do
     tenant = create_tenant
     sign_in tenant.owner

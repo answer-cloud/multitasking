@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "Inbox: tasks pushed in by other tools" do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:tenant) { create_tenant }
   let(:membership) { tenant.member.membership_for(tenant.team) }
   let(:headers) { { "Authorization" => "Bearer #{membership.inbox_token}" } }
@@ -134,6 +136,20 @@ RSpec.describe "Inbox: tasks pushed in by other tools" do
 
       expect(tenant.team.tasks.sole.pings.count).to eq(2)
       expect(tenant.team.tasks.assigned_to(tenant.member).done_tally).to eq(2)
+    end
+
+    # The ping has no browser to ask what "today" is. It counts the day the
+    # person's own list counts, not the day since midnight UTC, or the number
+    # on their screen drops each evening and jumps back on the next reload.
+    it "sends the count for the person's own day, not the server's" do
+      tenant.member.update!(time_zone: "America/Denver")
+      create(:task, team: tenant.team, assignee: tenant.member, completed_at: Time.utc(2026, 12, 18, 22, 0))
+      allow(Turbo::StreamsChannel).to receive(:broadcast_update_to).and_call_original
+
+      travel_to(Time.utc(2026, 12, 19, 3, 0)) { push({ title: "Review Claude: first", source: "claude", external_id: "session-1" }) }
+
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_update_to)
+        .with(tenant.team, tenant.member, :tasks, targets: %([data-done-count="#{tenant.member.id}"]), html: "1")
     end
 
     it "counts nothing for a task pushed without an id, which is never pinged again" do
