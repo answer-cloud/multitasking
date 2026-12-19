@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -177,6 +177,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
     t.index ["team_id"], name: "index_subscriptions_on_team_id", unique: true
   end
 
+  create_table "task_pings", force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.bigint "task_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["task_id", "created_at"], name: "index_task_pings_on_task_id_and_created_at"
+    t.index ["team_id"], name: "index_task_pings_on_team_id"
+  end
+
   create_table "tasks", force: :cascade do |t|
     t.bigint "team_id", null: false
     t.bigint "created_by_id"
@@ -274,6 +282,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
   add_foreign_key "slack_connections", "teams"
   add_foreign_key "slack_connections", "users"
   add_foreign_key "subscriptions", "teams"
+  add_foreign_key "task_pings", "tasks", on_delete: :cascade
+  add_foreign_key "task_pings", "teams"
   add_foreign_key "tasks", "projects", on_delete: :nullify
   add_foreign_key "tasks", "team_invitations", column: "invitation_id", on_delete: :nullify
   add_foreign_key "tasks", "teams"

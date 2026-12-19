@@ -8,9 +8,10 @@
 # page.
 #
 # A task is typed or spoken into the app, or pushed in by another tool — a
-# Claude Code, Codex or Antigravity hook, a 📌 in Slack, later Chrome and
-# email. Pushed tasks carry an `external_id`, so a second ping about the same
-# session moves the task back to the top instead of adding a duplicate.
+# Claude Code, Codex or Antigravity hook, a 📌 in Slack, an assistant asked
+# through the connector (McpController), later Chrome and email. Pushed tasks
+# carry an `external_id`, so a second ping about the same session moves the
+# task back to the top instead of adding a duplicate.
 # == Schema Information
 #
 # Table name: tasks
@@ -64,6 +65,8 @@ class Task < ApplicationRecord
     "claude"      => "Claude",
     "codex"       => "Codex",
     "antigravity" => "Antigravity",
+    "chatgpt"     => "ChatGPT",
+    "assistant"   => "Assistant",
     "chrome"      => "Chrome",
     "slack"       => "Slack",
     "email"       => "Email",
@@ -76,9 +79,12 @@ class Task < ApplicationRecord
   IN_APP_SOURCES = %w[typed voice tab].freeze
 
   # The deep links that open a conversation back up in the Claude or Codex
-  # desktop app. Exactly these two shapes and no other custom scheme: a
-  # browser hands an unknown scheme to whichever app claims it.
-  APP_LINK = %r{\A(?:claude://code/continue\?session=local_[\w-]+|codex://threads/[\w-]+)\z}
+  # desktop app, or Antigravity at the project a conversation is in: it has
+  # no link to the conversation itself. Exactly these shapes and no other
+  # custom scheme: a browser hands an unknown scheme to whichever app claims
+  # it. Antigravity's takes a project and nothing else, because the same link
+  # with a prompt would type that prompt in for you.
+  APP_LINK = %r{\A(?:claude://code/continue\?session=local_[\w-]+|codex://threads/[\w-]+|antigravity://open\?project=[\w-]+)\z}
 
   # The agents a task can be handed to from its row. See #agent_link.
   AGENTS = %w[claude codex antigravity].freeze
@@ -101,6 +107,7 @@ class Task < ApplicationRecord
   # Set while the task waits for somebody invited to the team: it has no
   # assignee until they accept, and then it is theirs.
   belongs_to :invitation, class_name: "TeamInvitation", optional: true
+  has_many :pings, class_name: "TaskPing", dependent: :delete_all
 
   validates :title, presence: true, length: { maximum: TITLE_LIMIT }
   validates :notes, length: { maximum: 10_000 }
@@ -170,9 +177,37 @@ class Task < ApplicationRecord
   # The day is cut in the app's time zone, not the database's, so it agrees
   # with done_on and with what "today" means everywhere else.
   def self.days_done
-    day = sanitize_sql_array([ "DATE(completed_at AT TIME ZONE 'UTC' AT TIME ZONE ?)", Time.zone.tzinfo.identifier ])
+    day = local_day("tasks.completed_at")
     done.unscope(:order).group(Arel.sql(day)).order(Arel.sql("#{day} DESC")).count
   end
+
+  # How much counts as done in `during`: each task finished in it, and each
+  # time an agent pinged again about one of them in it (see TaskPing). Every
+  # done count on screen is this — the masthead, the jar, the team page, the
+  # month chart — so a ping moves them all together.
+  def self.done_tally(during = Time.current.beginning_of_day..) = done.where(completed_at: during).count + pinged_in(during).count
+
+  # The same, for each person, as { assignee_id => count }.
+  def self.done_tallies(during = Time.current.beginning_of_day..)
+    pinged = pinged_in(during).group("tasks.assignee_id").count
+    done.where(completed_at: during).group(:assignee_id).count.merge(pinged) { |_, finished, pings| finished + pings }
+  end
+
+  # The same, for each day, as { Date => count }.
+  def self.days_tallied
+    pinged = pinged_in(..Time.current).group(Arel.sql(local_day("task_pings.created_at"))).count
+    days_done.merge(pinged) { |_, finished, pings| finished + pings }
+  end
+
+  # The pings about these tasks that came in during `during`. Order and
+  # preloads are dropped: they belong to the tasks, not to a count of pings.
+  def self.pinged_in(during) = TaskPing.joins(:task).merge(unscope(:order, :includes)).where(created_at: during)
+
+  # A timestamp column's calendar day in the app's time zone, as SQL.
+  def self.local_day(column)
+    sanitize_sql_array([ "DATE(#{connection.quote_table_name(column)} AT TIME ZONE 'UTC' AT TIME ZONE ?)", Time.zone.tzinfo.identifier ])
+  end
+  private_class_method :local_day
 
   def done? = completed_at.present?
 
@@ -275,7 +310,7 @@ class Task < ApplicationRecord
     Turbo::StreamsChannel.broadcast_prepend_to(*stream, target: ApplicationController.helpers.task_list_id(self), partial: "tasks/task",
                                                         locals: { task: self })
     Turbo::StreamsChannel.broadcast_update_to(*stream, targets: ApplicationController.helpers.done_count_selector(assignee),
-                                                       html: team.tasks.assigned_to(assignee).done_today.count.to_s)
+                                                       html: team.tasks.assigned_to(assignee).done_tally.to_s)
   end
 
   # Drops the task into its list of things still to do at `index`, counting

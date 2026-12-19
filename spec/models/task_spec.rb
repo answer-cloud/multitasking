@@ -72,13 +72,17 @@ RSpec.describe Task do
     end
 
     # The one exception: a link back to the conversation in the Claude or
-    # Codex app, in exactly the shape each app opens.
-    it "accepts links back to a Claude session or a Codex thread, and no other app link" do
+    # Codex app, or to its project in Antigravity, in exactly the shape each
+    # app opens.
+    it "accepts links back to a Claude session, a Codex thread or an Antigravity project, and no other app link" do
       expect(build(:task, url: "claude://code/continue?session=local_cc0dd8fb-2cc7")).to be_valid
       expect(build(:task, url: "codex://threads/019a2b3c-4d5e")).to be_valid
+      expect(build(:task, url: "antigravity://open?project=ac125bf3-40cc-479f-8918-510fc503e788")).to be_valid
 
       expect(build(:task, url: "claude://code/new?q=rm+-rf")).not_to be_valid
       expect(build(:task, url: "codex://threads/abc?prompt=hi")).not_to be_valid
+      expect(build(:task, url: "antigravity://open?prompt=rm+-rf")).not_to be_valid
+      expect(build(:task, url: "antigravity://open?project=ac125bf3&prompt=hi")).not_to be_valid
       expect(build(:task, url: "slack://open")).not_to be_valid
     end
   end
@@ -89,6 +93,7 @@ RSpec.describe Task do
 
       expect(task.link).to eq("codex://threads/019a2b3c")
       expect(task.app_name).to eq("Codex")
+      expect(build(:task, url: "antigravity://open?project=ac125bf3").app_name).to eq("Antigravity")
     end
 
     it "is nil for a url written around the validation" do
@@ -117,6 +122,57 @@ RSpec.describe Task do
 
     it "is never quiet once it is done" do
       expect(build(:task, :done, last_activity_at: 1.month.ago)).not_to be_quiet
+    end
+  end
+
+  describe "the done tally" do
+    let(:tenant) { create_tenant }
+    let(:team) { tenant.team }
+    let(:session) { create(:task, team: team, assignee: tenant.member, source: "claude", external_id: "session-1") }
+
+    it "counts each task finished today, and each time an agent pinged about one again" do
+      create(:task, :done, team: team, assignee: tenant.member)
+      2.times { session.pings.create!(team: team) }
+
+      expect(team.tasks.assigned_to(tenant.member).done_tally).to eq(3)
+    end
+
+    it "counts a pinged task once more when it is ticked off too" do
+      session.pings.create!(team: team)
+      session.complete!
+
+      expect(team.tasks.done_tally).to eq(2)
+    end
+
+    it "leaves out pings from before today" do
+      session.pings.create!(team: team, created_at: 1.day.ago)
+
+      expect(team.tasks.done_tally).to eq(0)
+    end
+
+    # The tally starts from a team's tasks, so another team's pings are not
+    # there to count.
+    it "never counts another team's pings" do
+      other = create_tenant
+      create(:task, team: other.team, source: "claude", external_id: "session-1").pings.create!(team: other.team)
+
+      expect(team.tasks.done_tally).to eq(0)
+    end
+
+    it "adds up each person's pings and finished tasks separately" do
+      session.pings.create!(team: team)
+      create(:task, :done, team: team, assignee: tenant.owner)
+      create(:task, :done, team: team, assignee: tenant.owner)
+
+      expect(team.tasks.done_tallies).to eq(tenant.member.id => 1, tenant.owner.id => 2)
+    end
+
+    it "counts each ping on the day it came in" do
+      create(:task, :done, team: team, completed_at: 2.days.ago)
+      session.pings.create!(team: team, created_at: 2.days.ago)
+      session.pings.create!(team: team)
+
+      expect(team.tasks.days_tallied).to eq(2.days.ago.to_date => 2, Date.current => 1)
     end
   end
 

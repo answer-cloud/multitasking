@@ -265,13 +265,15 @@ only the messages they pin or paste, and keeps their token encrypted. Slack sign
 every event and `Slack::EventsController` refuses anything unsigned or older
 than five minutes.
 
-## Asking what you did (MCP)
+## Asking what you did, and adding tasks (MCP)
 
-`/mcp` is a Model Context Protocol server with one read-only tool,
-`what_i_did`: the tasks the signed-in person ticked off on a day, or over a run
-of days, in every team they are on. Paste the address into Claude, ChatGPT,
+`/mcp` is a Model Context Protocol server with two tools. `what_i_did` reads
+the tasks the signed-in person ticked off on a day, or over a run of days, in
+every team they are on. `add_task` puts a task on their list, or a
+colleague's — the way in for assistants that cannot run the hook: Claude on the
+web, Claude cloud sessions and ChatGPT. Paste the address into Claude, ChatGPT,
 Claude Code, Codex or Antigravity — the Connections page has the steps — and
-ask "what did I do yesterday?" in any chat.
+ask "what did I do yesterday?" or "add that to my list" in any chat.
 
 There is no token to copy and nothing to configure. The app finds
 `/.well-known/oauth-protected-resource`, registers itself, and sends the person

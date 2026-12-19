@@ -17,7 +17,7 @@ class PeopleController < ApplicationController
     @unassigned = @pending.delete(nil) || []
     @waiting = waiting.group_by(&:invitation_id)
     @invitations = invitations_to_show
-    @done_today = policy_scope(current_team.tasks).done_today.group(:assignee_id).count
+    @tallies = policy_scope(current_team.tasks).done_tallies
   end
 
   def show

@@ -27,6 +27,17 @@ RSpec.describe "The team page and each person's list" do
       expect(card.at_css("a.btn")["href"]).to eq(person_path(member_membership))
     end
 
+    it "counts an agent's pings in each person's done today" do
+      session = create(:task, team: tenant.team, assignee: tenant.member, source: "codex", external_id: "thread-1")
+      session.pings.create!(team: tenant.team)
+      sign_in tenant.owner
+
+      get people_path
+
+      card = Nokogiri::HTML(response.body).css(".person").find { |person| person.text.include?(tenant.member.name) }
+      expect(card.at_css(".person__counts").text.squish).to eq("1 to do · 1 done today")
+    end
+
     it "sends your own card to your dashboard" do
       sign_in tenant.owner
 

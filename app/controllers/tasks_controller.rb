@@ -111,12 +111,20 @@ class TasksController < ApplicationController
   # its blocks stack in — and the best day ever, which tops the scale. The
   # chart ignores the search: it is the whole month.
   def set_month_chart
-    done = policy_scope(scoped_tasks).assigned_to(Current.user).done
+    mine = policy_scope(scoped_tasks).assigned_to(Current.user)
     @month = Date.current.all_month
-    @month_days = done.where(completed_at: @month.first.beginning_of_day..@month.last.end_of_day)
-      .includes(project: :latest_linked_task).order(:completed_at)
-      .group_by { |task| task.completed_at.to_date }
-    @best_day_ever = done.days_done.values.max.to_i
+    @month_days = counted_by_day(mine, @month.first.beginning_of_day..@month.last.end_of_day)
+    @best_day_ever = mine.days_tallied.values.max.to_i
+  end
+
+  # { Date => [task, …] }, a task once for each time it counted: on the day it
+  # was finished, and on each day an agent pinged about it once more
+  # (Task.done_tally). So a task can show up more than once.
+  def counted_by_day(tasks, during)
+    finished = tasks.done.where(completed_at: during).includes(project: :latest_linked_task).map { |task| [ task.completed_at, task ] }
+    pinged = tasks.pinged_in(during).includes(task: { project: :latest_linked_task }).map { |ping| [ ping.created_at, ping.task ] }
+
+    (finished + pinged).sort_by(&:first).group_by { |at, _| at.to_date }.transform_values { |counted| counted.map(&:last) }
   end
 
   def build_quick_add_task

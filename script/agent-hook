@@ -310,6 +310,39 @@ def antigravity_cwd(input)
   input["cwd"].to_s.empty? ? Array(input["workspacePaths"]).first : input["cwd"]
 end
 
+# Where Antigravity keeps its conversations: the folder above the `brain`
+# folder the transcript is in, which also finds a second install's own.
+def antigravity_home(transcript_path)
+  transcript_path.to_s[%r{\A(.+)/brain/}, 1] || File.expand_path("~/.gemini/antigravity")
+end
+
+# Antigravity has no link to a conversation, only to a project, whose home
+# lists its conversations newest first. The conversation's project is in the
+# app's own summary database. Read-only, and nil for anything it cannot read:
+# a conversation with no project, or a database that has moved.
+def antigravity_link(input)
+  id = input["conversationId"].to_s
+  return unless id.match?(/\A[\w-]+\z/)
+
+  database = File.join(antigravity_home(input["transcriptPath"]), "conversation_summaries.db")
+  return unless File.exist?(database)
+
+  query = "SELECT project_id FROM conversation_summaries WHERE conversation_id = '#{id}'"
+  project = sqlite_value(database, query) || sqlite_value("file:#{database}?immutable=1", query)
+  "antigravity://open?project=#{project}" if project&.match?(/\A[\w-]+\z/)
+end
+
+# One value from a database the hook only reads. A plain read-only open can
+# fail on a database another app owns; the second try reads the file as it
+# stands, without the locks, which is all a lookup like this needs.
+def sqlite_value(database, query)
+  value = IO.popen([ "sqlite3", "-readonly", "-cmd", ".timeout 1000", database, query ],
+                   err: File::NULL, &:read).strip
+  value unless !$?.success? || value.empty?
+rescue SystemCallError
+  nil
+end
+
 def antigravity_task(input)
   return unless antigravity_turn_over?(input)
 
@@ -324,6 +357,7 @@ def antigravity_task(input)
     source: "antigravity",
     external_id: input["conversationId"],
     title: "Review Antigravity: #{topic}",
+    url: antigravity_link(input),
     directory: repository(cwd),
     prompt: one_line(prompt),
     notes: notes(input["error"], antigravity_reply(entries), asked, cwd)
