@@ -9,15 +9,15 @@
 
 <%
   ink_tokens = [
-    ["--ink",           "Body text, headings, the primary button. Warm near-black, not pure black."],
+    ["--ink",           "Body text, headings, the primary button. Near-black, a shade off pure."],
     ["--ink-secondary", "Supporting copy and descriptions. The .muted role."],
     ["--ink-tertiary",  "Labels, timestamps, placeholders. The .quiet role."]
   ]
 
   paper_tokens = [
-    ["--paper",        "The page. Warm ivory, so it reads as paper under a lamp rather than a lit screen."],
+    ["--paper",        "The page. Plain white. The greys are neutral, with no warmth in them."],
     ["--paper-sunken", "Row and button hover, code, chips, recessed panels."],
-    ["--paper-raised", "Panels, inputs, menus, the prompt — anything sitting above the page."]
+    ["--paper-raised", "Panels, inputs, menus, the composer — anything sitting above the page."]
   ]
 
   palette_tokens = [
@@ -36,16 +36,16 @@
   ]
 
   radii = [
-    ["--radius-sm",   "0.375rem", "checkboxes, chips, code, menu rows"],
-    ["--radius",      "0.625rem", "buttons, inputs, menus, alerts"],
-    ["--radius-lg",   "1rem",     "panels, cards, the prompt, modals"],
-    ["--radius-pill", "999px",    "tallies and dots"]
+    ["--radius-sm",   "0.5rem",   "chips, code, menu rows"],
+    ["--radius",      "0.75rem",  "inputs, menus, alerts"],
+    ["--radius-lg",   "1.5rem",   "panels, cards, the composer, modals"],
+    ["--radius-pill", "999px",    "buttons, the tick, tabs, tallies and dots"]
   ]
 
   line_tokens = [
     ["--rule",        "Hairline borders. The system's main separator."],
-    ["--rule-strong", "Control outlines — a button, an input, the prompt — and dashed placeholders."],
-    ["--accent",      "Clay, the one accent. The prompt, the tick, the send button, focus — little else."]
+    ["--rule-strong", "Control outlines — a button, an input, the composer — and dashed placeholders."],
+    ["--accent",      "Not a colour: the ink again. The tick, the send button, focus. Black here, white in dark mode."]
   ]
 
   state_tokens = [
@@ -55,14 +55,14 @@
   ]
 
   type_scale = [
-    ["--text-3xl",  "clamp 2.5 → 4.25rem",    "display · the dashboard title"],
-    ["--text-2xl",  "clamp 2 → 3rem",         "h1"],
-    ["--text-xl",   "clamp 1.625 → 2.125rem", "h2"],
+    ["--text-3xl",  "clamp 2.25 → 3.75rem",   "display · the dashboard title"],
+    ["--text-2xl",  "clamp 1.875 → 2.75rem",  "h1"],
+    ["--text-xl",   "clamp 1.5 → 2rem",       "h2"],
     ["--text-lg",   "clamp 1.25 → 1.5rem",    "h3 · section heads"],
-    ["--text-md",   "1.125rem",               "task titles · lede · the prompt"],
+    ["--text-md",   "1.125rem",               "task titles · lede · the composer"],
     ["--text-base", "1rem",                   "body"],
     ["--text-sm",   "0.875rem",               "tables · forms · buttons"],
-    ["--text-xs",   "0.75rem",                "mono labels"]
+    ["--text-xs",   "0.75rem",                "labels"]
   ]
 
   spacing = [
@@ -81,10 +81,10 @@
 <%= page_title "Style guide", description: "The design system, rendered from itself." %>
 
 <p class="lede">
-  Done sits beside Claude Code, so it wears the same clothes: warm ivory paper,
-  near-black ink and one clay accent. A serif for headings and for anything
-  Claude wrote, a sans for the interface, and mono for whatever a terminal
-  would print. Calm, soft-cornered, and a token for every value. Everything below is live markup using
+  Done is dressed the way OpenAI dresses ChatGPT: a white page, near-black
+  ink, neutral greys and no accent colour. One sans does all the talking.
+  Buttons are pills, the tick is a circle, and the composer is one big round
+  box. Quiet, round, and a token for every value. Everything below is live markup using
   <code>application.scss</code> — if a component changes, this page changes with it.
 </p>
 
@@ -92,10 +92,11 @@
   <li>Capitals</li>
   <li>Gradients</li>
   <li>Decorative shadow</li>
-  <li>A second accent</li>
+  <li>An accent colour</li>
   <li>Utility classes</li>
   <li class="is-yes">Hairlines</li>
-  <li class="is-yes">Serif, sans, mono</li>
+  <li class="is-yes">One sans</li>
+  <li class="is-yes">Pills</li>
   <li class="is-yes">Tokens only</li>
 </ul>
 
@@ -182,10 +183,9 @@
   <div class="sg-section__head">
     <h2>Type</h2>
     <p class="sg-section__note">
-      Three voices, each with one job. Source Serif 4 for headings and for
-      anything Claude wrote. Lexend Deca for the interface and whatever you
-      typed. The system's mono for labels, counts, ages and keys. The two
-      webfonts are variable and self-hosted. Nothing is set in capitals.
+      One voice: the reader's own system sans, for headings, the interface
+      and whatever you typed. Nothing is downloaded. Mono is kept for code and
+      keys, never for a label. Nothing is set in capitals.
     </p>
   </div>
 
@@ -209,25 +209,25 @@
         <% when "--text-sm" %>
           <p style="font-size: var(--text-sm);">Secondary interface text: table cells, field labels, button faces, alert bodies.</p>
         <% when "--text-xs" %>
-          <span class="label">A mono label · 2h · Claude</span>
+          <span class="label">A label · 2h · Claude</span>
         <% end %>
       </div>
     </div>
   <% end %>
 
-  <span class="sg-sub">Voices — three families, one job each</span>
+  <span class="sg-sub">Voices — one sans, two jobs, and mono for code</span>
   <div class="grid grid--3">
     <div>
-      <p class="display" style="font-size: var(--text-xl);">Serif</p>
-      <p class="muted" style="font-size: var(--text-sm);"><code>--font-display</code> · Source Serif 4 at 450. Headings, the day's note, the cheer.</p>
+      <p class="display" style="font-size: var(--text-xl);">Display</p>
+      <p class="muted" style="font-size: var(--text-sm);"><code>--font-display</code> · the system sans at 500, pulled tight. Headings.</p>
     </div>
     <div>
-      <p style="font-size: var(--text-xl); line-height: var(--leading-display);">Sans</p>
-      <p class="muted" style="font-size: var(--text-sm);"><code>--font-body</code> · Lexend Deca. Task titles, buttons, forms, running text.</p>
+      <p style="font-size: var(--text-xl); line-height: var(--leading-display);">Body</p>
+      <p class="muted" style="font-size: var(--text-sm);"><code>--font-body</code> · the same sans. Task titles, buttons, forms, labels, running text.</p>
     </div>
     <div>
       <p style="font-family: var(--font-mono); font-size: var(--text-xl); line-height: var(--leading-display);">Mono</p>
-      <p class="muted" style="font-size: var(--text-sm);"><code>--font-mono</code> · the system's own. Labels, counts, ages, keys, the prompt mark.</p>
+      <p class="muted" style="font-size: var(--text-sm);"><code>--font-mono</code> · the system's own. Code and keys, nothing else.</p>
     </div>
   </div>
 
@@ -239,7 +239,7 @@
     </div>
     <div>
       <p style="font-size: var(--text-md); font-weight: var(--weight-bold);">Semibold 600 — emphasis, rarely</p>
-      <p class="display" style="font-size: var(--text-lg);">Display 450 — the serif, set light</p>
+      <p class="display" style="font-size: var(--text-lg);">Display 500 — headings, pulled tight</p>
     </div>
   </div>
 
@@ -253,13 +253,13 @@
       <p class="quiet" style="margin-top: var(--space-2);">Quiet text for timestamps and counts.</p>
       <p class="numeric" style="margin-top: var(--space-3);">1,048,576 · 0.00 · 99.95</p>
       <p style="margin-top: var(--space-3);">Press <kbd>/</kbd> to type, <kbd>Esc</kbd> to stop.</p>
-      <blockquote style="margin-top: var(--space-4);">A pull quote uses the serif behind a clay rule.</blockquote>
+      <blockquote style="margin-top: var(--space-4);">A pull quote sits in grey behind a grey rule.</blockquote>
     </div>
     <div>
       <span class="sg-spec__class">.label .lede .muted<br>.quiet .numeric kbd</span>
       <p class="sg-spec__note">
         Type roles are classes, not ad-hoc styles. <code>.label</code> and
-        <code>.numeric</code> are the mono voice: dim facts and tabular
+        <code>.numeric</code> are the small print: grey facts and tabular
         figures, so a column of digits lines up. Measure is capped at
         <code>68ch</code> wherever text runs long.
       </p>
@@ -320,8 +320,8 @@
   <div class="sg-section__head">
     <h2>Buttons</h2>
     <p class="sg-section__note">
-      Soft rectangles with a hairline, in the interface sans. Hover one: it
-      darkens a step. Press one: it gives a little. Nothing hops.
+      Pills. A hairline on white for most, solid ink for the one that
+      matters. Hover one: it goes a step greyer. Press one: it gives a little.
     </p>
   </div>
 
@@ -331,15 +331,15 @@
       <button type="button" class="btn">Cancel</button>
       <button type="button" class="btn btn--ghost">Skip for now</button>
       <button type="button" class="btn btn--danger">Delete team</button>
-      <button type="button" class="btn btn--send">Add</button>
+      <button type="button" class="btn btn--send" title="Add"><span class="visually-hidden">Add</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
     </div>
     <div>
       <span class="sg-spec__class">.btn--primary<br>.btn<br>.btn--ghost<br>.btn--danger<br>.btn--send</span>
       <p class="sg-spec__note">
         One primary per page — it marks the single most important action, in
         ink. Ghost keeps a row of secondary actions from shouting. Danger
-        reserves the critical token for things that destroy data. Send is the
-        one clay button, and it lives in the prompt.
+        reserves the critical token for things that destroy data. Send is a
+        solid circle with an arrow and no words, and it lives in the composer.
       </p>
     </div>
   </div>
@@ -386,7 +386,7 @@
 <section class="sg-section" id="status">
   <div class="sg-section__head">
     <h2>Status</h2>
-    <p class="sg-section__note">Badges are mono chips on a wash, like a tag in a terminal.</p>
+    <p class="sg-section__note">Badges are small pills on a wash.</p>
   </div>
 
   <div class="sg-spec">
@@ -429,7 +429,7 @@
     <div>
       <span class="sg-spec__class">.alert--notice<br>.alert--warning<br>.alert--alert<br>.alert--info</span>
       <p class="sg-spec__note">
-        A mono mark opens each one — a tick, a bang, a cross, an arrow — so the
+        A mark opens each one — a tick, a bang, a cross, an arrow — so the
         message survives a greyscale print and a colour-blind reader. The first two dismiss —
         that is the real <code>flash</code> controller. Errors are not
         dismissible: a message telling you something went wrong should not
@@ -447,7 +447,7 @@
     <div>
       <span class="sg-spec__class">.stat__value<br>.stat__label</span>
       <p class="sg-spec__note">
-        A large serif numeral over a mono label, with tabular figures so
+        A large numeral over a small grey label, with tabular figures so
         a row of stats lines up.
       </p>
     </div>
@@ -459,8 +459,8 @@
   <div class="sg-section__head">
     <h2>Forms</h2>
     <p class="sg-section__note">
-      Focus is a clay edge and a soft clay ring, the same on an input, the
-      editor and the prompt.
+      Focus is a darker edge and a soft grey ring, the same on an input, the
+      editor and the composer.
     </p>
   </div>
 
@@ -776,7 +776,7 @@
     <div>
       <span class="sg-spec__class">page_title(…, eyebrow:)<br>.eyebrow</span>
       <p class="sg-spec__note">
-        The eyebrow is an optional mono line above the title. The dashboard
+        The eyebrow is an optional small grey line above the title. The dashboard
         uses it for the date.
       </p>
     </div>
@@ -787,18 +787,18 @@
       <div class="quick-add__row">
         <label for="sg_quick_add" class="visually-hidden">What needs doing?</label>
         <input type="text" id="sg_quick_add" class="input quick-add__input" placeholder="e.g. Ship the thing">
-        <button type="button" class="btn btn--send">Add</button>
+        <button type="button" class="btn btn--send" title="Add"><span class="visually-hidden">Add</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
       </div>
       <p class="quick-add__hint">Press <kbd>/</kbd> to type.</p>
     </div>
     <div>
       <span class="sg-spec__class">.quick-add<br>.quick-add__row<br>.quick-add__input<br>.btn--send</span>
       <p class="sg-spec__note">
-        The prompt: the box you type into in Claude Code. A clay
-        <code>&gt;</code> waits at the left and the buttons sit inside at the
-        right. The box takes the focus ring; the field inside has no edge of
-        its own. On a phone the buttons drop under the field, still inside.
-        The shortcuts sit under it in mono, where a terminal keeps them.
+        The composer: the box you type into in ChatGPT. One big round box,
+        with a microphone and a round send button inside at the right. The
+        box takes the focus ring; the field inside has no edge of its own. On
+        a phone the buttons drop under the field, still inside. The shortcuts
+        sit under it in small print.
       </p>
     </div>
   </div>
@@ -876,13 +876,13 @@
       <p class="sg-spec__note">
         Rows and the labels above them share one set of column tracks, so the
         columns run straight down the page; below md they fold under the title.
-        The project is a small mono headline over the title, not a column.
+        The project is a small grey headline over the title, not a column.
         The rest of the row is a native <code>&lt;details&gt;</code>: click
         anywhere and it opens, no JavaScript. The title underlines in the
-        accent to say so. Source and age are dim mono facts at the end of the
+        accent to say so. Source and age are small grey facts at the end of the
         line. Age is time since the task was last touched, and a
         quiet one snores. The grip on the left drags a row up or down;
-        the star on the right makes it a priority and fills with clay.
+        the star on the right makes it a priority and fills with ink.
       </p>
     </div>
   </div>
@@ -922,8 +922,8 @@
       <p class="sg-spec__note">
         Under the list, what got finished today, in the same columns and
         with the same project headline: struck through, newest first, with
-        the time each one went in. Ticked boxes here go quiet: sunken, with a
-        dim tick. <code>.tally</code> is the count on a clay wash, here and in
+        the time each one went in. Ticked circles here go quiet: sunken, with a
+        dim tick. <code>.tally</code> is the count in a grey pill, here and in
         the masthead.
       </p>
     </div>
@@ -940,8 +940,9 @@
       <span class="sg-spec__class">.day-summary</span>
       <p class="sg-spec__note">
         Claude’s note on a day, written at 9pm in the team’s zone. Over the
-        dashboard’s done list and under each day on the done pile. Claude
-        wrote it, so it is set in the serif, behind a clay rule.
+        dashboard’s done list and under each day on the done pile. It is
+        something said to you, so it sits in a grey bubble, as a chat sets a
+        message apart.
       </p>
     </div>
   </div>
@@ -1054,7 +1055,7 @@
     <div>
       <span class="sg-spec__class">.tiles<br>.tiles__canvas</span>
       <p class="sg-spec__note">
-        Decorative art, ivory lines on clay: a maze of quarter-circles whose squares take turns
+        Decorative art, white lines on black: a maze of quarter-circles whose squares take turns
         rotating. It fills the box it is given, stops when it is off screen, and
         holds still for anyone who asked for less motion.
       </p>
@@ -1126,7 +1127,7 @@
       <p class="sg-spec__note">
         Three of the seven controllers. The masthead has one word on the right,
         <code>.masthead__link</code>, and everything that is not the list lives
-        in its menu. A clay tick marks where you are. The menu carries
+        in its menu. A tick marks where you are. The menu carries
         <code>--shadow-float</code>, the one shadow in the system: it is for a
         layer that floats over the page — a menu, a modal, a toast — never
         for a box that sits in it.

@@ -1,42 +1,45 @@
 // ---------------------------------------------------------------------------
 // Design tokens
 //
-// Done sits beside Claude Code, so it wears the same clothes: warm ivory paper,
-// near-black ink, one clay accent, a serif for headings, a sans for the
-// interface and a mono for everything a terminal would print. Calm, not loud.
+// Done is dressed the way OpenAI dresses ChatGPT: a white page, near-black
+// ink, grey for everything that is not the point, and no colour of its own.
+// One sans does all the talking. Shapes are round — pills for buttons, a
+// circle for the tick, a big soft box for the composer. Quiet, not loud.
 // The rules that keep it coherent:
 //   * corners come from the radius tokens, never a one-off value
 //   * no gradients
 //   * no shadows used as decoration — only --shadow-float, under a layer that
 //     really floats
-//   * borders are hairlines, and they do the work a shadow would
-//   * clay is the only accent, and it is used little: the prompt, the tick,
-//     the send button, focus
+//   * borders are hairlines, and grey fills do the work a border would
+//   * there is no accent colour. --accent is the ink itself: black on the
+//     white page, white on the dark one. Colour belongs to projects and to
+//     status, never to the interface
 // ---------------------------------------------------------------------------
 
 :root {
   // --- Colour ------------------------------------------------------------
-  // Warm near-black on ivory. Neither is pure: the page should read as paper
-  // under a lamp, not as a lit screen.
-  --ink:            #141413;
-  --ink-secondary:  #4d4c48;
-  --ink-tertiary:   #6b6a64;
-  --paper:          #faf9f5;
-  --paper-sunken:   #f0eee6;
+  // Near-black on white. The page is a lit screen and does not pretend to be
+  // paper; the greys are neutral, with no warmth or tint in them.
+  --ink:            #0d0d0d;
+  --ink-secondary:  #5d5d5d;
+  --ink-tertiary:   #6b6b6b;
+  --paper:          #ffffff;
+  --paper-sunken:   #f4f4f4;
   --paper-raised:   #ffffff;
 
-  --rule:           #e5e2d8;   // hairline borders
-  --rule-strong:    #c9c6ba;   // structural borders, control outlines
+  --rule:           #e8e8e8;   // hairline borders
+  --rule-strong:    #c4c4c4;   // structural borders, control outlines
 
-  --accent:         #b85530;   // clay: the prompt, the tick, send, focus
+  --accent:         #0d0d0d;   // the ink again: the tick, send, focus
   --accent-ink:     #ffffff;
-  --accent-wash:    #f6e7df;
+  --accent-wash:    #ececec;
 
-  // The palette. Twelve muted, earthy colours so twelve projects can each wear
-  // one — as a dot, a chart block, a confetti piece. They mark things; they
-  // are never a button's fill. Text on them is always --pop-ink, which stays
-  // dark in both modes — --ink turns light in dark mode and would vanish.
-  --pop-ink:        #141413;
+  // The palette. Twelve muted colours so twelve projects can each wear one —
+  // as a dot, a chart block, a confetti piece. They are the only colour on
+  // the page that is not a status, and they are never a button's fill. Text
+  // on them is always --pop-ink, which stays dark in both modes — --ink turns
+  // light in dark mode and would vanish.
+  --pop-ink:        #0d0d0d;
   --sun:            #e3b341;
   --sky:            #6a9bcc;
   --pink:           #d98aa7;
@@ -50,36 +53,34 @@
   --lime:           #b9c765;
   --sand:           #cdb88f;
 
-  --positive:       #45662e;
-  --positive-wash:  #e9efdc;
-  --caution:        #7d5a0b;
-  --caution-wash:   #f6ecd0;
-  --critical:       #a32b2b;
-  --critical-wash:  #f8e3e0;
+  --positive:       #0b6e4f;
+  --positive-wash:  #e1f4ec;
+  --caution:        #8a5a00;
+  --caution-wash:   #fbf0d3;
+  --critical:       #b3261e;
+  --critical-wash:  #fdeceb;
 
-  // The Tiles art block: ivory lines on clay. The same in both modes — it is
+  // The Tiles art block: white lines on black. The same in both modes — it is
   // a picture, not a surface, so it does not invert with the page.
-  --art-ground:     #d97757;
-  --art-line:       #faf9f5;
+  --art-ground:     #0d0d0d;
+  --art-line:       #ffffff;
 
   // --- Type ----------------------------------------------------------------
-  // Three voices, each with one job:
-  //   display  Source Serif 4 — headings, and anything Claude wrote
-  //   body     Lexend Deca — the interface and whatever the person typed
-  //   mono     the system's own — labels, counts, ages, keys: terminal output
+  // One voice. Headings, the interface and whatever the person typed are all
+  // set in the reader's own system sans, so nothing is downloaded and the
+  // page speaks the face the rest of their screen already does. Headings and
+  // body share a stack but keep their own tokens, so a page that wants a
+  // different display face — the home page does — can swap one.
   //
-  // The two webfonts are self-hosted, so there is still no third-party
-  // request at page load; see base/_fonts.scss. Mono is deliberately the
-  // system's: it is the face the reader's own terminal already speaks.
-  --font-display: "Source Serif 4", "Iowan Old Style", "Palatino Linotype",
-                  Palatino, Georgia, serif;
-  --font-body:    "Lexend Deca", -apple-system, BlinkMacSystemFont, "Segoe UI",
+  // Mono is for code and keys only. It is never a label.
+  --font-display: ui-sans-serif, -apple-system, system-ui, "Segoe UI",
+                  Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body:    ui-sans-serif, -apple-system, system-ui, "Segoe UI",
                   Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono:    ui-monospace, "SF Mono", SFMono-Regular, Menlo,
                   "Cascadia Code", Consolas, "Liberation Mono", monospace;
 
-  // Both webfonts are variable, so every weight here is already paid for.
-  --weight-display: 450;   // the serif is set light; size does the shouting
+  --weight-display: 500;   // headings are medium; size does the shouting
   --weight-normal:  400;
   --weight-medium:  500;
   --weight-bold:    600;
@@ -91,9 +92,9 @@
   --text-base: 1rem;
   --text-md:   1.125rem;
   --text-lg:   clamp(1.25rem, 0.4vw + 1.15rem, 1.5rem);
-  --text-xl:   clamp(1.625rem, 1vw + 1.35rem, 2.125rem);
-  --text-2xl:  clamp(2rem, 2vw + 1.5rem, 3rem);
-  --text-3xl:  clamp(2.5rem, 3.5vw + 1.6rem, 4.25rem);
+  --text-xl:   clamp(1.5rem, 1vw + 1.25rem, 2rem);
+  --text-2xl:  clamp(1.875rem, 2vw + 1.4rem, 2.75rem);
+  --text-3xl:  clamp(2.25rem, 3vw + 1.5rem, 3.75rem);
 
   --leading-display: 1.1;
   --leading-tight: 1.2;
@@ -101,7 +102,7 @@
   --leading-body:  1.55;
   --leading-loose: 1.7;
 
-  --tracking-display: -0.02em;   // a serif at size wants pulling in
+  --tracking-display: -0.025em;   // a sans at size wants pulling in
   --tracking-tight: -0.01em;
   --tracking-normal: 0;
   --tracking-wide:  0.02em;
@@ -134,14 +135,14 @@
   // --- Lines ---------------------------------------------------------------
   --border:        1px solid var(--rule);
   --border-strong: 1px solid var(--rule-strong);
-  --radius-sm:     0.375rem;   // checkboxes, chips, code, menu rows
-  --radius:        0.625rem;   // buttons, inputs, menus, alerts
-  --radius-lg:     1rem;       // panels, cards, the prompt, modals
-  --radius-pill:   999px;      // tallies and dots
+  --radius-sm:     0.5rem;     // chips, code, menu rows
+  --radius:        0.75rem;    // inputs, menus, alerts
+  --radius-lg:     1.5rem;     // panels, cards, the composer, modals
+  --radius-pill:   999px;      // buttons, the tick, tabs, tallies and dots
 
   // The one shadow: under a layer that floats over the page — a menu, a
   // modal, a toast. Never on a box that sits in the flow.
-  --shadow-float:  0 0.5rem 1.5rem rgb(20 20 19 / 12%);
+  --shadow-float:  0 0.5rem 2rem rgb(0 0 0 / 12%);
 
   // --- Motion --------------------------------------------------------------
   --transition: 150ms ease;
@@ -152,31 +153,31 @@
 // tokens carry the whole change.
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink:           #faf9f5;
-    --ink-secondary: #c2c0b6;
-    --ink-tertiary:  #9c9a92;
-    --paper:         #262624;
-    --paper-sunken:  #1f1e1d;
-    --paper-raised:  #30302e;
+    --ink:           #f3f3f3;
+    --ink-secondary: #b4b4b4;
+    --ink-tertiary:  #9b9b9b;
+    --paper:         #212121;
+    --paper-sunken:  #171717;
+    --paper-raised:  #2f2f2f;
 
-    --rule:          #3d3d3a;
-    --rule-strong:   #5c5a54;
+    --rule:          #383838;
+    --rule-strong:   #555555;
 
-    // Brighter clay on the dark page, with dark ink on top: white on it
-    // would not pass.
-    --accent:        #d97757;
-    --accent-ink:    #1f1e1d;
-    --accent-wash:   #3a2a23;
+    // The ink again, so the tick and the send button turn white, with dark
+    // ink on top.
+    --accent:        #ffffff;
+    --accent-ink:    #0d0d0d;
+    --accent-wash:   #353535;
 
     // The palette holds: muted mid-tones sit on either page.
 
-    --positive:      #a3c48a;
-    --positive-wash: #27301f;
-    --caution:       #dcc07a;
-    --caution-wash:  #332b17;
-    --critical:      #ee9a92;
-    --critical-wash: #3a2221;
+    --positive:      #5fcfa4;
+    --positive-wash: #17332a;
+    --caution:       #e6bf62;
+    --caution-wash:  #362a10;
+    --critical:      #ff8f85;
+    --critical-wash: #3f1f1d;
 
-    --shadow-float:  0 0.5rem 1.5rem rgb(0 0 0 / 45%);
+    --shadow-float:  0 0.5rem 2rem rgb(0 0 0 / 50%);
   }
 }

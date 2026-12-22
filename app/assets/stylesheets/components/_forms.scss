@@ -44,7 +44,7 @@ h2 + .form, h3 + .form { margin-top: var(--space-4); }
 
   &:hover { border-color: var(--ink-tertiary); }
 
-  // A clay edge and a soft clay ring. The ring is focus, not decoration.
+  // An ink edge and a soft grey ring. The ring is focus, not decoration.
   &:focus {
     outline: none;
     border-color: var(--accent);

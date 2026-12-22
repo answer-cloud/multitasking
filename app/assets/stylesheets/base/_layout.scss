@@ -1,7 +1,7 @@
 @use "../abstracts/breakpoints" as *;
 @use "../abstracts/mixins" as *;
 
-// One centred column, like a conversation. It is wide enough for a table and
+// One centred column, like a chat. It is wide enough for a table and
 // a row of cards; the narrower variants below are for reading pages and small
 // forms, where a long line is a bad line.
 .container {
@@ -155,7 +155,7 @@
   margin-bottom: var(--space-2);
 }
 
-// A statistic: a large serif numeral over a mono label.
+// A statistic: a large numeral over a small grey label.
 .stat__value {
   @include display-type;
   font-size: var(--text-xl);

@@ -1,8 +1,8 @@
 @use "../abstracts/mixins" as *;
 
-// Buttons are quiet. A soft rectangle with a hairline, set in the interface
-// sans at reading case; it darkens a step on hover and gives a little under
-// the finger. Nothing hops, nothing changes colour for fun.
+// Buttons are pills. A hairline outline on white for most, solid ink for the
+// one that matters, set at reading case; each goes a step greyer on hover and
+// gives a little under the finger. No button has a colour.
 .btn {
   display: inline-flex;
   align-items: center;
@@ -10,8 +10,8 @@
   gap: var(--space-2);
   padding: 0.5rem var(--space-4);
   border: var(--border-strong);
-  border-radius: var(--radius);
-  background-color: var(--paper-raised);
+  border-radius: var(--radius-pill);
+  background-color: var(--paper);
   color: var(--ink);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
@@ -20,7 +20,8 @@
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--transition), color var(--transition),
-              border-color var(--transition), transform var(--transition);
+              border-color var(--transition), opacity var(--transition),
+              transform var(--transition);
 
   &:hover {
     background-color: var(--paper-sunken);
@@ -37,14 +38,14 @@
   &[aria-disabled="true"] {
     opacity: 0.5;
     cursor: not-allowed;
-    background-color: var(--paper-raised);
+    background-color: var(--paper);
     color: var(--ink);
     transform: none;
   }
 }
 
-// The single most important action on a page. There should be one. It is
-// ink, not clay: clay is kept for the prompt's send button and the tick.
+// The single most important action on a page. There should be one. Solid
+// ink: black on the white page, white on the dark one.
 .btn--primary {
   border-color: var(--ink);
   background-color: var(--ink);
@@ -63,16 +64,32 @@
   }
 }
 
-// Sends what is in the prompt. The one clay button.
+// Sends what is in the composer: a solid ink circle with an arrow in it and
+// no words. The button's name is in the markup, visually hidden.
 .btn--send {
+  flex: none;
+  width: calc(var(--space-6) + var(--space-1));
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0;
   border-color: var(--accent);
   background-color: var(--accent);
   color: var(--accent-ink);
 
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   &:hover {
-    border-color: var(--ink);
-    background-color: var(--ink);
-    color: var(--paper);
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    opacity: 0.75;
   }
 }
 
@@ -101,7 +118,6 @@
 .btn--sm {
   padding: 0.3rem var(--space-3);
   font-size: var(--text-xs);
-  border-radius: var(--radius-sm);
 }
 
 .btn--lg {
@@ -128,7 +144,7 @@
   cursor: pointer;
   transition: color var(--transition), text-decoration-color var(--transition);
 
-  &:hover { color: var(--accent); text-decoration-color: currentColor; }
+  &:hover { color: var(--ink); text-decoration-color: currentColor; }
   &:focus-visible { @include focus-ring; }
 }
 

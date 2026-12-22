@@ -5,9 +5,10 @@
 @use "../abstracts/mixins" as *;
 @use "../abstracts/breakpoints" as *;
 
-// The title opens the page the way a greeting opens a conversation: the serif
-// at its largest, with the greeting itself set against its foot on the right
-// and the date in mono above. No rule under it — the prompt comes next.
+// The title opens the page the way a greeting opens a chat: the heading at
+// its largest, with the greeting itself set against its foot on the right
+// and the date small and grey above. No rule under it — the composer comes
+// next.
 .today .page-header {
   align-items: flex-end;
   padding-bottom: 0;
@@ -56,7 +57,7 @@
 
 // The brand and today's tally, which the masthead carries until it scrolls
 // away. Shown only while the bar is stuck, or the page would open with two.
-// As tall as the prompt beside it, so the word sits on the prompt's centre line.
+// As tall as the composer beside it, so the word sits on its centre line.
 //
 // It opens sideways rather than appearing, so the field gives up its room
 // gradually: a grid column can be animated from nothing to the width of what
@@ -67,7 +68,7 @@
   display: grid;
   grid-template-columns: 0fr;
   flex: none;
-  height: calc(var(--space-7) + var(--space-2));
+  height: calc(var(--space-7) + var(--space-3));
   margin-inline-end: 0;
   opacity: 0;
   visibility: hidden;
@@ -75,10 +76,6 @@
               opacity var(--bar-slide), visibility 0s linear 220ms;
 
   --bar-slide: 220ms ease-out;
-
-  // No prompt mark here: the prompt beside it already has one, and a pseudo
-  // element would be a grid item holding the closed column open.
-  &::before { content: none; }
 }
 
 .today__brand-inner {
