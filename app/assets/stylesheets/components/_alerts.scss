@@ -1,15 +1,25 @@
+@use "../abstracts/mixins" as *;
+
 // Flash messages and inline notices. Colour is a reinforcement, never the only
-// signal — each variant also has a distinct left border weight and a label.
+// signal — each variant also opens with its own mark, set in mono the way a
+// terminal prefixes a line: a tick, a cross, a bang, an arrow.
 .alert {
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
   padding: var(--space-3) var(--space-4);
   border: var(--border);
-  border-left: 3px solid var(--ink);
   border-radius: var(--radius);
   background-color: var(--paper-raised);
   font-size: var(--text-sm);
+
+  &::before {
+    content: "\2022";
+    flex: none;
+    font-family: var(--font-mono);
+    font-weight: var(--weight-bold);
+    color: var(--ink-tertiary);
+  }
 }
 
 .alert + .alert { margin-top: var(--space-3); }
@@ -27,27 +37,36 @@
   cursor: pointer;
 
   &:hover { color: var(--ink); }
+  &:focus-visible { @include focus-ring; }
 }
 
 .alert--notice {
-  border-left-color: var(--positive);
+  border-color: var(--positive);
   background-color: var(--positive-wash);
+
+  &::before { content: "\2713"; color: var(--positive); }
 }
 
 .alert--alert,
 .alert--error {
-  border-left-color: var(--critical);
+  border-color: var(--critical);
   background-color: var(--critical-wash);
+
+  &::before { content: "\2715"; color: var(--critical); }
 }
 
 .alert--warning {
-  border-left-color: var(--caution);
+  border-color: var(--caution);
   background-color: var(--caution-wash);
+
+  &::before { content: "!"; color: var(--caution); }
 }
 
 .alert--info {
-  border-left-color: var(--accent);
-  background-color: var(--accent-wash);
+  border-color: var(--rule-strong);
+  background-color: var(--paper-sunken);
+
+  &::before { content: "\2192"; color: var(--accent); }
 }
 
 // Toast stack — flashes rendered over the page and dismissed by the flash
@@ -75,44 +94,50 @@
     .alert { width: min(26rem, 100%); }
   }
 
+  // A toast floats, so it sits on raised paper under the one shadow. Its mark
+  // still says which kind it is.
   .alert {
     pointer-events: auto;
     background-color: var(--paper-raised);
-    border-color: var(--rule-strong);
+    border-color: var(--rule);
+    box-shadow: var(--shadow-float);
   }
 }
 
-// A count in a bright bubble — today's tally, in the masthead and over the
-// done list. Sized in em so it scales with whatever text it sits in.
+// A count in a chip — today's tally, in the masthead and over the done list.
+// Mono on a clay wash, sized in em so it scales with whatever text it sits in.
 .tally {
+  @include mono-type;
   display: inline-block;
-  min-width: 1.7em;
-  padding: 0.12em 0.5em;
-  background-color: var(--sun);
-  border: 2px solid var(--pop-ink);
+  min-width: 1.9em;
+  padding: 0.2em 0.55em;
+  background-color: var(--accent-wash);
   border-radius: var(--radius-pill);
-  color: var(--pop-ink);
-  line-height: 1.1;
+  color: var(--accent);
+  font-size: 0.6em;
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
   text-align: center;
+  vertical-align: middle;
 }
 
-// A status pill.
+// A status chip: mono on a wash, like a tag in a terminal.
 .badge {
+  @include mono-type;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0.15rem var(--space-3);
-  border: var(--border);
-  border-radius: var(--radius-pill);
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper-sunken);
+  color: var(--ink-secondary);
   font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-weight: var(--weight-medium);
   white-space: nowrap;
 }
 
-.badge--positive { border-color: var(--positive); color: var(--positive); }
-.badge--caution  { border-color: var(--caution);  color: var(--caution); }
-.badge--critical { border-color: var(--critical); color: var(--critical); }
-.badge--quiet    { border-color: var(--rule);     color: var(--ink-tertiary); }
-.badge--accent   { border-color: var(--accent);   color: var(--accent); }
+.badge--positive { background-color: var(--positive-wash); color: var(--positive); }
+.badge--caution  { background-color: var(--caution-wash);  color: var(--caution); }
+.badge--critical { background-color: var(--critical-wash); color: var(--critical); }
+.badge--quiet    { background-color: var(--paper-sunken);  color: var(--ink-tertiary); }
+.badge--accent   { background-color: var(--accent-wash);   color: var(--accent); }

@@ -1,0 +1,52 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// The plan chooser on the billing page.
+.price-grid {
+  display: grid;
+  gap: 0;
+  border-top: var(--border-strong);
+
+  @include md { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.price {
+  padding: var(--space-6) var(--space-5);
+  border-bottom: var(--border);
+
+  @include md {
+    border-bottom: 0;
+    &:not(:last-child) { border-right: var(--border); }
+    padding-left: 0;
+    &:not(:first-child) { padding-left: var(--space-6); }
+  }
+
+  &__name {
+    @include label;
+    margin-bottom: var(--space-4);
+  }
+
+  &__amount {
+    @include display-type;
+    font-size: var(--text-2xl);
+  }
+
+  &__unit {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: var(--ink-tertiary);
+  }
+
+  &__features {
+    margin: var(--space-5) 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+
+    li {
+      padding: var(--space-2) 0;
+      border-top: var(--border);
+      color: var(--ink-secondary);
+    }
+  }
+}

@@ -1,0 +1,18 @@
+// The Truchet maze — see tiles_controller.js.
+//
+// CSS paints the ground and names the line colour; the canvas draws only the
+// lines, in `color`. It fills whatever box it is given, so the parent decides
+// the size. Without JavaScript it is a flat block of the ground colour.
+.tiles {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--art-ground);
+  color: var(--art-line);
+}
+
+.tiles__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

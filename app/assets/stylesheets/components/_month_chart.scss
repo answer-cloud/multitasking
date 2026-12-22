@@ -24,7 +24,7 @@
   gap: var(--space-5);
 
   dt { @include label; }
-  dd { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); }
+  dd { margin: 0; font-size: var(--text-md); font-weight: var(--weight-medium); }
 }
 
 .month-chart__plot {
@@ -51,8 +51,8 @@
   position: absolute;
   right: 0;
   bottom: var(--space-1);
+  @include mono-type;
   font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
   color: var(--ink-tertiary);
   white-space: nowrap;
 
@@ -90,20 +90,20 @@
   height: calc(var(--count) / var(--top) * 100%);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   overflow: hidden;
-  transition: transform 160ms var(--spring);
+  transition: opacity var(--transition);
 
-  &:hover { transform: translateY(calc(var(--space-1) * -1)); }
+  &:hover { opacity: 0.8; }
   &:focus-visible { @include focus-ring; }
 }
 
 .month-chart__block {
   flex: 1 1 0;
   min-height: 1px;
-  border: 1px solid var(--pop-ink);
+  // A hairline of the page between blocks, so a day reads as a stack of
+  // tasks and not one slab.
+  border-top: 1px solid var(--paper);
   // Other's grey. Not a paper tone: on dark paper it would vanish.
   background-color: var(--ink-tertiary);
-
-  & + & { border-bottom: 0; }
 }
 
 .month-chart__block--sun       { background-color: var(--sun); }
@@ -134,7 +134,7 @@
     .month-chart__day:not(:nth-child(7n + 1)) & { visibility: hidden; }
   }
 
-  .month-chart__day.is-today & { color: var(--ink); font-weight: var(--weight-bold); }
+  .month-chart__day.is-today & { color: var(--accent); font-weight: var(--weight-bold); }
 }
 
 .month-chart__legend {

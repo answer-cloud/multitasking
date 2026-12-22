@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Builds the public home page as a static site in site/dist, for answer.cloud.
+#
+#   script/build-site https://example.ansr.site
+#
+# The address is needed because link previews only accept absolute image URLs.
+# The page is the app's own view, controllers and styles, so there is one copy
+# of it to edit. The share image, site/share.png, is checked in: it is a
+# 1200x630 picture of the page, so retake it when the page changes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export SITE_URL="${1:?Usage: script/build-site https://example.ansr.site}"
+out=site/dist
+rm -rf "$out"
+mkdir -p "$out"
+
+bin/rails runner '
+  # Development marks every template with a comment, which would land above
+  # the doctype.
+  ActionView::Base.annotate_rendered_view_with_filenames = false
+  html = Public::PagesController.render(
+    template: "public/pages/home", layout: "site",
+    locals: { url: ENV.fetch("SITE_URL").chomp("/"),
+              description: "How is your team employing abundant intelligence?" }
+  )
+  File.write("site/dist/index.html", html.lstrip)
+'
+npx esbuild site/site.js --bundle --format=esm --minify --outfile="$out/site.js" --log-level=warning
+npx sass site/site.scss "$out/site.css" --no-source-map --style=compressed
+
+cp app/assets/fonts/*.woff2 public/icon.svg public/icon.png "$out/"
+if [ -f site/share.png ]; then cp site/share.png "$out/"; fi
+echo "Built $out"

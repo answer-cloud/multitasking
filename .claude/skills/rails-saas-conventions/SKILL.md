@@ -200,27 +200,36 @@ pages/       the few things truly specific to one screen
   the design; there is no glob
 - Use the tokens in `abstracts/_variables.scss`. Do not hard-code a colour, a
   font size, a font weight, or a spacing value
-- **Type is one family: Lexend Deca**, self-hosted in `app/assets/fonts` and
-  declared in `base/_fonts.scss`. Display and body differ by weight, size and
-  tracking, not by typeface. Do not add a second family, and do not load fonts
-  from a CDN — a third-party font request is render-blocking and sends visitor
-  IPs to that provider
+- **Type is three voices, each with one job.** Source Serif 4
+  (`--font-display`) for headings and anything Claude wrote; Lexend Deca
+  (`--font-body`) for the interface and whatever the person typed; the
+  system's own mono (`--font-mono`) for labels, counts, ages and keys — what a
+  terminal would print. The two webfonts are self-hosted in `app/assets/fonts`
+  and declared in `base/_fonts.scss`. Do not add a fourth family, and do not
+  load fonts from a CDN — a third-party font request is render-blocking and
+  sends visitor IPs to that provider
 - Semantic class names (`.table__primary`, `.btn--ghost`), never utility soup
 - **No Tailwind, ever**
 
-The visual direction is playful but typographic: heavy capitals on cream, big
-type, generous whitespace, hairline rules, and a small bright palette (`--sun`,
-`--sky`, `--pink`, `--leaf`, `--lilac`, and seven more that exist so twelve
-projects can each wear a colour) with ink text on top. Corners are soft
-and come from the radius tokens (`--radius-sm`, `--radius`, `--radius-lg`,
-`--radius-pill`), never a one-off value. Buttons are the loudest thing on a
-page: ink-outlined pills that fill with colour and hop on hover. The app runs
-edge to edge with a gutter that grows with the window; the narrow containers
-are for reading pages and small forms only.
+The visual direction is Claude Code's: Done sits beside it, so it wears the
+same clothes. Warm ivory paper, near-black ink, and one clay accent
+(`--accent`) that is used little — the prompt mark, the tick, the send button,
+focus. Headings are a light serif in sentence case; **nothing is set in
+capitals**. Labels and facts are dim mono, the way a terminal prints them.
+Corners are soft and come from the radius tokens (`--radius-sm`, `--radius`,
+`--radius-lg`, `--radius-pill`), never a one-off value. Buttons are quiet: a
+hairlined rectangle that darkens a step on hover. The primary is ink, and the
+only clay button is `.btn--send`, in the prompt. The twelve palette colours
+(`--sun` to `--sand`) exist so twelve projects can each wear one, as a dot or
+a chart block — never as a button's fill. The app is one centred column
+(`--width-wide`); the narrow containers are for reading pages and small forms
+only.
 
-**No gradients, no decorative shadows.** The single shadow exception is the
-dropdown menu's, which separates a floating layer from the page rather than
-decorating a static box. Do not add more.
+**No gradients, no decorative shadows.** The one shadow is `--shadow-float`,
+and it is for a layer that floats over the page — a menu, a modal, a toast,
+the editor's popovers — to separate it from what is underneath. A box that
+sits in the flow never gets one. Focus is a clay edge and a clay ring; that is
+a state, not decoration.
 
 Dark mode is handled entirely by redefining tokens under
 `prefers-color-scheme: dark`. Components should never need a dark-mode branch.

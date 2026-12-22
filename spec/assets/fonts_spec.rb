@@ -9,8 +9,9 @@ RSpec.describe "Self-hosted fonts" do
   let(:font_dir) { Rails.root.join("app/assets/fonts") }
   let(:compiled_css) { Rails.root.join("app/assets/builds/application.css") }
 
-  it "ships the Lexend Deca files" do
+  it "ships the Lexend Deca and Source Serif 4 files" do
     expect(font_dir.glob("lexend-deca-*.woff2")).not_to be_empty
+    expect(font_dir.glob("source-serif-4-*.woff2")).not_to be_empty
   end
 
   it "resolves every font referenced by the compiled stylesheet" do
@@ -53,13 +54,13 @@ RSpec.describe "Self-hosted fonts" do
       "These files fetch a font from a third-party host: #{offenders.join(', ')}"
   end
 
-  it "points the type tokens at the self-hosted family" do
+  it "points the type tokens at the self-hosted families" do
     skip "run `npm run build:css` first" unless compiled_css.exist?
 
     css = compiled_css.read
 
     expect(css).to include("@font-face")
     expect(css).to match(/--font-body:\s*"Lexend Deca"/)
-    expect(css).to match(/--font-display:\s*"Lexend Deca"/)
+    expect(css).to match(/--font-display:\s*"Source Serif 4"/)
   end
 end

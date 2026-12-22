@@ -47,3 +47,6 @@
 
 # macOS
 .DS_Store
+
+# The static home page, built by script/build-site
+/site/dist

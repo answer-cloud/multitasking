@@ -31,10 +31,12 @@
 @use "components/people";
 @use "components/day_summary";
 @use "components/month_chart";
+@use "components/tiles";
 
 @use "pages/today";
 @use "pages/auth";
 @use "pages/marketing";
+@use "pages/billing";
 @use "pages/admin";
 @use "pages/mailer";
 @use "pages/styleguide";

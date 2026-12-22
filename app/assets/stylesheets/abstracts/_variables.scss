@@ -1,108 +1,111 @@
 // ---------------------------------------------------------------------------
 // Design tokens
 //
-// Typography-led and playful: heavy capitals on cream, a handful of bright
-// colours, soft corners. The rules that keep it coherent:
+// Done sits beside Claude Code, so it wears the same clothes: warm ivory paper,
+// near-black ink, one clay accent, a serif for headings, a sans for the
+// interface and a mono for everything a terminal would print. Calm, not loud.
+// The rules that keep it coherent:
 //   * corners come from the radius tokens, never a one-off value
 //   * no gradients
-//   * no shadows used as decoration
-//   * borders are hairlines or ink, and they do the work a shadow would
-//   * colour comes from the palette below, and each one has a job
+//   * no shadows used as decoration — only --shadow-float, under a layer that
+//     really floats
+//   * borders are hairlines, and they do the work a shadow would
+//   * clay is the only accent, and it is used little: the prompt, the tick,
+//     the send button, focus
 // ---------------------------------------------------------------------------
 
 :root {
   // --- Colour ------------------------------------------------------------
-  // Black ink on cream stock, like a printed artist's sheet. Near-black rather
-  // than pure black, and a warm cream rather than white — it reads as paper,
-  // not as a lit screen.
-  --ink:            #121212;
-  --ink-secondary:  #55524a;
-  --ink-tertiary:   #77736a;
-  --paper:          #f7f3e3;
-  --paper-sunken:   #eee9d4;
-  --paper-raised:   #fbf9ef;
+  // Warm near-black on ivory. Neither is pure: the page should read as paper
+  // under a lamp, not as a lit screen.
+  --ink:            #141413;
+  --ink-secondary:  #4d4c48;
+  --ink-tertiary:   #6b6a64;
+  --paper:          #faf9f5;
+  --paper-sunken:   #f0eee6;
+  --paper-raised:   #ffffff;
 
-  --rule:           #d6cfb8;   // hairline borders
-  --rule-strong:    #121212;   // structural borders
+  --rule:           #e5e2d8;   // hairline borders
+  --rule-strong:    #c9c6ba;   // structural borders, control outlines
 
-  --accent:         #c8381a;   // vermilion: the primary button, the tick, focus
+  --accent:         #b85530;   // clay: the prompt, the tick, send, focus
   --accent-ink:     #ffffff;
-  --accent-wash:    #f6e2d3;
+  --accent-wash:    #f6e7df;
 
-  // The palette. Bright, flat colours for chips, ticked boxes and hover
-  // fills. Text on them is always --pop-ink, which stays dark in both modes —
-  // --ink turns light in dark mode and would vanish on a bright fill.
-  --pop-ink:        #121212;
-  --sun:            #ffc533;
-  --sky:            #8cc8ff;
-  --pink:           #ff9ec4;
-  --leaf:           #8fdba4;
-  --lilac:          #c7b3ff;
-  // Seven more, so twelve projects can each wear their own. Same rules: flat,
-  // bright, and --pop-ink on top.
-  --tangerine:      #ff9f45;
-  --coral:          #ff8170;
-  --orchid:         #e39ae8;
-  --cobalt:         #7ea4ff;
-  --teal:           #5fd3c4;
-  --lime:           #cde86b;
-  --sand:           #e8cfa5;
+  // The palette. Twelve muted, earthy colours so twelve projects can each wear
+  // one — as a dot, a chart block, a confetti piece. They mark things; they
+  // are never a button's fill. Text on them is always --pop-ink, which stays
+  // dark in both modes — --ink turns light in dark mode and would vanish.
+  --pop-ink:        #141413;
+  --sun:            #e3b341;
+  --sky:            #6a9bcc;
+  --pink:           #d98aa7;
+  --leaf:           #8aa864;
+  --lilac:          #a9a3d9;
+  --tangerine:      #e08a4a;
+  --coral:          #e58573;
+  --orchid:         #c089c9;
+  --cobalt:         #5f7fd0;
+  --teal:           #58a99d;
+  --lime:           #b9c765;
+  --sand:           #cdb88f;
 
-  --positive:       #2f5d3a;
-  --positive-wash:  #e8eedd;
-  --caution:        #7a5a12;
-  --caution-wash:   #f3e9cc;
-  --critical:       #8f2a2a;
-  --critical-wash:  #f4e0d8;
+  --positive:       #45662e;
+  --positive-wash:  #e9efdc;
+  --caution:        #7d5a0b;
+  --caution-wash:   #f6ecd0;
+  --critical:       #a32b2b;
+  --critical-wash:  #f8e3e0;
 
+  // The Tiles art block: ivory lines on clay. The same in both modes — it is
+  // a picture, not a surface, so it does not invert with the page.
+  --art-ground:     #d97757;
+  --art-line:       #faf9f5;
 
   // --- Type ----------------------------------------------------------------
-  // Lexend Deca carries both roles — display and text. It is self-hosted, so
-  // there is still no third-party request at page load; see base/_fonts.scss.
+  // Three voices, each with one job:
+  //   display  Source Serif 4 — headings, and anything Claude wrote
+  //   body     Lexend Deca — the interface and whatever the person typed
+  //   mono     the system's own — labels, counts, ages, keys: terminal output
   //
-  // With one family doing both jobs, the display/text distinction is made with
-  // weight, size and tracking rather than with a second typeface. See the
-  // display-type mixin in abstracts/_mixins.scss.
-  //
-  // The fallback is a system sans with similar metrics, so the swap when the
-  // webfont arrives shifts the layout as little as possible.
-  --font-display: "Lexend Deca", -apple-system, BlinkMacSystemFont, "Segoe UI",
-                  Roboto, "Helvetica Neue", Arial, sans-serif;
+  // The two webfonts are self-hosted, so there is still no third-party
+  // request at page load; see base/_fonts.scss. Mono is deliberately the
+  // system's: it is the face the reader's own terminal already speaks.
+  --font-display: "Source Serif 4", "Iowan Old Style", "Palatino Linotype",
+                  Palatino, Georgia, serif;
   --font-body:    "Lexend Deca", -apple-system, BlinkMacSystemFont, "Segoe UI",
                   Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono:    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-                  "Liberation Mono", monospace;
+  --font-mono:    ui-monospace, "SF Mono", SFMono-Regular, Menlo,
+                  "Cascadia Code", Consolas, "Liberation Mono", monospace;
 
-  // Lexend Deca is variable (100-900), so every weight here is already paid for
-  // by the single file download.
-  --weight-display: 800;   // headings carry the display role by weight
+  // Both webfonts are variable, so every weight here is already paid for.
+  --weight-display: 450;   // the serif is set light; size does the shouting
   --weight-normal:  400;
   --weight-medium:  500;
   --weight-bold:    600;
 
   // Fluid modular scale. clamp() means one definition covers every viewport.
-  --text-xs:   0.8125rem;
-  --text-sm:   0.9375rem;
-  --text-base: 1.0625rem;
-  --text-md:   1.25rem;
-  --text-lg:   clamp(1.4375rem, 0.8vw + 1.2rem, 1.875rem);
-  --text-xl:   clamp(1.875rem, 1.6vw + 1.4rem, 2.75rem);
-  --text-2xl:  clamp(2.5rem, 3.2vw + 1.6rem, 4.25rem);
-  --text-3xl:  clamp(3.5rem, 7vw + 1.5rem, 7.5rem);
+  // Interface sizes are fixed and small; only headings grow with the window.
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-md:   1.125rem;
+  --text-lg:   clamp(1.25rem, 0.4vw + 1.15rem, 1.5rem);
+  --text-xl:   clamp(1.625rem, 1vw + 1.35rem, 2.125rem);
+  --text-2xl:  clamp(2rem, 2vw + 1.5rem, 3rem);
+  --text-3xl:  clamp(2.5rem, 3.5vw + 1.6rem, 4.25rem);
 
-  // Display leading is set solid and then some: stacked capitals sit almost
-  // touching, the way a poster sets them.
-  --leading-display: 0.9;
-  --leading-tight: 1.15;
-  --leading-snug:  1.35;
-  --leading-body:  1.6;
-  --leading-loose: 1.75;
+  --leading-display: 1.1;
+  --leading-tight: 1.2;
+  --leading-snug:  1.4;
+  --leading-body:  1.55;
+  --leading-loose: 1.7;
 
-  --tracking-display: -0.02em;   // capitals need less pulling in than lowercase
-  --tracking-tight: -0.015em;
+  --tracking-display: -0.02em;   // a serif at size wants pulling in
+  --tracking-tight: -0.01em;
   --tracking-normal: 0;
-  --tracking-wide:  0.08em;
-  --tracking-caps:  0.14em;
+  --tracking-wide:  0.02em;
+  --tracking-caps:  0.06em;
 
   // --- Space ---------------------------------------------------------------
   // A 4px base, named rather than numbered past the small end so the intent
@@ -123,62 +126,57 @@
   --width-narrow:  38rem;
   --width-text:    46rem;
   --width-content: 64rem;
-  --width-wide:    84rem;
+  --width-wide:    72rem;   // the app's own column
 
-  // The page's side margin. It grows with the window, because the app runs
-  // edge to edge and a fixed gutter looks cramped on a wide screen.
-  --gutter: clamp(1rem, 3.5vw, 3.5rem);
+  // The page's side margin, for windows narrower than the column.
+  --gutter: clamp(1rem, 4vw, 2.5rem);
 
   // --- Lines ---------------------------------------------------------------
   --border:        1px solid var(--rule);
   --border-strong: 1px solid var(--rule-strong);
-  --radius-sm:     0.375rem;   // checkboxes, chips, code
-  --radius:        0.875rem;   // inputs, panels, menus
-  --radius-lg:     1.5rem;     // modals, big empty states
-  --radius-pill:   999px;      // buttons
+  --radius-sm:     0.375rem;   // checkboxes, chips, code, menu rows
+  --radius:        0.625rem;   // buttons, inputs, menus, alerts
+  --radius-lg:     1rem;       // panels, cards, the prompt, modals
+  --radius-pill:   999px;      // tallies and dots
+
+  // The one shadow: under a layer that floats over the page — a menu, a
+  // modal, a toast. Never on a box that sits in the flow.
+  --shadow-float:  0 0.5rem 1.5rem rgb(20 20 19 / 12%);
 
   // --- Motion --------------------------------------------------------------
-  --transition: 120ms ease-out;
-  --spring:     cubic-bezier(.3, 1.6, .5, 1);   // overshoots, then settles
+  --transition: 150ms ease;
+  --spring:     cubic-bezier(.2, .9, .3, 1.2);   // a small overshoot, no bounce
 }
 
-// Dark mode inverts ink and paper rather than restyling every component. The
+// Dark mode swaps ink and paper rather than restyling every component. The
 // tokens carry the whole change.
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink:           #f7f3e3;
-    --ink-secondary: #b3ae9f;
-    --ink-tertiary:  #858174;
-    --paper:         #121212;
-    --paper-sunken:  #1b1a17;
-    --paper-raised:  #1f1e1a;
+    --ink:           #faf9f5;
+    --ink-secondary: #c2c0b6;
+    --ink-tertiary:  #9c9a92;
+    --paper:         #262624;
+    --paper-sunken:  #1f1e1d;
+    --paper-raised:  #30302e;
 
-    --rule:          #34322c;
-    --rule-strong:   #f7f3e3;
+    --rule:          #3d3d3a;
+    --rule-strong:   #5c5a54;
 
-    --accent:        #f26b47;
-    --accent-ink:    #121212;
-    --accent-wash:   #2c1a14;
+    // Brighter clay on the dark page, with dark ink on top: white on it
+    // would not pass.
+    --accent:        #d97757;
+    --accent-ink:    #1f1e1d;
+    --accent-wash:   #3a2a23;
 
-    // Still bright, still under --pop-ink.
-    --sun:           #ffcf52;
-    --sky:           #9dd0ff;
-    --pink:          #ffadcd;
-    --leaf:          #9be3b0;
-    --lilac:         #d0bfff;
-    --tangerine:     #ffab5c;
-    --coral:         #ff9182;
-    --orchid:        #eaabee;
-    --cobalt:        #91b2ff;
-    --teal:          #74dccf;
-    --lime:          #d5ed80;
-    --sand:          #edd8b4;
+    // The palette holds: muted mid-tones sit on either page.
 
-    --positive:      #8fc09c;
-    --positive-wash: #1a241c;
-    --caution:       #d9bd7a;
-    --caution-wash:  #262015;
-    --critical:      #e08c8c;
-    --critical-wash: #291a1a;
+    --positive:      #a3c48a;
+    --positive-wash: #27301f;
+    --caution:       #dcc07a;
+    --caution-wash:  #332b17;
+    --critical:      #ee9a92;
+    --critical-wash: #3a2221;
+
+    --shadow-float:  0 0.5rem 1.5rem rgb(0 0 0 / 45%);
   }
 }

@@ -2,13 +2,14 @@
 
 // A project's name behind a dot of its colour — on the list, on a pile of
 // done work, on the projects page. The word carries the meaning and the
-// colour only speeds up the glance. The dot is ringed in --pop-ink so the
-// pale fills still show on paper; Other keeps the blank one.
+// colour only speeds up the glance. Other has no colour, so its dot is an
+// empty ring.
 
 $dot: 0.625rem;
 
 .project-tag {
-  --dot: var(--paper-sunken);
+  --dot: transparent;
+  --ring: var(--ink-tertiary);
 
   display: inline-block;
   max-width: 100%;
@@ -26,11 +27,14 @@ $dot: 0.625rem;
     height: $dot;
     margin-right: var(--space-2);
     vertical-align: 0.05em;
-    border: 1px solid var(--pop-ink);
+    border: 1px solid var(--ring);
     border-radius: 50%;
     background-color: var(--dot);
   }
 }
+
+// A coloured dot needs no ring: the colour is its own edge.
+.project-tag[class*="project-tag--"] { --ring: var(--dot); }
 
 // A project with a linked task goes back to it. It stays a quiet label until
 // you point at it.
@@ -60,19 +64,19 @@ a.project-tag:hover { color: var(--ink); text-decoration: underline; }
 }
 
 .swatch {
-  --dot: var(--paper-sunken);
+  --dot: transparent;
 
   position: relative;
   display: block;
   width: var(--space-6);
   height: var(--space-6);
-  border: 2px solid var(--pop-ink);
+  border: 1px solid var(--rule-strong);
   border-radius: 50%;
   background-color: var(--dot);
   cursor: pointer;
-  transition: transform 160ms var(--spring);
+  transition: transform var(--transition);
 
-  &:hover { transform: scale(1.1); }
+  &:hover { transform: scale(1.08); }
   &:has(:checked) { outline: 2px solid var(--ink); outline-offset: 3px; }
   &:has(:focus-visible) { @include focus-ring; outline-offset: 3px; }
 }
@@ -113,20 +117,20 @@ a.project-tag:hover { color: var(--ink); text-decoration: underline; }
   background: none;
   color: var(--ink-tertiary);
   cursor: pointer;
-  transition: color 160ms ease-out, transform 160ms var(--spring);
+  transition: color var(--transition), transform var(--transition);
 
   svg {
     width: var(--space-5);
     height: var(--space-5);
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  &:hover { color: var(--ink); transform: scale(1.12); }
-  &:active { transform: scale(0.88); }
+  &:hover { color: var(--ink); }
+  &:active { transform: scale(0.9); }
   &:focus-visible { @include focus-ring; }
 }
 

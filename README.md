@@ -169,28 +169,30 @@ SASS, organised as `abstracts/` (tokens, mixins, breakpoints), `base/`,
 `components/`, and `pages/`. `application.scss` is a manifest and nothing else —
 the import order is part of the design, so there is no glob.
 
-The look is playful but typographic: heavy capitals on cream, a small bright
-palette, soft corners, pill buttons, no gradients, no decorative shadows. Change
-`abstracts/_variables.scss` and the whole application follows, including dark
-mode.
+The look is Claude Code's, because Done sits beside it: warm ivory paper,
+near-black ink, one clay accent, soft corners, quiet buttons, no gradients, no
+decorative shadows. Change `abstracts/_variables.scss` and the whole
+application follows, including dark mode. `/styleguide` shows every token and
+component, rendered from the real stylesheet.
 
-Type is **Lexend Deca**, self-hosted in `app/assets/fonts` — one variable file
-covering weights 100–900, fingerprinted by Propshaft and preloaded in the
-layout. Nothing is fetched from a font CDN: that would be a render-blocking
+Type is three voices. **Source Serif 4** for headings and anything Claude
+wrote, **Lexend Deca** for the interface, and the system's own mono for labels,
+counts and keys. The two webfonts are self-hosted in `app/assets/fonts` — one
+variable file each, fingerprinted by Propshaft and preloaded in the layout.
+Nothing is fetched from a font CDN: that would be a render-blocking
 third-party request, and serving Google Fonts from Google exposes visitor IPs
-in a way EU courts have found to be a GDPR problem. Headings and body share the
-family and are distinguished by weight and tracking.
+in a way EU courts have found to be a GDPR problem.
 
 Email is the exception. Mail clients strip `@font-face` unpredictably, so the
-templates use a system sans stack chosen to match Lexend Deca's fallback.
+templates use a system serif for the heading and a system sans for the rest.
 
 ## Billing
 
 Billing belongs to the **team**, never to a user. Subscriptions are **per seat**:
 the Stripe quantity always equals the team's member count.
 
-Plans are declared in `config/plans.yml`. That file is public — it drives the
-pricing page — which is exactly why the Stripe price ids it names are resolved
+Plans are declared in `config/plans.yml`. That file is checked in, not secret —
+which is exactly why the Stripe price ids it names are resolved
 from credentials at call time, so test and live ids can differ per environment.
 
 ### The webhook contract

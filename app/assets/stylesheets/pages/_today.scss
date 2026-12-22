@@ -1,34 +1,25 @@
-// The dashboard. One column, edge to edge, and one job: what is left to do
+// The dashboard. One column and one job: what is left to do
 // today, then what already got done. Everything else lives in the masthead
 // menu.
 
 @use "../abstracts/mixins" as *;
 @use "../abstracts/breakpoints" as *;
 
-// The title is the poster here: the biggest size in the system, with the
-// greeting set against its foot on the right. No rule under it — the list's
-// own top rule does that job.
+// The title opens the page the way a greeting opens a conversation: the serif
+// at its largest, with the greeting itself set against its foot on the right
+// and the date in mono above. No rule under it — the prompt comes next.
 .today .page-header {
   align-items: flex-end;
   padding-bottom: 0;
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
   border-bottom: 0;
 
   h1 { font-size: var(--text-3xl); }
-
-  // The date, as a sticker above the title.
-  .eyebrow {
-    display: inline-block;
-    padding: var(--space-1) var(--space-3);
-    background-color: var(--sky);
-    border-radius: var(--radius-pill);
-    color: var(--pop-ink);
-  }
 }
 
 .today__summary {
-  max-width: 26rem;
-  font-size: var(--text-md);
+  max-width: 24rem;
+  font-size: var(--text-base);
   line-height: var(--leading-snug);
   color: var(--ink-secondary);
   text-wrap: balance;
@@ -50,7 +41,7 @@
   z-index: 20;
   display: flex;
   align-items: flex-start;
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-7);
   padding-block: var(--space-3);
   background-color: var(--paper);
 
@@ -65,7 +56,7 @@
 
 // The brand and today's tally, which the masthead carries until it scrolls
 // away. Shown only while the bar is stuck, or the page would open with two.
-// As tall as the field beside it, so the word sits on the field's centre line.
+// As tall as the prompt beside it, so the word sits on the prompt's centre line.
 //
 // It opens sideways rather than appearing, so the field gives up its room
 // gradually: a grid column can be animated from nothing to the width of what
@@ -76,7 +67,7 @@
   display: grid;
   grid-template-columns: 0fr;
   flex: none;
-  height: calc(var(--text-lg) + var(--space-6));
+  height: calc(var(--space-7) + var(--space-2));
   margin-inline-end: 0;
   opacity: 0;
   visibility: hidden;
@@ -84,6 +75,10 @@
               opacity var(--bar-slide), visibility 0s linear 220ms;
 
   --bar-slide: 220ms ease-out;
+
+  // No prompt mark here: the prompt beside it already has one, and a pseudo
+  // element would be a grid item holding the closed column open.
+  &::before { content: none; }
 }
 
 .today__brand-inner {
@@ -108,7 +103,7 @@
   @include below-sm { @include visually-hidden; }
 }
 
-.today__section + .today__section { margin-top: var(--space-9); }
+.today__section + .today__section { margin-top: var(--space-8); }
 
 // The priority list sits over the rest only while something is in it. With
 // it gone, the rest is the first section and needs no gap above it.
@@ -145,7 +140,7 @@
   justify-content: space-between;
   margin-bottom: var(--space-3);
 
-  h3 { min-width: 0; font-size: var(--text-lg); }
+  h3 { min-width: 0; font-size: var(--text-md); line-height: var(--leading-snug); }
 }
 
 // The projects you hid, under the switch, each with its way back.
@@ -184,13 +179,14 @@
   gap: var(--space-4);
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 
   h2 {
     display: flex;
     gap: var(--space-3);
     align-items: center;
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
+    line-height: var(--leading-tight);
   }
 }
 
@@ -201,8 +197,9 @@
 
 .today__empty {
   padding-block: var(--space-4);
-  border-top: var(--border-strong);
+  border-top: var(--border);
   border-bottom: var(--border);
+  font-size: var(--text-sm);
   color: var(--ink-tertiary);
 }
 
