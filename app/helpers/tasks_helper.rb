@@ -101,7 +101,7 @@ module TasksHelper
   # What you finished today, for the brand. Kept for the request, because the
   # brand is drawn twice on your list: in the masthead and in the sticky bar.
   def done_today_count
-    @done_today_count ||= current_team.tasks.assigned_to(Current.user).done_tally
+    @done_today_count ||= policy_scope(current_team.tasks).assigned_to(Current.user).done_tally
   end
 
   def greeting(user)

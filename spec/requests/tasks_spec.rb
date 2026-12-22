@@ -394,6 +394,29 @@ RSpec.describe "Tasks" do
         expect(options).to eq([ "Every day", "Today · 1", "Yesterday · 1", "Thursday 22 October · 1" ])
       end
 
+      it "counts agents' pings in a day, so today agrees with the masthead" do
+        session = create(:task, team: tenant.team, assignee: tenant.member, source: "claude", external_id: "session-1")
+        2.times { session.pings.create!(team: tenant.team) }
+
+        get tasks_path
+
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css(".day-group__head .tally").text).to eq("3")
+        expect(page.at_css(".masthead__brand .tally").text).to eq("3")
+        expect(page.css("select#day option").map(&:text)).to include("Today · 3")
+      end
+
+      it "leaves a task in a project kept to admins out of both counts" do
+        hidden = create(:project, team: tenant.team, admin_only: true)
+        create(:task, :done, team: tenant.team, assignee: tenant.member, project: hidden, completed_at: 1.hour.ago)
+
+        get tasks_path
+
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css(".day-group__head .tally").text).to eq("1")
+        expect(page.at_css(".masthead__brand .tally").text).to eq("1")
+      end
+
       it "says so when the picked day has nothing in it" do
         get tasks_path, params: { day: "2026-10-01" }
 

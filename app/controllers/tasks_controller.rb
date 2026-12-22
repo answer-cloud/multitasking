@@ -7,8 +7,9 @@ class TasksController < ApplicationController
   before_action :set_task, only: %i[show edit update destroy]
 
   def index
-    done = policy_scope(scoped_tasks).assigned_to(Current.user).done.search(params[:q])
-    @days = done.days_done
+    found = policy_scope(scoped_tasks).assigned_to(Current.user).search(params[:q])
+    done = found.done
+    @days = tallies_of_days_done(found)
     @day = day
     @page = paginate(done.done_on(@day).recently_done)
     @summaries = summaries_for(@page.map { |task| task.completed_at.to_date }.uniq)
@@ -102,6 +103,11 @@ class TasksController < ApplicationController
   rescue Date::Error
     nil
   end
+
+  # { Date => tally } for each day with a finished task to show under it. The
+  # tally counts pings too, as the masthead's does (Task.done_tally). A day
+  # with only pings has no rows, so it is left out.
+  def tallies_of_days_done(tasks) = tasks.days_tallied.slice(*tasks.days_done.keys)
 
   def summaries_for(days)
     policy_scope(current_team.daily_summaries).where(day: days).index_by(&:day)
