@@ -431,7 +431,8 @@ File conventions:
   the tokens are in
   [abstracts/_variables.scss](app/assets/stylesheets/abstracts/_variables.scss)
 - Breakpoints are mixins: `@include sm { ... }`. Never a bare media query
-- Mixins are named for what they produce: `label`, `scroll-x`, `display-type`
+- Mixins are named for what they produce: `label`, `scroll-x`, `display-type`,
+  `mono-type`
 - One-line rules stay on one line: `.pagination__count { color: var(--ink-tertiary); }`
 - `//` comments, not `/* */`
 - Nest one level for elements and states. Do not nest to build a name — write

@@ -2,8 +2,8 @@
 @use "../abstracts/breakpoints" as *;
 
 // The team page: a card per person, saying how much they have on and what is
-// at the top of their list. Hairlines and paper, like a panel; the name is
-// the way in.
+// at the top of their list. Hairlines and raised paper, like a panel; the name
+// is the way in.
 
 .people {
   display: grid;
@@ -23,13 +23,13 @@
   padding: var(--space-5);
   background-color: var(--paper-raised);
   border: var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
 }
 
 // Not on the team yet: the same card, drawn in pencil.
 .person--invited {
   background-color: transparent;
-  border-style: dashed;
+  border: 1px dashed var(--rule-strong);
 }
 
 .person__head {
@@ -41,15 +41,16 @@
 }
 
 .person__name {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 
   a { color: inherit; text-decoration: none; }
   a:hover { text-decoration: underline; }
 }
 
-.person__counts { color: var(--ink-secondary); }
-.person__counts .numeric { font-weight: var(--weight-bold); color: var(--ink); }
+.person__counts { font-size: var(--text-sm); color: var(--ink-secondary); }
+.person__counts .numeric { font-weight: var(--weight-medium); color: var(--ink); }
 
 .person__tasks {
   display: grid;

@@ -1,0 +1,7 @@
+// The static home page's stylesheet: the app's own partials, and only the ones
+// this page needs. See script/build-site.
+@use "../app/assets/stylesheets/abstracts/variables";
+@use "../app/assets/stylesheets/base/fonts";
+@use "../app/assets/stylesheets/base/reset";
+@use "../app/assets/stylesheets/base/typography";
+@use "../app/assets/stylesheets/pages/marketing";

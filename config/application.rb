@@ -64,6 +64,10 @@ module Multitasking
     # manifest. A page with something better to say sets content_for :description.
     config.x.app_description = "One cheerful inbox for everything you're juggling. Tick it off and watch the pile grow."
 
+    # The answer.cloud organization whose inbox gets invite requests from the
+    # home page. Public, not a secret — see invite_controller.js.
+    config.x.answer_cloud_organization_id = 3
+
     # Application-wide host, used by mailers and anything building absolute URLs.
     # APP_HOST wins; otherwise app_host from credentials, so a server needs no
     # variable for it. Production has no localhost fallback: with neither set it
