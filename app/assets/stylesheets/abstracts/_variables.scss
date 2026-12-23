@@ -26,6 +26,7 @@
   --paper:          #ffffff;
   --paper-sunken:   #f4f4f4;
   --paper-raised:   #ffffff;
+  --paper-card:     #f8f8f8;   // a row in a list: a step off the page
 
   --rule:           #e8e8e8;   // hairline borders
   --rule-strong:    #c4c4c4;   // structural borders, control outlines
@@ -59,6 +60,10 @@
   --caution-wash:   #fbf0d3;
   --critical:       #b3261e;
   --critical-wash:  #fdeceb;
+
+  // The priority star, lit. The one colour the interface keeps for itself,
+  // and the same in both modes.
+  --star:           #ffbf0a;
 
   // The Tiles art block: white lines on black. The same in both modes — it is
   // a picture, not a surface, so it does not invert with the page.
@@ -159,6 +164,7 @@
     --paper:         #212121;
     --paper-sunken:  #171717;
     --paper-raised:  #2f2f2f;
+    --paper-card:    #292929;
 
     --rule:          #383838;
     --rule-strong:   #555555;

@@ -16,8 +16,9 @@
 
   paper_tokens = [
     ["--paper",        "The page. Plain white. The greys are neutral, with no warmth in them."],
-    ["--paper-sunken", "Row and button hover, code, chips, recessed panels."],
-    ["--paper-raised", "Panels, inputs, menus, the composer — anything sitting above the page."]
+    ["--paper-sunken", "Table row and button hover, code, chips, recessed panels."],
+    ["--paper-raised", "Panels, inputs, menus, the composer — anything sitting above the page."],
+    ["--paper-card",   "A row in the list. A step off the page, so each task is its own card."]
   ]
 
   palette_tokens = [
@@ -45,7 +46,8 @@
   line_tokens = [
     ["--rule",        "Hairline borders. The system's main separator."],
     ["--rule-strong", "Control outlines — a button, an input, the composer — and dashed placeholders."],
-    ["--accent",      "Not a colour: the ink again. The tick, the send button, focus. Black here, white in dark mode."]
+    ["--accent",      "Not a colour: the ink again. The tick, the send button, focus. Black here, white in dark mode."],
+    ["--star",        "The priority star, lit. The one colour the interface keeps for itself."]
   ]
 
   state_tokens = [
@@ -623,8 +625,8 @@
   <div class="sg-section__head">
     <h2>Data</h2>
     <p class="sg-section__note">
-      Tables carry no vertical rules and no zebra striping. A hairline under each
-      row is enough.
+      Tables carry no rules and no zebra striping. Each row is a grey card,
+      as a task is on the list, a step greyer under the pointer.
     </p>
   </div>
 
@@ -764,8 +766,8 @@
   <div class="sg-section__head">
     <h2>The list</h2>
     <p class="sg-section__note">
-      A catalogue of rows in straight columns. Hairline between each, click a
-      row to open it, and nothing else competing with the work.
+      A catalogue of rows in straight columns. Each row is a grey card, click
+      one to open it, and nothing else competing with the work.
     </p>
   </div>
 
@@ -883,7 +885,7 @@
         one of the facts inside. Age is time since the task was last touched,
         and a quiet one snores. The grip on the left drags a row up or down,
         and with a mouse it only shows on the row under the pointer;
-        the star on the right makes it a priority and fills with ink.
+        the star on the right makes it a priority and lights up gold.
       </p>
     </div>
   </div>

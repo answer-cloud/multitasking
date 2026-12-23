@@ -3,8 +3,14 @@
 
 .table-wrap { @include scroll-x; }
 
+// Every row is its own card, as a task is on the list: a grey fill, soft
+// corners, a sliver of page between one and the next, and no rule anywhere.
+// A row cannot be rounded or spaced while borders collapse, so they are kept
+// separate and the cells at each end carry the corners.
 .table {
   width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 var(--space-1);
   font-size: var(--text-sm);
   text-align: left;
 
@@ -13,20 +19,30 @@
     vertical-align: middle;
   }
 
-  th:first-child, td:first-child { padding-left: 0; }
-  th:last-child,  td:last-child  { padding-right: 0; }
+  // A phone has less width to give: the cells sit closer, and the ends keep
+  // only the card's own inset.
+  @include below-sm {
+    th, td { padding-inline: var(--space-2); }
+    th:first-child, td:first-child { padding-left: var(--space-3); }
+    th:last-child,  td:last-child  { padding-right: var(--space-3); }
+  }
 
   thead th {
     @include label;
-    padding-top: 0;
-    padding-bottom: var(--space-2);
-    border-bottom: var(--border);
+    padding-block: 0 var(--space-1);
     white-space: nowrap;
   }
 
-  tbody tr { border-bottom: var(--border); }
+  tbody td {
+    background-color: var(--paper-card);
+    transition: background-color var(--transition);
+  }
 
-  tbody tr:hover { background-color: var(--paper-sunken); }
+  tbody td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  tbody td:last-child  { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  tbody td:only-child  { border-radius: var(--radius-sm); }
+
+  tbody tr:hover td { background-color: var(--paper-sunken); }
 
   // Numbers line up when they are tabular and right-aligned.
   .is-numeric {
