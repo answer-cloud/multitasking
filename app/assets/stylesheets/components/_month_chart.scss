@@ -2,9 +2,10 @@
 @use "../abstracts/breakpoints" as *;
 
 // The month on the done pile: a bar a day, a block a task, each block in its
-// project's colour. Heights are worked out here from three numbers the
-// markup sets — --count on a bar, --at on a line, --top on the plot — so the
-// view carries data and no measurements.
+// project's colour, and under the days a bar a project. Sizes are worked out
+// here from four numbers the markup sets — --count on a day's bar, --at on a
+// line, --top on the plot, --share on a project's bar — so the view carries
+// data and no measurements.
 
 .month-chart { margin: 0 0 var(--space-7); }
 
@@ -83,7 +84,8 @@
   min-width: 0;
 }
 
-// First finished at the bottom, so a day builds upwards the way it went.
+// The first block in the markup at the bottom, so the month's biggest project
+// is the foot of every day.
 .month-chart__bar {
   display: flex;
   flex-direction: column-reverse;
@@ -106,18 +108,22 @@
   background-color: var(--ink-tertiary);
 }
 
-.month-chart__block--sun       { background-color: var(--sun); }
-.month-chart__block--sky       { background-color: var(--sky); }
-.month-chart__block--pink      { background-color: var(--pink); }
-.month-chart__block--leaf      { background-color: var(--leaf); }
-.month-chart__block--lilac     { background-color: var(--lilac); }
-.month-chart__block--tangerine { background-color: var(--tangerine); }
-.month-chart__block--teal      { background-color: var(--teal); }
-.month-chart__block--coral     { background-color: var(--coral); }
-.month-chart__block--cobalt    { background-color: var(--cobalt); }
-.month-chart__block--lime      { background-color: var(--lime); }
-.month-chart__block--orchid    { background-color: var(--orchid); }
-.month-chart__block--sand      { background-color: var(--sand); }
+// A project's bar under the days wears the same colour as its blocks, and
+// Other the same grey.
+.month-chart__share-bar { background-color: var(--ink-tertiary); }
+
+.month-chart__block--sun,       .month-chart__share-bar--sun       { background-color: var(--sun); }
+.month-chart__block--sky,       .month-chart__share-bar--sky       { background-color: var(--sky); }
+.month-chart__block--pink,      .month-chart__share-bar--pink      { background-color: var(--pink); }
+.month-chart__block--leaf,      .month-chart__share-bar--leaf      { background-color: var(--leaf); }
+.month-chart__block--lilac,     .month-chart__share-bar--lilac     { background-color: var(--lilac); }
+.month-chart__block--tangerine, .month-chart__share-bar--tangerine { background-color: var(--tangerine); }
+.month-chart__block--teal,      .month-chart__share-bar--teal      { background-color: var(--teal); }
+.month-chart__block--coral,     .month-chart__share-bar--coral     { background-color: var(--coral); }
+.month-chart__block--cobalt,    .month-chart__share-bar--cobalt    { background-color: var(--cobalt); }
+.month-chart__block--lime,      .month-chart__share-bar--lime      { background-color: var(--lime); }
+.month-chart__block--orchid,    .month-chart__share-bar--orchid    { background-color: var(--orchid); }
+.month-chart__block--sand,      .month-chart__share-bar--sand      { background-color: var(--sand); }
 
 .month-chart__date {
   position: absolute;
@@ -137,13 +143,59 @@
   .month-chart__day.is-today & { color: var(--accent); font-weight: var(--weight-bold); }
 }
 
-.month-chart__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  margin: var(--space-6) 0 0;
+// --- By project ----------------------------------------------------------------
+// The month again, a row a project, biggest first: its name, a bar as long
+// as its share of everything done, the percentage and the count. It names
+// every colour in the days above, so it is their legend too.
+
+.month-chart__sub {
+  @include label;
+  margin: var(--space-7) 0 var(--space-3);
+}
+
+// One set of tracks for every row, so the bars start in a line however long
+// the names are. A long name is cut short before it takes the bars' room.
+.month-chart__shares {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) max-content max-content;
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--text-xs);
-  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.month-chart__share {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+// The whole month, so a bar reads against everything done and not only
+// against its neighbours.
+.month-chart__share-track {
+  height: var(--space-3);
+  background-color: var(--paper-sunken);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.month-chart__share-bar {
+  display: block;
+  width: calc(var(--share) * 1%);
+  // A sliver of a share still shows as a dot of its colour.
+  min-width: var(--space-3);
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.month-chart__share-percent {
+  font-weight: var(--weight-medium);
+  text-align: right;
+}
+
+.month-chart__share-count {
+  color: var(--ink-tertiary);
+  text-align: right;
 }

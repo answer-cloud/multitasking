@@ -473,11 +473,35 @@ RSpec.describe "Tasks" do
 
         expect(chart.css(".month-chart__day").size).to eq(30)
         blocks = chart.css("a[href='#{tasks_path(day: "2026-11-03")}'] .month-chart__block")
-        expect(blocks.map { |block| block["class"] }).to eq([
+        expect(blocks.map { |block| block["class"] }).to contain_exactly(
           "month-chart__block month-chart__block--sky",
           "month-chart__block month-chart__block--other"
-        ])
-        expect(blocks.first["title"]).to eq("Ship it")
+        )
+      end
+
+      it "stacks a day by project, the month's biggest first, whatever order they were finished in" do
+        get tasks_path
+
+        # Ship it was finished first, but Other did more this month.
+        blocks = chart.css("a[href='#{tasks_path(day: "2026-11-03")}'] .month-chart__block")
+        expect(blocks.map { |block| block["title"] }).to eq([ "Book the dentist", "Ship it" ])
+      end
+
+      it "tells the month by project, biggest first, each with its share of everything done" do
+        get tasks_path
+
+        rows = chart.css(".month-chart__share")
+        expect(rows.map { |row| row.at_css(".project-tag").text }).to eq(%w[Other Storefront])
+        expect(rows.map { |row| row.at_css(".month-chart__share-percent").text }).to eq(%w[67% 33%])
+        expect(rows.last.at_css(".month-chart__share-bar")["class"]).to include("month-chart__share-bar--sky")
+      end
+
+      it "leaves the projects out of a month with nothing done" do
+        travel_to Time.utc(2026, 12, 2, 12, 0)
+
+        get tasks_path
+
+        expect(chart.css(".month-chart__share")).to be_empty
       end
 
       it "shows the month's best day and the best day ever, each as a line" do
