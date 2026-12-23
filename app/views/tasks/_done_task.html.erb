@@ -9,9 +9,8 @@
   <% end %>
 
   <div class="checklist__summary">
-    <%= project_badge(task) %>
     <%= link_to task_title(task), task, class: "checklist__title" %>
-    <span class="checklist__from"><%= source_badge(task) %></span>
+    <%= project_badge(task) %>
     <%= tag.time(task.completed_at.strftime("%H:%M"), datetime: task.completed_at.iso8601,
           class: "checklist__age numeric") %>
   </div>

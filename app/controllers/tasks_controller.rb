@@ -11,7 +11,7 @@ class TasksController < ApplicationController
     done = found.done
     @days = tallies_of_days_done(found)
     @day = day
-    @page = paginate(done.done_on(@day).recently_done)
+    @page = paginate(done.done_on(@day).recently_done.includes(:project))
     @summaries = summaries_for(@page.map { |task| task.completed_at.to_date }.uniq)
     set_month_chart
   end

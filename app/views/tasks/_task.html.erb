@@ -24,9 +24,8 @@
 
   <details class="checklist__details">
     <summary class="checklist__summary">
-      <%= project_badge(task) %>
       <span class="checklist__title"><%= task_title(task) %></span>
-      <span class="checklist__from"><%= source_badge(task) %></span>
+      <%= project_badge(task) %>
       <%= task_age(task) %>
     </summary>
 
@@ -51,6 +50,8 @@
       <dl class="checklist__facts">
         <dt>Project</dt>
         <dd><%= render "tasks/project_picker", task: task, projects: projects %></dd>
+        <dt>From</dt>
+        <dd><%= source_badge(task) %></dd>
         <dt>Added</dt>
         <dd><%= time_ago_in_words(task.created_at) %> ago<%= " by #{task.created_by.name}" if task.created_by %></dd>
         <% if task.last_activity_at > task.created_at + 1.minute %>

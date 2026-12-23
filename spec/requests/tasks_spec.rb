@@ -350,6 +350,18 @@ RSpec.describe "Tasks" do
       expect(response.body).not_to include("Still going")
     end
 
+    it "names each finished task's project, or Other" do
+      create(:task, :done, team: tenant.team, assignee: tenant.member, title: "Filed",
+        project: create(:project, team: tenant.team, name: "Storefront"))
+      create(:task, :done, team: tenant.team, assignee: tenant.member, title: "Unfiled")
+
+      get tasks_path
+
+      rows = Nokogiri::HTML(response.body).css("tbody tr")
+      expect(rows.to_h { |row| [ row.at_css(".table__primary").text, row.at_css(".project-tag").text ] })
+        .to eq("Filed" => "Storefront", "Unfiled" => "Other")
+    end
+
     it "searches within the team only" do
       theirs = create_tenant
       create(:task, :done, team: tenant.team, assignee: tenant.member, title: "Alpha report")

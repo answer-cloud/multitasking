@@ -805,7 +805,7 @@
 
   <div class="sg-spec">
     <div>
-      <div class="checklist-columns checklist-columns--starred" aria-hidden="true"><span>Task</span><span>From</span><span>Age</span></div>
+      <div class="checklist-columns checklist-columns--starred" aria-hidden="true"><span>Task</span><span>Project</span><span>Age</span></div>
       <ul class="checklist is-sortable">
         <li class="checklist__item">
           <button type="button" class="checklist__handle" aria-label="Move: Reply to Sam about the deck">
@@ -820,14 +820,15 @@
           </button>
           <details class="checklist__details" open>
             <summary class="checklist__summary">
-              <span class="checklist__project"><span class="project-tag project-tag--sky">Storefront</span></span>
               <span class="checklist__title">Reply to Sam about the deck</span>
-              <span class="checklist__from"><span class="source">Slack</span></span>
+              <span class="checklist__project"><span class="project-tag project-tag--sky">Storefront</span></span>
               <time class="checklist__age numeric">2h</time>
             </summary>
             <div class="checklist__panel">
               <div class="checklist__notes"><p>Slides 4 to 9 still need numbers.</p></div>
               <dl class="checklist__facts">
+                <dt>From</dt>
+                <dd><span class="source">Slack</span></dd>
                 <dt>Added</dt>
                 <dd>about 2 hours ago by Ada Lovelace</dd>
               </dl>
@@ -856,9 +857,8 @@
           </button>
           <details class="checklist__details">
             <summary class="checklist__summary">
-              <span class="checklist__project"><span class="project-tag project-tag--pink">api</span></span>
               <span class="checklist__title">Check on the Claude run</span>
-              <span class="checklist__from"><span class="source">Claude</span></span>
+              <span class="checklist__project"><span class="project-tag project-tag--pink">api</span></span>
               <time class="checklist__age numeric is-quiet" title="Quiet for 3 days">3d</time>
             </summary>
             <div class="checklist__panel"><p>No notes.</p></div>
@@ -872,16 +872,16 @@
       </ul>
     </div>
     <div>
-      <span class="sg-spec__class">.checklist-columns<br>.checklist .checklist__item<br>.checklist__summary .checklist__title<br>.checklist__project .checklist__from .checklist__age<br>.checklist__handle .checklist__star .source</span>
+      <span class="sg-spec__class">.checklist-columns<br>.checklist .checklist__item<br>.checklist__summary .checklist__title<br>.checklist__project .checklist__age<br>.checklist__handle .checklist__star .source</span>
       <p class="sg-spec__note">
         Rows and the labels above them share one set of column tracks, so the
         columns run straight down the page; below md they fold under the title.
-        The project is a small grey headline over the title, not a column.
         The rest of the row is a native <code>&lt;details&gt;</code>: click
         anywhere and it opens, no JavaScript. The title underlines in the
-        accent to say so. Source and age are small grey facts at the end of the
-        line. Age is time since the task was last touched, and a
-        quiet one snores. The grip on the left drags a row up or down,
+        accent to say so. Project and age are small grey facts at the end of
+        the line; a long project name is cut short. Where a task came from is
+        one of the facts inside. Age is time since the task was last touched,
+        and a quiet one snores. The grip on the left drags a row up or down,
         and with a mouse it only shows on the row under the pointer;
         the star on the right makes it a priority and fills with ink.
       </p>
@@ -899,9 +899,8 @@
             <%= render "tasks/tick" %>
           </button>
           <div class="checklist__summary">
-            <span class="checklist__project"><span class="project-tag">Other</span></span>
             <a class="checklist__title" href="#lists">Book the dentist</a>
-            <span class="checklist__from"><span class="source">Spoken</span></span>
+            <span class="checklist__project"><span class="project-tag">Other</span></span>
             <time class="checklist__age numeric">09:41</time>
           </div>
         </li>
@@ -910,9 +909,8 @@
             <%= render "tasks/tick" %>
           </button>
           <div class="checklist__summary">
-            <span class="checklist__project"><span class="project-tag project-tag--sky">Storefront</span></span>
             <a class="checklist__title" href="#lists">Send the invoice</a>
-            <span class="checklist__from"><span class="source">Typed</span></span>
+            <span class="checklist__project"><span class="project-tag project-tag--sky">Storefront</span></span>
             <time class="checklist__age numeric">09:12</time>
           </div>
         </li>
@@ -921,8 +919,8 @@
     <div>
       <span class="sg-spec__class">.checklist--done<br>.today__head<br>.tally</span>
       <p class="sg-spec__note">
-        Under the list, what got finished today, in the same columns and
-        with the same project headline: struck through, newest first, with
+        Under the list, what got finished today, in the same columns:
+        struck through, newest first, with
         the time each one went in. Ticked circles here go quiet: sunken, with a
         dim tick. <code>.tally</code> is the count in a grey pill, here and in
         the masthead.

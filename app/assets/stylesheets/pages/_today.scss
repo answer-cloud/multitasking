@@ -124,8 +124,7 @@
 .today__views { margin-bottom: var(--space-5); }
 
 // By project: a heading per project and its rows under it. The heading names
-// the project, so the rows drop their own headline, and the handle and the
-// checkbox drop with it.
+// the project, so the rows drop theirs and the title takes its room.
 .task-group + .task-group { margin-top: var(--space-7); }
 
 .task-group:not(:has(.checklist__item)) { display: none; }
@@ -159,13 +158,14 @@
 }
 
 .task-groups {
-  .checklist__item { --headline: 0px; }
   .checklist__project { display: none; }
+  .checklist__age { min-height: var(--first-line); }
 
   .checklist__summary {
-    grid-template-areas: "title title" "from age";
+    grid-template-areas: "title age";
+    align-items: start;
 
-    @include md { grid-template-areas: "title from age"; }
+    @include md { grid-template-areas: "title title age"; }
   }
 }
 

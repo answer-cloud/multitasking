@@ -165,8 +165,8 @@ module TasksHelper
   IMAGE_LOGOS = %w[antigravity].freeze
 
   # A task's title, led by its source's logo where it has one. The logo is
-  # decoration: the source column already names it, so it says nothing to a
-  # screen reader.
+  # decoration: an open row names its source under From, so it says nothing
+  # to a screen reader.
   def task_title(task)
     logo = source_logo(task.source)
     return task.headline unless logo
@@ -195,7 +195,7 @@ module TasksHelper
 
   def project_name(project) = project&.name || Project::OTHER
 
-  # The project headline over a row's title: Other when there is none. Click
+  # The project column of a row: Other when there is none. Click
   # it to go back to where the project's work last happened; see
   # ProjectsHelper#project_link. The id is what the picker's stream replaces;
   # the project id is how grouped_controller.js knows where the row belongs.
