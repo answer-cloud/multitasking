@@ -144,6 +144,14 @@ RSpec.describe Task do
       expect(team.tasks.done_tally).to eq(2)
     end
 
+    it "sends the assignee a count without tasks in projects kept to admins" do
+      hidden = create(:project, team: team, admin_only: true)
+      create(:task, :done, team: team, assignee: tenant.member, project: hidden)
+      shown = create(:task, :done, team: team, assignee: tenant.member)
+
+      expect(shown.assignee_tally).to eq(1)
+    end
+
     it "leaves out pings from before today" do
       session.pings.create!(team: team, created_at: 1.day.ago)
 

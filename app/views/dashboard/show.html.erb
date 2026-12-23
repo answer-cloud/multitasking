@@ -30,7 +30,7 @@
     <div class="today__head">
       <h2 id="priorities_heading">Priority</h2>
     </div>
-    <%= render "tasks/columns", labels: %w[Task From Age], starred: true %>
+    <%= render "tasks/columns", labels: %w[Task Project Age], starred: true %>
     <ul class="checklist" id="priorities" data-checklist-target="list" data-controller="sortable">
       <%= render partial: "tasks/task", collection: @priorities, as: :task %>
     </ul>
@@ -39,7 +39,8 @@
   <section class="today__section" aria-label="To do">
     <%= render "dashboard/view_switch", view: @view %>
     <%= render "dashboard/hidden", projects: @projects.select { |project| hidden_ids.include?(project.id) } %>
-    <%= render "tasks/columns", labels: %w[Task From Age], starred: true %>
+    <%# By project the heading names the project, so that column goes unlabelled. %>
+    <%= render "tasks/columns", labels: [ "Task", (@view == "projects" ? "" : "Project"), "Age" ], starred: true %>
     <% if @view == "projects" %>
       <%# No dragging here: a place in one project's list is no place in the whole. %>
       <div class="task-groups" data-checklist-target="list" data-controller="grouped">
@@ -68,7 +69,7 @@
     <div class="today__head">
       <h2 id="low_priorities_heading">Low priority</h2>
     </div>
-    <%= render "tasks/columns", labels: %w[Task From Age], starred: true %>
+    <%= render "tasks/columns", labels: %w[Task Project Age], starred: true %>
     <ul class="checklist" id="low_priorities" data-checklist-target="list" data-controller="sortable">
       <%= render partial: "tasks/task", collection: @low_priorities, as: :task %>
     </ul>
@@ -86,7 +87,7 @@
     </div>
 
     <%= render "tasks/summary", summary: @summary %>
-    <%= render "tasks/columns", labels: %w[Task From At] %>
+    <%= render "tasks/columns", labels: %w[Task Project At] %>
     <%= render "tasks/done_today", tasks: @done_today %>
     <p class="today__empty">Nothing yet. Tick something and it lands here.</p>
 

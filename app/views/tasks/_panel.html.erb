@@ -21,6 +21,8 @@
   <dl class="checklist__facts">
     <dt>Project</dt>
     <dd><%= render "tasks/project_picker", task: task, projects: projects %></dd>
+    <dt>From</dt>
+    <dd><%= source_badge(task) %></dd>
     <dt>Added</dt>
     <dd><%= time_ago_in_words(task.created_at) %> ago<%= " by #{task.created_by.name}" if task.created_by %></dd>
     <% if task.last_activity_at > task.created_at + 1.minute %>

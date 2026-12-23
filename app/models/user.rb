@@ -19,6 +19,7 @@
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  sign_in_count          :integer          default(0), not null
+#  time_zone              :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  last_team_id           :bigint
@@ -96,6 +97,10 @@ class User < ApplicationRecord
   end
 
   def member_of?(team) = membership_for(team).present?
+
+  # Where this person's day starts, as their browser last said. Nil until
+  # they have loaded a page. See SetsTimeZone.
+  def zone = ActiveSupport::TimeZone[time_zone.to_s]
 
   def google_connected? = google_uid.present?
 

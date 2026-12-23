@@ -14,7 +14,6 @@ Rails.application.routes.draw do
   # --- Public marketing shell ---------------------------------------------
   scope module: :public do
     root "pages#home"
-    get "pricing", to: "pages#pricing"
     get "terms",   to: "pages#terms"
     get "privacy", to: "pages#privacy"
     get "agent-hook", to: "hooks#show", as: :agent_hook

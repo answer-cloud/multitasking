@@ -22,7 +22,11 @@
         <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
       </svg>
     </button>
-    <%= form.submit "Add", class: "btn btn--primary" %>
+    <%# A round arrow, as a chat's send button is. Its name is for screen readers. %>
+    <button type="submit" class="btn btn--send" title="Add">
+      <span class="visually-hidden">Add</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+    </button>
   </div>
 
   <p class="quick-add__hint" id="quick_add_error" data-quick-add-target="hint">

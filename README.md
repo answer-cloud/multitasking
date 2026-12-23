@@ -169,28 +169,30 @@ SASS, organised as `abstracts/` (tokens, mixins, breakpoints), `base/`,
 `components/`, and `pages/`. `application.scss` is a manifest and nothing else —
 the import order is part of the design, so there is no glob.
 
-The look is playful but typographic: heavy capitals on cream, a small bright
-palette, soft corners, pill buttons, no gradients, no decorative shadows. Change
-`abstracts/_variables.scss` and the whole application follows, including dark
-mode.
+The look is OpenAI's, the way ChatGPT is dressed: a white page, near-black
+ink, neutral greys, no accent colour, pill buttons, round corners, no
+gradients, no decorative shadows. Change `abstracts/_variables.scss` and the whole
+application follows, including dark mode. `/styleguide` shows every token and
+component, rendered from the real stylesheet.
 
-Type is **Lexend Deca**, self-hosted in `app/assets/fonts` — one variable file
-covering weights 100–900, fingerprinted by Propshaft and preloaded in the
-layout. Nothing is fetched from a font CDN: that would be a render-blocking
-third-party request, and serving Google Fonts from Google exposes visitor IPs
-in a way EU courts have found to be a GDPR problem. Headings and body share the
-family and are distinguished by weight and tracking.
+Type is one voice: the reader's own system sans, for headings and the
+interface alike, with mono kept for code and keys. The app downloads no font.
+The public home page keeps its own look and its own serif, **Source Serif 4**,
+self-hosted in `app/assets/fonts` — one variable file, fingerprinted by
+Propshaft and preloaded in that page's layout. Nothing is fetched from a font
+CDN: that would be a render-blocking third-party request, and serving Google
+Fonts from Google exposes visitor IPs in a way EU courts have found to be a
+GDPR problem.
 
-Email is the exception. Mail clients strip `@font-face` unpredictably, so the
-templates use a system sans stack chosen to match Lexend Deca's fallback.
+Email uses the same system sans, so it needs no font either.
 
 ## Billing
 
 Billing belongs to the **team**, never to a user. Subscriptions are **per seat**:
 the Stripe quantity always equals the team's member count.
 
-Plans are declared in `config/plans.yml`. That file is public — it drives the
-pricing page — which is exactly why the Stripe price ids it names are resolved
+Plans are declared in `config/plans.yml`. That file is checked in, not secret —
+which is exactly why the Stripe price ids it names are resolved
 from credentials at call time, so test and live ids can differ per environment.
 
 ### The webhook contract

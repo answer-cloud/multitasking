@@ -33,8 +33,8 @@ RSpec.describe "Handing a task to an agent" do
     post task_handoff_path(task), params: { agent: "claude" }
 
     expect(task.reload.handed_to).to eq("claude")
-    get dashboard_path
-    expect(Nokogiri::HTML(response.body).at_css("##{ActionView::RecordIdentifier.dom_id(task)} .source").text).to eq("With Claude")
+    get task_panel_path(task)
+    expect(Nokogiri::HTML(response.body).at_css(".checklist__panel .source").text).to eq("With Claude")
   end
 
   it "offers every agent on a task, and none on one that is already an agent's conversation" do

@@ -5,7 +5,7 @@
 
 .table {
   width: 100%;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   text-align: left;
 
   th, td {
@@ -20,7 +20,7 @@
     @include label;
     padding-top: 0;
     padding-bottom: var(--space-2);
-    border-bottom: var(--border-strong);
+    border-bottom: var(--border);
     white-space: nowrap;
   }
 
@@ -30,8 +30,8 @@
 
   // Numbers line up when they are tabular and right-aligned.
   .is-numeric {
+    @include tabular-type;
     text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 
   .is-actions {
@@ -41,14 +41,16 @@
 }
 
 .table__primary {
-  font-weight: var(--weight-bold);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--ink);
 }
 
 // Finished work, struck through like the done list on the dashboard.
 .table__primary.is-done {
   color: var(--ink-tertiary);
-  text-decoration: line-through var(--accent);
+  font-weight: var(--weight-normal);
+  text-decoration: line-through var(--rule-strong);
 }
 
 // Two tables in a row, like a project's open and done work.

@@ -184,7 +184,7 @@ class Task < ApplicationRecord
   # How much counts as done in `during`: each task finished in it, and each
   # time an agent pinged again about one of them in it (see TaskPing). Every
   # done count on screen is this — the masthead, the jar, the team page, the
-  # month chart — so a ping moves them all together.
+  # done pile, the month chart — so a ping moves them all together.
   def self.done_tally(during = Time.current.beginning_of_day..) = done.where(completed_at: during).count + pinged_in(during).count
 
   # The same, for each person, as { assignee_id => count }.
@@ -310,7 +310,17 @@ class Task < ApplicationRecord
     Turbo::StreamsChannel.broadcast_prepend_to(*stream, target: ApplicationController.helpers.task_list_id(self), partial: "tasks/task",
                                                         locals: { task: self })
     Turbo::StreamsChannel.broadcast_update_to(*stream, targets: ApplicationController.helpers.done_count_selector(assignee),
-                                                       html: team.tasks.assigned_to(assignee).done_tally.to_s)
+                                                       html: assignee_tally.to_s)
+  end
+
+  # The assignee's done count for today. No browser here to say when today
+  # began, so it is cut where theirs last did, as their own page cuts it, then
+  # the team's. Midnight UTC would send a smaller number every evening in the
+  # Americas, and the next reload would put the bigger one back. Only tasks
+  # they may see count, for the same reason.
+  def assignee_tally
+    mine = team.tasks.visible_to(team.memberships.find_by(user: assignee)).assigned_to(assignee)
+    Time.use_zone(assignee.zone || team.zone) { mine.done_tally }
   end
 
   # Drops the task into its list of things still to do at `index`, counting

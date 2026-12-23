@@ -7,7 +7,7 @@ RSpec.describe "Public pages" do
     get root_path
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("A SaaS foundation")
+    expect(response.body).to include("abundant intelligence")
   end
 
   it "sends a signed-in user to their dashboard" do
@@ -16,13 +16,6 @@ RSpec.describe "Public pages" do
 
     get root_path
     expect(response).to redirect_to(dashboard_path)
-  end
-
-  it "renders pricing from config/plans.yml" do
-    get pricing_path
-
-    expect(response).to have_http_status(:ok)
-    Plan.all.each { |plan| expect(response.body).to include(html(plan.name)) }
   end
 
   it "describes the page for search results and link previews" do

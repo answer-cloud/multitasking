@@ -1,32 +1,35 @@
 @use "../abstracts/mixins" as *;
 
+// A row of pills. The one you are on is filled grey; the rest are plain words
+// until hovered. No rule under the row: the fill says where you are.
 .tabs__list {
   display: flex;
-  gap: var(--space-5);
-  overflow-x: auto;
-  border-bottom: var(--border);
+  gap: var(--space-1);
+  // A long row scrolls sideways inside itself, never the page.
+  overflow: auto hidden;
   margin-bottom: var(--space-5);
 }
 
 .tabs__tab {
-  padding: var(--space-3) 0;
-  margin-bottom: -1px;
+  padding: 0.4rem var(--space-3);
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--ink-secondary);
   font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
 
-  &:hover { color: var(--ink); }
-  &:focus-visible { @include focus-ring; }
+  &:hover { background-color: var(--paper-sunken); color: var(--ink); }
+  &:focus-visible { @include focus-ring; outline-offset: -2px; }
 
   &[aria-selected="true"],
   &[aria-current="page"] {
+    background-color: var(--accent-wash);
     color: var(--ink);
-    font-weight: var(--weight-bold);
-    border-bottom-color: var(--ink);
   }
 }
 

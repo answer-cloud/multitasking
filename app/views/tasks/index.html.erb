@@ -29,7 +29,7 @@
           <thead>
             <tr>
               <th>Task</th>
-              <th>From</th>
+              <th>Project</th>
               <th class="is-numeric">At</th>
               <th class="is-actions"><span class="visually-hidden">Actions</span></th>
             </tr>
@@ -41,7 +41,7 @@
                   <%= link_to task_title(task), task, class: "table__primary" %>
                   <span class="table__secondary"><%= truncate(task.notes, length: 80) %></span>
                 </td>
-                <td><%= source_badge(task) %></td>
+                <td class="quiet"><%= project_tag(task.project) %></td>
                 <td class="is-numeric quiet">
                   <%= tag.time(task.completed_at.strftime("%H:%M"), datetime: task.completed_at.iso8601) %>
                 </td>

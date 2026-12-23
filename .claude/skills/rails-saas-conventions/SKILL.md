@@ -200,27 +200,37 @@ pages/       the few things truly specific to one screen
   the design; there is no glob
 - Use the tokens in `abstracts/_variables.scss`. Do not hard-code a colour, a
   font size, a font weight, or a spacing value
-- **Type is one family: Lexend Deca**, self-hosted in `app/assets/fonts` and
-  declared in `base/_fonts.scss`. Display and body differ by weight, size and
-  tracking, not by typeface. Do not add a second family, and do not load fonts
-  from a CDN — a third-party font request is render-blocking and sends visitor
-  IPs to that provider
+- **Type is one voice.** The reader's own system sans, for headings
+  (`--font-display`), the interface and whatever the person typed
+  (`--font-body`). The app downloads no font. Mono (`--font-mono`) is for code
+  and keys only, never a label. Do not add a webfont to the app, and never
+  load one from a CDN — a third-party font request is render-blocking and
+  sends visitor IPs to that provider. The one self-hosted file in
+  `app/assets/fonts`, declared in `base/_fonts.scss`, is the home page's serif
 - Semantic class names (`.table__primary`, `.btn--ghost`), never utility soup
 - **No Tailwind, ever**
 
-The visual direction is playful but typographic: heavy capitals on cream, big
-type, generous whitespace, hairline rules, and a small bright palette (`--sun`,
-`--sky`, `--pink`, `--leaf`, `--lilac`, and seven more that exist so twelve
-projects can each wear a colour) with ink text on top. Corners are soft
-and come from the radius tokens (`--radius-sm`, `--radius`, `--radius-lg`,
-`--radius-pill`), never a one-off value. Buttons are the loudest thing on a
-page: ink-outlined pills that fill with colour and hop on hover. The app runs
-edge to edge with a gutter that grows with the window; the narrow containers
-are for reading pages and small forms only.
+The visual direction is OpenAI's: Done is dressed the way ChatGPT is. A white
+page, near-black ink, neutral greys, and **no accent colour** — `--accent` is
+the ink itself, black on the white page and white on the dark one, for the
+tick, the send button and focus. Headings are the same sans as everything
+else, set medium and tight in sentence case; **nothing is set in capitals**.
+Labels and facts are small and grey. Shapes are round and come from the radius
+tokens (`--radius-sm`, `--radius`, `--radius-lg`, `--radius-pill`), never a
+one-off value. Buttons are pills: a hairline on white, a step greyer on hover.
+The primary is solid ink, and `.btn--send`, in the composer, is a solid circle
+with an arrow and no words. The twelve palette colours
+(`--sun` to `--sand`) exist so twelve projects can each wear one, as a dot or
+a chart block — never as a button's fill. They and the status colours are the
+only colour on the page. The app is one centred column
+(`--width-wide`); the narrow containers are for reading pages and small forms
+only.
 
-**No gradients, no decorative shadows.** The single shadow exception is the
-dropdown menu's, which separates a floating layer from the page rather than
-decorating a static box. Do not add more.
+**No gradients, no decorative shadows.** The one shadow is `--shadow-float`,
+and it is for a layer that floats over the page — a menu, a modal, a toast,
+the editor's popovers — to separate it from what is underneath. A box that
+sits in the flow never gets one. Focus is a darker edge and a grey ring; that
+is a state, not decoration.
 
 Dark mode is handled entirely by redefining tokens under
 `prefers-color-scheme: dark`. Components should never need a dark-mode branch.

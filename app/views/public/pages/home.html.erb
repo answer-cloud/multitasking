@@ -1,45 +1,32 @@
-<% content_for :title, "#{app_name} — a Rails SaaS starter" %>
+<% content_for :title, app_name %>
 
-<section class="hero">
-  <p class="eyebrow">Rails 8 · PostgreSQL · Hotwire</p>
-  <h1 class="hero__title">A SaaS foundation that reads like a Rails app.</h1>
-  <p class="hero__lede">
-    Authentication, team multi-tenancy, per-seat Stripe billing, background jobs
-    and a platform admin area — assembled once, so the next project starts at
-    the interesting part.
-  </p>
-  <div class="hero__actions button-row">
-    <%= link_to "Create an account", new_user_registration_path, class: "btn btn--lg btn--primary" %>
-    <%= link_to "See pricing", pricing_path, class: "btn btn--lg" %>
-  </div>
-</section>
+<section class="mk-void" data-controller="crowd">
+  <%# Decoration only. See crowd_controller.js. %>
+  <canvas class="mk-void__crowd" data-crowd-target="canvas" aria-hidden="true"></canvas>
 
-<section class="section">
-  <div class="feature-list">
-    <article class="feature">
-      <h2 class="feature__title">Teams, not tenants</h2>
-      <p class="feature__body">
-        Users belong to many teams with owner, admin and member roles. Every
-        record belongs to a team, and every query starts from the team rather
-        than from the model.
-      </p>
-    </article>
+  <div class="mk-void__body" data-crowd-target="clearing">
+    <h1 class="mk-void__line">How is your team employing <br>abundant intelligence?</h1>
 
-    <article class="feature">
-      <h2 class="feature__title">Billing that survives a redirect</h2>
-      <p class="feature__body">
-        Per-seat Stripe subscriptions driven by signed, idempotent webhooks.
-        A successful browser redirect is never mistaken for a successful payment.
-      </p>
-    </article>
+    <div class="mk-invite" data-controller="dropdown invite"
+         data-invite-organization-value="<%= Rails.configuration.x.answer_cloud_organization_id %>">
+      <button type="button" class="mk-invite__door" aria-expanded="false" aria-controls="invite"
+              data-dropdown-target="button" data-action="dropdown#toggle invite#focus">Invite only</button>
 
-    <article class="feature">
-      <h2 class="feature__title">No build to fight</h2>
-      <p class="feature__body">
-        Server-rendered views, Turbo for navigation, a handful of Stimulus
-        controllers, and SASS. esbuild is there when a real npm package earns
-        its place.
-      </p>
-    </article>
+      <form class="mk-invite__popover" id="invite" aria-label="Ask for an invite" hidden
+            data-dropdown-target="menu" data-invite-target="form" data-action="invite#send">
+        <label class="visually-hidden" for="invite_email">Email</label>
+        <input class="mk-invite__field" id="invite_email" name="email" type="email" placeholder="Email"
+               autocomplete="email" maxlength="254" required data-invite-target="first">
+
+        <label class="visually-hidden" for="invite_note">Note, optional</label>
+        <textarea class="mk-invite__field" id="invite_note" name="note" rows="3" placeholder="Note (optional)"
+                  maxlength="2000"></textarea>
+
+        <div class="mk-invite__foot">
+          <span role="status" data-invite-target="status"></span>
+          <button type="submit" class="mk-invite__send" data-invite-target="submit">Send</button>
+        </div>
+      </form>
+    </div>
   </div>
 </section>

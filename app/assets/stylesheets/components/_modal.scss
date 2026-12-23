@@ -22,9 +22,10 @@
   max-width: var(--width-narrow);
   margin-block: auto;
   padding: var(--space-6);
-  background-color: var(--paper);
-  border: var(--border-strong);
+  background-color: var(--paper-raised);
+  border: var(--border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
 }
 
 .modal__header {
@@ -38,7 +39,7 @@
 }
 
 .modal__title {
-  font-family: var(--font-display);
+  @include display-type;
   font-size: var(--text-lg);
 }
 
@@ -65,15 +66,16 @@
   width: calc(100% - var(--space-5) * 2);
   max-width: var(--width-narrow);
   padding: 0;
-  background-color: var(--paper);
-  border: var(--border-strong);
+  background-color: var(--paper-raised);
+  border: var(--border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
   color: var(--ink);
 
   &::backdrop { background-color: rgb(0 0 0 / 45%); }
 
   @include playful-motion {
-    &[open] { animation: confirm-pop 260ms var(--spring); }
+    &[open] { animation: confirm-pop 200ms ease-out; }
   }
 }
 
@@ -84,8 +86,8 @@
 }
 
 .confirm__message {
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
+  @include display-type;
+  font-size: var(--text-lg);
   line-height: var(--leading-snug);
 }
 
@@ -97,6 +99,6 @@
 }
 
 @keyframes confirm-pop {
-  from { opacity: 0; transform: translateY(0.75rem) scale(0.96); }
+  from { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
   to   { opacity: 1; transform: none; }
 }

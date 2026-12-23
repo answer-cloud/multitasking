@@ -1,17 +1,17 @@
 @use "../abstracts/mixins" as *;
 @use "../abstracts/breakpoints" as *;
 
-// The task list. Square checkboxes with a hand-drawn tick, a strike that
-// draws across the title, and confetti that is not ours to style beyond its
-// colour. The choreography lives in checklist_controller.js; this file is the
+// The task list. It reads like a list in a chat: a round tick, a title, and
+// small grey facts at the end of the line. A
+// tick that draws itself, a strike across the title, and confetti that is not
+// ours to style beyond its colour. The choreography lives in checklist_controller.js; this file is the
 // look of each frame.
 
 // Every row, open or done, and the column labels above them, share one set of
-// tracks, so the columns run straight down the page. The project is not a
-// column: it is a small headline over the title. Below md the side columns
-// fold under the title.
-$columns: minmax(0, 1fr) 7rem 4.5rem;
-$checkbox: 1.75rem;
+// tracks, so the columns run straight down the page: the title, its project,
+// its age. Below md the side columns fold under the title.
+$columns: minmax(0, 1fr) 9rem 4.5rem;
+$checkbox: 1.25rem;
 // The grip a row is dragged by, left of the checkbox and closer to it than
 // the row's own gap. Done rows have none but keep its room, so every
 // checkbox sits in one column.
@@ -19,13 +19,13 @@ $handle: 1rem;
 $handle-room: calc(#{$handle} + var(--space-2));
 // The priority star that ends an open row. Column labels over open rows keep
 // its room on the right, so Age still lines up with the ages.
-$star: 1.5rem;
+$star: 1.25rem;
 
 .checklist {
   list-style: none;
   padding: 0;
   margin: 0;
-  border-top: var(--border-strong);
+  border-top: var(--border);
 }
 
 .checklist-columns {
@@ -46,29 +46,25 @@ $star: 1.5rem;
   .checklist-columns--starred { padding-right: calc(#{$star} + var(--space-4)); }
 }
 
-// A row in a catalogue: checkbox, the project over the title, where it came
-// from, how old it is.
+// A row in a catalogue: checkbox, the title, its project, how old it is.
 // Hairline between every row, nothing else. Click it and it opens.
 .checklist__item {
   // The height of a title's first line. The checkbox and the side columns
   // centre on it, so they sit with the title however many lines it wraps to.
-  --first-line: calc(var(--text-lg) * var(--leading-snug));
-  // The project headline and the gap under it. The handle and the checkbox
-  // drop by this much, so they sit beside the title, not the headline.
-  --headline: calc(var(--text-xs) * var(--leading-snug) + var(--space-1));
+  --first-line: calc(var(--text-md) * var(--leading-snug));
 
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-3);
   align-items: flex-start;
-  padding-block: var(--space-4);
+  padding-block: var(--space-3);
   border-bottom: var(--border);
   overflow: hidden;
 
   @include playful-motion {
-    animation: checklist-drop-in 480ms var(--spring) both;
+    animation: checklist-drop-in 240ms ease-out both;
 
     @for $i from 1 through 8 {
-      &:nth-child(#{$i}) { animation-delay: #{$i * 40}ms; }
+      &:nth-child(#{$i}) { animation-delay: #{$i * 25}ms; }
     }
   }
 }
@@ -83,8 +79,7 @@ $star: 1.5rem;
   place-items: center;
   width: $handle;
   height: var(--first-line);
-  margin-top: var(--headline);
-  margin-right: calc(var(--space-2) - var(--space-4));
+  margin-right: calc(var(--space-2) - var(--space-3));
   padding: 0;
   border: 0;
   background: none;
@@ -101,6 +96,21 @@ $star: 1.5rem;
 
 .checklist.is-sortable .checklist__handle { visibility: visible; }
 
+// With a mouse the grip waits for the pointer to reach its row — six dots
+// beside every checkbox made the list's left edge the busiest thing on the
+// page. Faded, not hidden, so the keyboard still finds it. A finger has no
+// hover, so on touch it stays.
+@media (hover: hover) {
+  .checklist.is-sortable .checklist__handle {
+    opacity: 0;
+    transition: opacity var(--transition), color var(--transition);
+  }
+
+  .checklist.is-sortable .checklist__item:hover .checklist__handle,
+  .checklist.is-sortable .checklist__item.is-dragging .checklist__handle,
+  .checklist.is-sortable .checklist__handle:focus-visible { opacity: 1; }
+}
+
 // Lifted: a sunken fill under the row in hand, and nothing else moves but its
 // neighbours.
 .checklist__item.is-dragging {
@@ -116,7 +126,7 @@ $star: 1.5rem;
 .checklist__details { flex: 1; min-width: 0; }
 
 // --- The priority star -------------------------------------------------------
-// Right of the row, on the title's first line. An outline that fills with sun
+// Right of the row, on the title's first line. An outline that fills with ink
 // when the task is a priority.
 
 .checklist__star-form { flex: none; }
@@ -126,37 +136,36 @@ $star: 1.5rem;
   place-items: center;
   width: $star;
   height: var(--first-line);
-  margin-top: var(--headline);
   padding: 0;
   border: 0;
   background: none;
   color: var(--ink-tertiary);
   cursor: pointer;
-  transition: color 160ms ease-out, transform 160ms var(--spring);
+  transition: color var(--transition), transform var(--transition);
 
   svg {
     width: $star;
     fill: transparent;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 1.5;
     stroke-linejoin: round;
   }
 
-  &:hover { color: var(--ink); transform: rotate(-8deg) scale(1.12); }
-  &:active { transform: scale(0.88); }
+  &:hover { color: var(--accent); }
+  &:active { transform: scale(0.9); }
   &:focus-visible { @include focus-ring; color: var(--ink); }
 
   &[aria-pressed="true"] {
-    color: var(--ink);
+    color: var(--accent);
 
-    svg { fill: var(--sun); }
+    svg { fill: currentColor; }
   }
 }
 
 .checklist__summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "project project" "title title" "from age";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "project age";
   gap: var(--space-1) var(--space-3);
   align-items: center;
   flex: 1;
@@ -166,7 +175,7 @@ $star: 1.5rem;
 
   @include md {
     grid-template-columns: $columns;
-    grid-template-areas: "project . ." "title from age";
+    grid-template-areas: "title project age";
     column-gap: var(--space-5);
     align-items: start;
   }
@@ -179,7 +188,7 @@ $star: 1.5rem;
 // the accent on hover, and stays underlined while open.
 summary.checklist__summary:hover .checklist__title,
 .checklist__details[open] .checklist__title {
-  text-decoration: underline 2px var(--accent);
+  text-decoration: underline 1px var(--accent);
   text-underline-offset: 0.22em;
 }
 
@@ -187,10 +196,9 @@ summary.checklist__summary:hover .checklist__title,
   grid-area: title;
   justify-self: start;
   position: relative;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-md);
+  font-weight: var(--weight-normal);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-tight);
   color: var(--ink);
   text-decoration: none;
   transition: color 300ms ease-out 200ms;
@@ -202,26 +210,16 @@ summary.checklist__summary:hover .checklist__title,
     left: -0.15em;
     right: -0.15em;
     top: 55%;
-    height: 2px;
-    background-color: var(--accent);
-    transform: scaleX(0) rotate(-1deg);
+    height: 1px;
+    background-color: var(--ink-tertiary);
+    transform: scaleX(0);
     transform-origin: left center;
     transition: transform 280ms ease-out 140ms;
   }
 }
 
-// The project, a small capital headline over the title, so a glance down
-// the list reads by project first.
-.checklist__project {
-  @include label;
-  grid-area: project;
-  min-width: 0;
-  line-height: var(--leading-snug);
-  color: var(--ink-secondary);
-}
-
 // The side columns sit on the title's first line, however many it wraps to.
-.checklist__from,
+.checklist__project,
 .checklist__age {
   display: flex;
   align-items: center;
@@ -229,11 +227,19 @@ summary.checklist__summary:hover .checklist__title,
   @include md { min-height: var(--first-line); }
 }
 
-.checklist__from { grid-area: from; }
+// The project, small and grey beside the title. A long name is cut short
+// rather than squeezing the title.
+.checklist__project {
+  @include label;
+  grid-area: project;
+  min-width: 0;
+  line-height: var(--leading-snug);
+}
 
 .checklist__age {
+  @include tabular-type;
   grid-area: age;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--ink-tertiary);
 
   @include md { justify-content: flex-end; }
@@ -241,7 +247,7 @@ summary.checklist__summary:hover .checklist__title,
   &.is-quiet {
     color: var(--caution);
 
-    &::before { content: "zzz"; margin-right: var(--space-1); letter-spacing: var(--tracking-wide); }
+    &::before { content: "zzz"; margin-right: var(--space-1); }
 
     @include playful-motion {
       &::before { display: inline-block; animation: checklist-snore 2.4s ease-in-out infinite; }
@@ -253,8 +259,8 @@ summary.checklist__summary:hover .checklist__title,
   display: grid;
   gap: var(--space-4);
   max-width: var(--measure);
-  padding-block: var(--space-4) var(--space-2);
-  font-size: var(--text-base);
+  padding-block: var(--space-3) var(--space-2);
+  font-size: var(--text-sm);
   color: var(--ink-secondary);
 
   @include playful-motion { animation: checklist-unfold 260ms ease-out; }
@@ -289,16 +295,16 @@ summary.checklist__summary:hover .checklist__title,
 .checklist__item.is-checked,
 .checklist__item.is-done {
   .checklist__title { color: var(--ink-tertiary); }
-  .checklist__title::after { transform: scaleX(1) rotate(-1deg); }
+  .checklist__title::after { transform: scaleX(1); }
 }
 
-// What got finished today. The same columns and headline, quieter: smaller
+// What got finished today. The same columns, quieter: smaller
 // type, struck through, the time it went in, and nothing to open.
 .checklist--done {
   .checklist__item {
-    --first-line: calc(var(--text-md) * var(--leading-snug));
+    --first-line: calc(var(--text-base) * var(--leading-snug));
 
-    padding-block: var(--space-3);
+    padding-block: var(--space-2);
     padding-left: $handle-room;
   }
 
@@ -307,8 +313,8 @@ summary.checklist__summary:hover .checklist__title,
   // Titles here can wrap, and the drawn strike only crosses one line, so
   // finished rows use a plain line-through instead.
   .checklist__title {
-    font-size: var(--text-md);
-    text-decoration: line-through var(--accent);
+    font-size: var(--text-base);
+    text-decoration: line-through var(--rule-strong);
 
     &:hover { color: var(--ink); }
   }
@@ -324,27 +330,27 @@ summary.checklist__summary:hover .checklist__title,
   width: $checkbox;
   height: $checkbox;
   padding: 0;
-  margin-top: calc(var(--headline, 0px) + (var(--first-line, #{$checkbox}) - #{$checkbox}) / 2);
-  background-color: transparent;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-sm);
-  color: var(--ink);
+  margin-top: calc((var(--first-line, #{$checkbox}) - #{$checkbox}) / 2);
+  background-color: var(--paper-raised);
+  border: 1.5px solid var(--ink-tertiary);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
   cursor: pointer;
-  transition: background-color 160ms ease-out, transform 160ms var(--spring);
+  transition: background-color var(--transition), border-color var(--transition),
+              transform var(--transition);
 
-  &:hover { transform: rotate(-4deg) scale(1.06); }
-  &:active { transform: scale(0.88); }
+  &:active { transform: scale(0.9); }
   &:focus-visible { @include focus-ring; }
 }
 
 .checkbox__tick {
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 0.875rem;
+  height: 0.875rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3.2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   // Hidden as well as undrawn: a zero-length dash still paints its line cap.
@@ -353,31 +359,39 @@ summary.checklist__summary:hover .checklist__title,
 }
 
 // A faint preview of the tick, so the box looks like it wants to be ticked.
-.checkbox:hover { background-color: var(--leaf); border-color: var(--pop-ink); color: var(--pop-ink); }
-.checkbox:hover .checkbox__tick { stroke-dashoffset: 0.7; opacity: 0.5; }
+.checkbox:hover { background-color: var(--accent-wash); border-color: var(--accent); }
+.checkbox:hover .checkbox__tick { stroke-dashoffset: 0.7; opacity: 0.6; }
 
 .is-checked .checkbox,
 .is-done .checkbox {
   .checkbox__tick { stroke-dashoffset: 0; opacity: 1; }
 }
 
-// The moment of ticking gets a flash of colour. Once it is done, it is just a
-// plain ticked box.
+// Finished: the box goes quiet, like the struck line beside it.
+.is-done .checkbox {
+  background-color: var(--paper-sunken);
+  border-color: var(--rule-strong);
+  color: var(--ink-tertiary);
+}
+
+// The moment of ticking fills the circle with ink. Once it is done, it is
+// just a quiet ticked circle.
 .is-checked .checkbox {
   background-color: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
 
-  @include playful-motion { animation: checklist-squish 420ms var(--spring); }
+  @include playful-motion { animation: checklist-squish 320ms var(--spring); }
 }
 
 // --- Sources -------------------------------------------------------------------
-// Where a task came from, in plain words. No colour: that belongs to the
-// project, and two coloured columns side by side would say neither.
+// Where a task came from, in plain words. No colour: that belongs to
+// the project.
 
 .source {
-  font-size: var(--text-sm);
-  color: var(--ink-secondary);
+  @include tabular-type;
+  font-size: var(--text-xs);
+  color: var(--ink-tertiary);
   white-space: nowrap;
 }
 
@@ -413,8 +427,8 @@ summary.checklist__summary:hover .checklist__title,
 }
 
 .checklist-empty__art {
-  font-size: var(--text-xl);
-  color: var(--accent);
+  font-size: var(--text-lg);
+  color: var(--ink-tertiary);
 
   @include playful-motion { animation: checklist-twinkle 3s ease-in-out infinite; }
 }
@@ -422,21 +436,36 @@ summary.checklist__summary:hover .checklist__title,
 .checklist:has(.checklist__item) + .checklist-empty { display: none; }
 
 // --- Quick add -----------------------------------------------------------------
-// One big friendly field, the first thing on the page.
+// The composer: the first thing on the page, and the same box you type into
+// in ChatGPT. One big round box, the words on the left, a microphone and a
+// round send button inside at the right. The whole box takes the focus ring —
+// the field inside it has no edge of its own.
 
 .quick-add { margin-bottom: var(--space-7); }
 
 // On a phone the field takes the whole first line and the buttons drop
-// under it, rather than squeezing it to a few letters. Field and buttons share
-// one height, so the row reads as a single control and the mic stays round.
+// under it, still inside the box, rather than squeezing it to a few letters.
 .quick-add__row {
-  --field: calc(var(--text-lg) + var(--space-6));
+  // The height of the field and of the two round buttons beside it.
+  --field: calc(var(--space-6) + var(--space-1));
 
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
   justify-content: flex-end;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  background-color: var(--paper-raised);
+  border: var(--border-strong);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition), box-shadow var(--transition);
+
+  &:hover { border-color: var(--ink-tertiary); }
+
+  &:focus-within {
+    border-color: var(--ink-tertiary);
+    box-shadow: 0 0 0 3px var(--accent-wash);
+  }
 }
 
 // Only offered once quick_add_controller.js has found speech recognition.
@@ -451,38 +480,34 @@ summary.checklist__summary:hover .checklist__title,
   flex: 1 1 100%;
   min-width: 0;
   height: var(--field);
-  padding: 0 var(--space-5);
-  background-color: var(--paper-raised);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-tight);
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-md);
 
-  &:hover { border-color: var(--ink); }
-  &:focus { border-color: var(--accent); box-shadow: none; }
+  &:hover { border: 0; }
+  &:focus { border: 0; box-shadow: none; }
 
   @include sm { flex: 1; }
 }
 
-.quick-add__row .btn { height: var(--field); }
-
-.quick-add__row .btn--primary {
-  padding-inline: var(--space-6);
-  font-size: var(--text-base);
-}
+.quick-add__row .btn { width: var(--field); height: var(--field); }
 
 .quick-add__mic {
   flex: none;
-  width: var(--field);
   padding: 0;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--ink-secondary);
 
   svg {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.125rem;
+    height: 1.125rem;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 1.8;
+    stroke-linecap: round;
   }
 
   &.is-listening {
@@ -495,15 +520,17 @@ summary.checklist__summary:hover .checklist__title,
   }
 }
 
+// The small print under the composer: the shortcuts.
 .quick-add__hint {
   margin-top: var(--space-2);
   padding-inline: var(--space-5);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--ink-tertiary);
 }
 
 // --- The cheer -------------------------------------------------------------------
-// The speech bubble that pops up from the bottom of the screen.
+// A line of praise that rises from the bottom of the screen: an ink pill with
+// a tick in front.
 
 .cheer {
   position: fixed;
@@ -511,23 +538,27 @@ summary.checklist__summary:hover .checklist__title,
   bottom: var(--space-6);
   z-index: 60;
   max-width: calc(100vw - var(--space-6));
-  padding: var(--space-3) var(--space-5);
-  background-color: var(--sun);
-  border: 2px solid var(--pop-ink);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--ink);
   border-radius: var(--radius-pill);
-  color: var(--pop-ink);
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-tight);
+  box-shadow: var(--shadow-float);
+  color: var(--paper);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, 1.5rem) rotate(-2deg) scale(0.9);
-  transition: opacity 200ms ease-out, transform 360ms var(--spring);
+  transform: translate(-50%, 1rem);
+  transition: opacity 200ms ease-out, transform 280ms var(--spring);
+
+  &::before {
+    content: "\2713";
+    margin-right: var(--space-2);
+    opacity: 0.6;
+  }
 
   &.is-showing {
     opacity: 1;
-    transform: translate(-50%, 0) rotate(-2deg) scale(1);
+    transform: translate(-50%, 0);
   }
 
   &:empty { display: none; }
@@ -578,7 +609,7 @@ summary.checklist__summary:hover .checklist__title,
 // --- Keyframes ---------------------------------------------------------------------
 
 @keyframes checklist-drop-in {
-  from { opacity: 0; transform: translateY(-0.75rem) rotate(-1deg); }
+  from { opacity: 0; transform: translateY(-0.375rem); }
   to   { opacity: 1; transform: none; }
 }
 
@@ -589,8 +620,8 @@ summary.checklist__summary:hover .checklist__title,
 
 @keyframes checklist-squish {
   0%   { transform: scale(1); }
-  30%  { transform: scale(0.75, 0.85) rotate(-6deg); }
-  65%  { transform: scale(1.2) rotate(4deg); }
+  35%  { transform: scale(0.85); }
+  70%  { transform: scale(1.1); }
   100% { transform: scale(1); }
 }
 

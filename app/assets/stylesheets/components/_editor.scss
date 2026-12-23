@@ -16,7 +16,7 @@
 
 @mixin rich-content {
   color: var(--ink);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   line-height: var(--leading-loose);
 
   > * + * { margin-top: var(--space-3); }
@@ -39,9 +39,8 @@
 
   code {
     padding: 0.1em 0.35em;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     background-color: var(--paper-sunken);
-    border: var(--border);
     font-family: var(--font-mono);
     font-size: 0.85em;
   }
@@ -139,12 +138,16 @@
 
 .editor {
   position: relative;
-  border: var(--border);
+  border: var(--border-strong);
   border-radius: var(--radius);
   background-color: var(--paper-raised);
-  transition: border-color var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 
-  &:focus-within { border-color: var(--ink);border-width: 2px; }
+  // The same ink edge and ring a focused .input wears.
+  &:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-wash);
+  }
 }
 
 // The ProseMirror surface. The class is set through editorProps.
@@ -180,10 +183,11 @@
   position: fixed;
   z-index: 60;
   background-color: var(--paper-raised);
-  border: var(--border-strong);
+  border: var(--border);
+  border-radius: var(--radius);
   // A floating layer over the page — the one place a shadow is allowed, and the
   // same one .dropdown__menu uses. Nothing in the flow gets one.
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-float);
 }
 
 .editor-toolbar {
@@ -221,7 +225,7 @@
   height: 1.75rem;
   padding: 0 var(--space-2);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--ink-secondary);
   font-size: var(--text-sm);
@@ -246,7 +250,7 @@
   height: 1.75rem;
   padding: 0 var(--space-2);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background-color: transparent;
   color: var(--ink-secondary);
   font-size: var(--text-sm);
@@ -266,10 +270,10 @@
   width: 100%;
   padding: 0.4rem var(--space-3);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--ink);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
 
@@ -285,8 +289,9 @@
   min-width: 11rem;
   padding: var(--space-1);
   background-color: var(--paper-raised);
-  border: var(--border-strong);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
 
   &[hidden] { display: none; }
 }
@@ -300,7 +305,7 @@
   @include floating-panel;
   width: 17rem;
   max-height: min(24rem, calc(100vh - 2rem));
-  padding: var(--space-2);
+  padding: var(--space-1);
   overflow-y: auto;
 }
 
