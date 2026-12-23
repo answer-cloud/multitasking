@@ -102,6 +102,21 @@ $star: 1.25rem;
 
 .checklist.is-sortable .checklist__handle { visibility: visible; }
 
+// With a mouse the grip waits for the pointer to reach its row — six dots
+// beside every checkbox made the list's left edge the busiest thing on the
+// page. Faded, not hidden, so the keyboard still finds it. A finger has no
+// hover, so on touch it stays.
+@media (hover: hover) {
+  .checklist.is-sortable .checklist__handle {
+    opacity: 0;
+    transition: opacity var(--transition), color var(--transition);
+  }
+
+  .checklist.is-sortable .checklist__item:hover .checklist__handle,
+  .checklist.is-sortable .checklist__item.is-dragging .checklist__handle,
+  .checklist.is-sortable .checklist__handle:focus-visible { opacity: 1; }
+}
+
 // Lifted: a sunken fill under the row in hand, and nothing else moves but its
 // neighbours.
 .checklist__item.is-dragging {
