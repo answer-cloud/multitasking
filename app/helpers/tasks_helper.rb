@@ -83,6 +83,14 @@ module TasksHelper
   # A day's bar on the month chart, as a screen reader hears it.
   def chart_day_label(date, count) = "#{date.strftime("%A %-d %B")}: #{pluralize(count, "task")} done"
 
+  # A project's share of the month, as a whole percentage. A share too small
+  # to round to one is still not nothing, so it never reads 0%.
+  def share_label(count, total)
+    percent = (count * 100.0 / total).round
+
+    percent.zero? ? "<1%" : "#{percent}%"
+  end
+
   # The dashboard list a task still to do belongs in. Every stream that puts a
   # row back asks this, so a priority or low priority task never lands in the
   # rest.

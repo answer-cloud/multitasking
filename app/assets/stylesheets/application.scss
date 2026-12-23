@@ -26,6 +26,7 @@
 @use "components/modal";
 @use "components/tabs";
 @use "components/editor";
+@use "components/snippet";
 @use "components/checklist";
 @use "components/project_tag";
 @use "components/people";
@@ -35,6 +36,7 @@
 
 @use "pages/today";
 @use "pages/auth";
+@use "pages/connections";
 @use "pages/marketing";
 @use "pages/billing";
 @use "pages/admin";

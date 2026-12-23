@@ -2,17 +2,24 @@
     project's colour: once when it was finished, and once more for each time an
     agent pinged about it again (Task.done_tally). The scale tops out at the best day
     ever, so a good day this month looks as good as it was, not as good as this
-    month allows. %>
-<% counts = days.transform_values(&:size) %>
-<% month_best = counts.values.max.to_i %>
+    month allows.
+
+    A day's blocks are stacked by project, not by the clock, and every day
+    stacks them in the same order — the month's biggest project at the foot —
+    so a colour sits in one band across the month. Under the days the month is
+    told again by project: a bar as long as its share, with the percentage. %>
+<% counts = days.values.sum([]).map(&:project).tally %>
+<% done = counts.values.sum %>
+<% month_best = days.values.map(&:size).max.to_i %>
 <% top = [ best_day_ever, month_best, 1 ].max %>
-<% projects = days.values.flatten.map(&:project).uniq.sort_by { |project| project ? [ 0, project.name.downcase ] : [ 1, "" ] } %>
+<% shares = counts.sort_by { |project, count| [ -count, project ? 0 : 1, project&.name.to_s.downcase ] } %>
+<% rank = shares.each_with_index.to_h { |(project, _), place| [ project, place ] } %>
 
 <figure class="month-chart" aria-labelledby="month_chart_title">
   <figcaption class="month-chart__head">
     <h2 id="month_chart_title"><%= month.first.strftime("%B") %></h2>
     <dl class="month-chart__stats">
-      <div><dt>Done</dt><dd class="numeric"><%= counts.values.sum %></dd></div>
+      <div><dt>Done</dt><dd class="numeric"><%= done %></dd></div>
       <div><dt>Month best</dt><dd class="numeric"><%= month_best %></dd></div>
       <div><dt>All-time best</dt><dd class="numeric"><%= best_day_ever %></dd></div>
     </dl>
@@ -36,7 +43,8 @@
 
     <ol class="month-chart__days">
       <% month.each do |date| %>
-        <% tasks = days.fetch(date, []) %>
+        <%# Ties keep the order they were finished in. %>
+        <% tasks = days.fetch(date, []).each_with_index.sort_by { |task, at| [ rank.fetch(task.project), at ] }.map(&:first) %>
         <li class="<%= class_names("month-chart__day", "is-today": date == Date.current) %>">
           <% if tasks.any? %>
             <%= link_to tasks_path(day: date.iso8601), class: "month-chart__bar", style: "--count: #{tasks.size}",
@@ -52,11 +60,19 @@
     </ol>
   </div>
 
-  <% if projects.any? %>
-    <ul class="month-chart__legend" aria-label="Projects">
-      <% projects.each do |project| %>
-        <li><%= project_tag(project) %></li>
+  <% if shares.any? %>
+    <h3 class="month-chart__sub" id="month_chart_shares">By project</h3>
+    <ol class="month-chart__shares" aria-labelledby="month_chart_shares">
+      <% shares.each do |project, count| %>
+        <li class="month-chart__share">
+          <%= project_tag(project) %>
+          <span class="month-chart__share-track" aria-hidden="true">
+            <span class="month-chart__share-bar month-chart__share-bar--<%= project&.color || "other" %>" style="--share: <%= (count * 100.0 / done).round(2) %>"></span>
+          </span>
+          <span class="month-chart__share-percent numeric"><%= share_label(count, done) %></span>
+          <span class="month-chart__share-count numeric"><%= count %><span class="visually-hidden"> done</span></span>
+        </li>
       <% end %>
-    </ul>
+    </ol>
   <% end %>
 </figure>

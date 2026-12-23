@@ -189,13 +189,13 @@
 
 .today__sound { font-size: var(--text-sm); }
 
-// Nothing done yet: the empty line takes the list's place, rule and all.
+// Nothing done yet: the empty line takes the list's place, as one more card.
 .checklist--done:not(:has(.checklist__item)) { display: none; }
 
 .today__empty {
-  padding-block: var(--space-4);
-  border-top: var(--border);
-  border-bottom: var(--border);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--paper-card);
+  border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   color: var(--ink-tertiary);
 }

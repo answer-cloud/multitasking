@@ -1,144 +1,201 @@
 <% content_for :title, "Connect your agents" %>
-<% hook = "~/.config/multitasking/agent-hook" %>
+<%# Two steps set the hook up, and they are the only two with numbers: every %>
+<%# other way in is optional and works on its own. Each agent and each chat %>
+<%# app has its own tab, so nobody reads four apps' settings to find theirs. %>
+<% config = "~/.config/multitasking" %>
+<% hook = "#{config}/agent-hook" %>
+<% colleague = (current_team.users.where.not(id: Current.user.id).first || Current.user).first_name.presence || "Sam" %>
 
 <%= page_title "Connect your agents",
-      description: "When Claude Code, Codex or Antigravity finishes a turn or needs you, a task lands on your list in #{current_team.name}, filed under the repository’s project. Ping it again and the same task bounces back to the top." %>
+      description: "A task lands on your list in #{current_team.name} whenever Claude Code, Codex or Antigravity finishes a turn or needs you." %>
 
 <div class="split">
-  <div class="stack--loose stack">
-    <section class="stack">
-      <h2>1. Install the hook</h2>
-      <p class="muted">Run this once on each machine you use an agent on. It downloads the hook and saves your own token beside it, so the token never sits in a settings file you might share. Each person on the team runs their own: the token is what puts a task on your list and not a colleague’s.</p>
-      <div data-controller="clipboard">
-        <pre data-clipboard-target="source">mkdir -p ~/.config/multitasking && curl -fsSL <%= agent_hook_url %> -o <%= hook %> && chmod +x <%= hook %> && printf 'url=<%= request.base_url %>\ntoken=<%= current_membership.inbox_token %>\n' > ~/.config/multitasking/config && chmod 600 ~/.config/multitasking/config</pre>
-        <button type="button" class="btn btn--sm" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
-      </div>
+  <div class="setup">
+    <section class="setup__step" aria-labelledby="install_heading">
+      <h2 id="install_heading">1. Install the hook</h2>
+      <p class="muted">Run this once on each machine you use an agent on.</p>
+      <%= render "shared/snippet", code: [
+            "mkdir -p #{config}",
+            "curl -fsSL #{agent_hook_url} -o #{hook}",
+            "chmod +x #{hook}",
+            "printf 'url=#{request.base_url}\\ntoken=#{current_membership.inbox_token}\\n' > #{config}/config",
+            "chmod 600 #{config}/config"
+          ].join(" &&\n") %>
+      <p class="setup__note">It downloads the hook and saves your token beside it. The token is what puts a task on your list and not a colleague’s, so each person runs their own.</p>
     </section>
 
-    <section class="stack">
-      <h2>2. Claude Code</h2>
-      <p class="muted">Add this to <code>~/.claude/settings.json</code>. <code>Stop</code> fires when Claude finishes a turn; <code>Notification</code> fires when it is waiting on you; <code>PreToolUse</code> fires when it stops mid-turn to ask you a question.</p>
-      <div data-controller="clipboard">
-        <pre data-clipboard-target="source"><%= JSON.pretty_generate(
-              "hooks" => {
-                "Stop" => [ { "hooks" => [ { "type" => "command", "command" => "#{hook} claude" } ] } ],
-                "Notification" => [ { "hooks" => [ { "type" => "command", "command" => "#{hook} claude" } ] } ],
-                "PreToolUse" => [ { "matcher" => "AskUserQuestion|ExitPlanMode",
-                                    "hooks" => [ { "type" => "command", "command" => "#{hook} claude" } ] } ]
-              }
-            ) %></pre>
-        <button type="button" class="btn btn--sm" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
-      </div>
-    </section>
+    <section class="setup__step" aria-labelledby="agent_heading">
+      <h2 id="agent_heading">2. Turn it on in your agent</h2>
+      <p class="muted">Pick your agent and add the hook to its settings. Use more than one? Do each.</p>
 
-    <section class="stack">
-      <h2>3. Assign from Claude</h2>
-      <p class="muted">Run this once and Claude Code learns to put a task on anybody’s list. Then say it in any session: <em>“assign Sam: check the pricing page on mobile”</em>, or <em>“add that to my list”</em>. It needs the hook from step 1; if you installed that before today, run step 1 again first.</p>
-      <div data-controller="clipboard">
-        <pre data-clipboard-target="source">mkdir -p ~/.claude/skills/done-assign && curl -fsSL <%= agent_skill_url %> -o ~/.claude/skills/done-assign/SKILL.md</pre>
-        <button type="button" class="btn btn--sm" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
-      </div>
-      <p class="muted">Or from a terminal, with no Claude at all:</p>
-      <pre><%= hook %> assign "<%= (current_team.users.where.not(id: Current.user.id).first || Current.user).first_name.presence || "Sam" %>" "Check the pricing page on mobile"</pre>
-    </section>
-
-    <section class="stack">
-      <h2>4. Codex</h2>
-      <p class="muted">Add this line to <code>~/.codex/config.toml</code>. Codex calls it after every turn. It goes through <code>sh</code> because Codex does not expand <code>~</code>.</p>
-      <div data-controller="clipboard">
-        <pre data-clipboard-target="source">notify = ["sh", "-c", "exec <%= hook %> codex \"$1\"", "sh"]</pre>
-        <button type="button" class="btn btn--sm" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
-      </div>
-    </section>
-
-    <section class="stack">
-      <h2>5. Antigravity</h2>
-      <p class="muted">Save this as <code>~/.gemini/config/hooks.json</code>, or add the <code>done</code> entry to the one you have. <code>Stop</code> fires when Antigravity finishes a turn. Antigravity has no hook for when it is waiting on you, so that does not ping.</p>
-      <div data-controller="clipboard">
-        <pre data-clipboard-target="source"><%= JSON.pretty_generate(
-              "done" => {
-                "enabled" => true,
-                "Stop" => [ { "type" => "command", "command" => "#{hook} antigravity" } ]
-              }
-            ) %></pre>
-        <button type="button" class="btn btn--sm" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
-      </div>
-    </section>
-
-    <section class="stack">
-      <h2>6. Browser tabs</h2>
-      <p class="muted">Drag this to your bookmarks bar. Click it on any page and that tab opens here as a task, title and link filled in. Works in any browser, with your sign-in, no token.</p>
-      <p><%= link_to "Save tab", tab_bookmarklet, class: "btn btn--sm", draggable: true %></p>
-    </section>
-
-    <section class="stack">
-      <h2>7. Slack</h2>
-      <% if @slack %>
-        <p class="muted">Connected to <%= @slack.slack_team_name.presence || "your Slack" %>. React to any message with 📌 <code>:<%= SlackConnection::EMOJI %>:</code> and it lands here, linked back to the message. Pin it again after ticking it off and it comes back. Or copy a message’s link in Slack and paste it into the quick-add box.</p>
-        <p><%= button_to "Disconnect Slack", slack_connection_path, method: :delete, class: "btn btn--sm btn--ghost" %></p>
-      <% elsif SlackConnection.configured? %>
-        <p class="muted">React to any message with 📌 <code>:<%= SlackConnection::EMOJI %>:</code> and it lands here, linked back to the message. Or paste a message’s link into the quick-add box. Each person connects their own Slack. Done reads only the messages you pin or paste.</p>
-        <p><%= button_to "Connect Slack", slack_connection_path, class: "btn btn--sm", form: { data: { turbo: false } } %></p>
-      <% elsif policy(current_team).update? %>
-        <p class="muted">Slack is not set up yet. Create a Slack app at <code>api.slack.com/apps</code> → <em>From a manifest</em>, and paste this. Then put its client id, client secret and signing secret in credentials under <code>slack:</code>. See README.md.</p>
-        <div data-controller="clipboard">
-          <pre data-clipboard-target="source"><%= slack_manifest %></pre>
-          <button type="button" class="btn btn--sm" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+      <div data-controller="tabs">
+        <div class="tabs__list" role="tablist" aria-label="Your agent">
+          <button type="button" class="tabs__tab" role="tab" data-tabs-target="tab" data-tab="claude" data-action="tabs#select">Claude Code</button>
+          <button type="button" class="tabs__tab" role="tab" data-tabs-target="tab" data-tab="codex" data-action="tabs#select">Codex</button>
+          <button type="button" class="tabs__tab" role="tab" data-tabs-target="tab" data-tab="antigravity" data-action="tabs#select">Antigravity</button>
         </div>
-      <% else %>
-        <p class="muted">Slack is not set up yet. Ask a team admin.</p>
-      <% end %>
-    </section>
 
-    <section class="stack">
-      <h2>8. Ask what you did, and add tasks</h2>
-      <p class="muted">Connect <%= app_name %> to Claude, ChatGPT, Codex or Antigravity and ask it <em>“what did I do yesterday?”</em> in any chat. It reads the tasks you ticked off, in every team you are on. Say <em>“add that to my list”</em> or <em>“assign Sam: check the pricing page”</em> and it adds a task. This is how Claude on the web, Claude cloud sessions and ChatGPT reach your list, since they cannot run the hook. It can change or delete nothing. There is no token to copy: the app sends you here to sign in and say yes.</p>
-      <div data-controller="clipboard">
-        <pre data-clipboard-target="source"><%= mcp_url %></pre>
-        <button type="button" class="btn btn--sm" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+        <div class="tabs__panel stack" data-tabs-target="panel" data-tab="claude">
+          <p>Add this to <code>~/.claude/settings.json</code>.</p>
+          <%= render "shared/snippet", code: JSON.pretty_generate(
+                "hooks" => {
+                  "Stop" => [ { "hooks" => [ { "type" => "command", "command" => "#{hook} claude" } ] } ],
+                  "Notification" => [ { "hooks" => [ { "type" => "command", "command" => "#{hook} claude" } ] } ],
+                  "PreToolUse" => [ { "matcher" => "AskUserQuestion|ExitPlanMode",
+                                      "hooks" => [ { "type" => "command", "command" => "#{hook} claude" } ] } ]
+                }
+              ) %>
+          <p class="setup__note">You get a task when Claude finishes a turn, when it is waiting on you, and when it stops to ask a question.</p>
+        </div>
+
+        <div class="tabs__panel stack" data-tabs-target="panel" data-tab="codex">
+          <p>Add this line to <code>~/.codex/config.toml</code>.</p>
+          <%= render "shared/snippet", code: %(notify = ["sh", "-c", "exec #{hook} codex \\"$1\\"", "sh"]) %>
+          <p class="setup__note">You get a task after every turn. The line goes through <code>sh</code> because Codex does not expand <code>~</code>.</p>
+        </div>
+
+        <div class="tabs__panel stack" data-tabs-target="panel" data-tab="antigravity">
+          <p>Save this as <code>~/.gemini/config/hooks.json</code>, or add the <code>done</code> entry to the one you have.</p>
+          <%= render "shared/snippet", code: JSON.pretty_generate(
+                "done" => {
+                  "enabled" => true,
+                  "Stop" => [ { "type" => "command", "command" => "#{hook} antigravity" } ]
+                }
+              ) %>
+          <p class="setup__note">You get a task when Antigravity finishes a turn. It has no hook for waiting on you, so that does not reach your list.</p>
+        </div>
       </div>
-      <p class="muted"><strong>Claude</strong>: Settings → Connectors → Add custom connector, and paste the address. <strong>ChatGPT</strong>: open <code>chatgpt.com/plugins</code>, press + → Add custom MCP server, paste the address as the Server URL and choose OAuth.</p>
-      <p class="muted"><strong>Claude Code</strong>, then <code>/mcp</code> inside it to sign in:</p>
-      <pre>claude mcp add --transport http --scope user done <%= mcp_url %></pre>
-      <p class="muted"><strong>Codex</strong>:</p>
-      <pre>codex mcp add done --url <%= mcp_url %> && codex mcp login done</pre>
-      <p class="muted"><strong>Antigravity</strong>, which sends you here to sign in the first time it asks:</p>
-      <pre>agy mcp add --type http done <%= mcp_url %></pre>
+
+      <p class="muted">That is all. Each task is filed under its repository’s <%= link_to "project", projects_path %>, and when the same session pings again its task goes back to the top.</p>
     </section>
 
-    <section class="stack">
-      <h2>Anything else</h2>
-      <p class="muted">Any tool can post JSON to the inbox. Send the same <code>external_id</code> twice and it updates one task. Send a <code>directory</code> and the task is filed under that folder’s <%= link_to "project", projects_path %>. Send an <code>assignee</code> — a colleague’s name or email — and it lands on their list, not yours.</p>
-      <pre>curl -X POST <%= inbox_tasks_url %> \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Reply to Sam","source":"slack","url":"https://…","external_id":"C123-1712"}'</pre>
-    </section>
+    <div class="setup__more">
+      <div class="setup__step">
+        <h2>More ways to add a task</h2>
+        <p class="muted">All optional. Each works on its own.</p>
+      </div>
+
+      <section class="setup__step" aria-labelledby="assign_heading">
+        <h3 id="assign_heading">Say it to Claude Code</h3>
+        <p class="muted">Run this once. Then, in any session, say <em>“assign <%= colleague %>: check the pricing page on mobile”</em> or <em>“add that to my list”</em>.</p>
+        <%= render "shared/snippet", code: "mkdir -p ~/.claude/skills/done-assign &&\ncurl -fsSL #{agent_skill_url} -o ~/.claude/skills/done-assign/SKILL.md" %>
+        <p class="muted">Or from a terminal, with no Claude at all:</p>
+        <%= render "shared/snippet", code: %(#{hook} assign "#{colleague}" "Check the pricing page on mobile") %>
+        <p class="setup__note">Both use the hook from step 1. If assigning fails, run step 1 again to get the latest hook.</p>
+      </section>
+
+      <section class="setup__step" aria-labelledby="chat_apps">
+        <h3 id="chat_apps">Ask in a chat app</h3>
+        <p class="muted">Connect <%= app_name %>, then ask <em>“what did I do yesterday?”</em> or say <em>“add that to my list”</em> in any chat. This is the way in for apps that cannot run the hook, like Claude on the web and ChatGPT.</p>
+
+        <div data-controller="tabs">
+          <div class="tabs__list" role="tablist" aria-label="Your chat app">
+            <button type="button" class="tabs__tab" role="tab" data-tabs-target="tab" data-tab="claude" data-action="tabs#select">Claude</button>
+            <button type="button" class="tabs__tab" role="tab" data-tabs-target="tab" data-tab="chatgpt" data-action="tabs#select">ChatGPT</button>
+            <button type="button" class="tabs__tab" role="tab" data-tabs-target="tab" data-tab="claude_code" data-action="tabs#select">Claude Code</button>
+            <button type="button" class="tabs__tab" role="tab" data-tabs-target="tab" data-tab="codex" data-action="tabs#select">Codex</button>
+            <button type="button" class="tabs__tab" role="tab" data-tabs-target="tab" data-tab="antigravity" data-action="tabs#select">Antigravity</button>
+          </div>
+
+          <div class="tabs__panel stack" data-tabs-target="panel" data-tab="claude">
+            <p>Open Settings → Connectors → Add custom connector, and paste this address.</p>
+            <%= render "shared/snippet", code: mcp_url %>
+          </div>
+
+          <div class="tabs__panel stack" data-tabs-target="panel" data-tab="chatgpt">
+            <p>Open <code>chatgpt.com/plugins</code> and press + → Add custom MCP server. Paste this address as the Server URL and choose OAuth.</p>
+            <%= render "shared/snippet", code: mcp_url %>
+          </div>
+
+          <div class="tabs__panel stack" data-tabs-target="panel" data-tab="claude_code">
+            <p>Run this, then type <code>/mcp</code> inside Claude Code to sign in.</p>
+            <%= render "shared/snippet", code: "claude mcp add --transport http --scope user done #{mcp_url}" %>
+          </div>
+
+          <div class="tabs__panel stack" data-tabs-target="panel" data-tab="codex">
+            <p>Run this to add it and sign in.</p>
+            <%= render "shared/snippet", code: "codex mcp add done --url #{mcp_url} && codex mcp login done" %>
+          </div>
+
+          <div class="tabs__panel stack" data-tabs-target="panel" data-tab="antigravity">
+            <p>Run this. Antigravity sends you here to sign in the first time it asks.</p>
+            <%= render "shared/snippet", code: "agy mcp add --type http done #{mcp_url}" %>
+          </div>
+        </div>
+
+        <p class="setup__note">There is no token to copy: the app sends you here to sign in and say yes. It reads the tasks you ticked off, in every team you are on, and adds tasks. It can change or delete nothing.</p>
+      </section>
+
+      <section class="setup__step" aria-labelledby="tab_heading">
+        <h3 id="tab_heading">Save a browser tab</h3>
+        <p class="muted">Drag this button to your bookmarks bar. Click it on any page and that tab opens here as a task, with its title and link filled in.</p>
+        <p><%= link_to "Save tab", tab_bookmarklet, class: "btn btn--sm", draggable: true %></p>
+        <p class="setup__note">Works in any browser, with your sign-in. No token.</p>
+      </section>
+
+      <section class="setup__step" aria-labelledby="slack_heading">
+        <h3 id="slack_heading">Pin a Slack message</h3>
+        <% if @slack %>
+          <p class="muted">Connected to <%= @slack.slack_team_name.presence || "your Slack" %>. React to any message with 📌 <code>:<%= SlackConnection::EMOJI %>:</code> and it lands on your list, linked back to the message. Pin it again after ticking it off and it comes back. Or copy a message’s link and paste it into the box on your list.</p>
+          <p><%= button_to "Disconnect Slack", slack_connection_path, method: :delete, class: "btn btn--sm btn--ghost" %></p>
+        <% elsif SlackConnection.configured? %>
+          <p class="muted">React to any message with 📌 <code>:<%= SlackConnection::EMOJI %>:</code> and it lands on your list, linked back to the message. Or copy a message’s link and paste it into the box on your list.</p>
+          <p><%= button_to "Connect Slack", slack_connection_path, class: "btn btn--sm", form: { data: { turbo: false } } %></p>
+          <p class="setup__note">Each person connects their own Slack. <%= app_name %> reads only the messages you pin or paste.</p>
+        <% elsif policy(current_team).update? %>
+          <p class="muted">Slack is not set up yet. Create a Slack app at <code>api.slack.com/apps</code> → <em>From a manifest</em>, and paste this.</p>
+          <%= render "shared/snippet", code: slack_manifest %>
+          <p class="setup__note">Then put its client id, client secret and signing secret in credentials under <code>slack:</code>. README.md has the steps.</p>
+        <% else %>
+          <p class="muted">Slack is not set up yet. Ask a team admin.</p>
+        <% end %>
+      </section>
+
+      <section class="setup__step" aria-labelledby="inbox_heading">
+        <h3 id="inbox_heading">Post from anything else</h3>
+        <p class="muted">Any tool can post JSON to the inbox. Your token is in <code><%= config %>/config</code>.</p>
+        <%= render "shared/snippet", code: <<~CURL.strip
+              curl -X POST #{inbox_tasks_url} \\
+                -H "Authorization: Bearer $TOKEN" \\
+                -H "Content-Type: application/json" \\
+                -d '{"title":"Reply to Sam","source":"slack","url":"https://…","external_id":"C123-1712"}'
+            CURL
+        %>
+        <ul class="setup__fields">
+          <li><code>external_id</code> Send the same one twice and it updates one task.</li>
+          <li><code>directory</code> Files the task under that folder’s <%= link_to "project", projects_path %>.</li>
+          <li><code>assignee</code> A colleague’s name or email puts it on their list, not yours.</li>
+        </ul>
+      </section>
+    </div>
   </div>
 
   <div class="stack">
-    <aside class="panel panel--sunken">
-      <div class="panel__header"><h2>Inbox token</h2></div>
-      <p class="muted">This token is yours. Anyone with it can add tasks to this team as you. Nothing else.</p>
-      <p style="margin-top: var(--space-4);">
+    <aside class="panel panel--sunken" aria-labelledby="token_heading">
+      <div class="panel__header"><h2 id="token_heading">Inbox token</h2></div>
+      <div class="stack">
+        <p class="muted">Step 1 saves your token. Anyone with it can add tasks to this team as you, and nothing else.</p>
+        <p class="muted">If it gets out, make a new one and run step 1 again.</p>
         <%= button_to "Make a new token", connection_path, method: :patch, class: "btn btn--sm",
               form: { data: { turbo_confirm: "Your old token stops working at once. Carry on?" } } %>
-      </p>
+      </div>
     </aside>
 
-    <aside class="panel panel--sunken">
-      <div class="panel__header"><h2>Connected apps</h2></div>
+    <aside class="panel panel--sunken" aria-labelledby="apps_heading">
+      <div class="panel__header"><h2 id="apps_heading">Connected apps</h2></div>
       <% if @grants.empty? %>
-        <p class="muted">No app can read what you got done. Step 8 connects one.</p>
+        <p class="muted">None yet. <%= link_to "Ask in a chat app", "#chat_apps" %> connects one.</p>
       <% else %>
-        <p class="muted">These can read the tasks you ticked off. Nothing else.</p>
+        <p class="muted">These can read what you ticked off and add tasks. Nothing else.</p>
         <% @grants.each do |grant| %>
-          <p style="margin-top: var(--space-4);">
-            <strong><%= grant.oauth_client.name %></strong>
-            <span class="muted">since <%= grant.created_at.to_date.to_fs(:long) %></span>
-          </p>
-          <%= button_to "Disconnect", oauth_grant_path(grant), method: :delete, class: "btn btn--sm btn--ghost",
-                form: { data: { turbo_confirm: "#{grant.oauth_client.name} stops working at once. Carry on?" } } %>
+          <div class="connected-app">
+            <p>
+              <strong><%= grant.oauth_client.name %></strong>
+              <span class="connected-app__since">since <%= grant.created_at.to_date.to_fs(:long) %></span>
+            </p>
+            <%= button_to "Disconnect", oauth_grant_path(grant), method: :delete, class: "btn btn--sm btn--ghost",
+                  form: { data: { turbo_confirm: "#{grant.oauth_client.name} stops working at once. Carry on?" } } %>
+          </div>
         <% end %>
       <% end %>
     </aside>

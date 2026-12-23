@@ -12,20 +12,19 @@
 // its age. Below md the side columns fold under the title.
 $columns: minmax(0, 1fr) 9rem 4.5rem;
 $checkbox: 1.25rem;
-// The grip a row is dragged by, left of the checkbox and closer to it than
-// the row's own gap. Done rows have none but keep its room, so every
-// checkbox sits in one column.
-$handle: 1rem;
-$handle-room: calc(#{$handle} + var(--space-2));
+// The room left of the checkbox, for the grip a row is dragged by. Done rows
+// have no grip but keep the room, so every checkbox sits in one column.
+$handle-room: 1.5rem;
 // The priority star that ends an open row. Column labels over open rows keep
 // its room on the right, so Age still lines up with the ages.
 $star: 1.25rem;
+// What a row's card keeps clear at its right edge.
+$inset: var(--space-3);
 
 .checklist {
   list-style: none;
   padding: 0;
   margin: 0;
-  border-top: var(--border);
 }
 
 .checklist-columns {
@@ -35,7 +34,7 @@ $star: 1.25rem;
     display: grid;
     grid-template-columns: $columns;
     column-gap: var(--space-5);
-    padding: 0 0 var(--space-2) calc(#{$handle-room} + #{$checkbox} + var(--space-4));
+    padding: 0 $inset var(--space-2) calc(#{$handle-room} + #{$checkbox} + var(--space-4));
   }
 
   span { @include label; }
@@ -43,11 +42,12 @@ $star: 1.25rem;
 }
 
 @include md {
-  .checklist-columns--starred { padding-right: calc(#{$star} + var(--space-4)); }
+  .checklist-columns--starred { padding-right: calc(#{$star} + var(--space-3) + #{$inset}); }
 }
 
 // A row in a catalogue: checkbox, the title, its project, how old it is.
-// Hairline between every row, nothing else. Click it and it opens.
+// Each is its own card — a grey fill, soft corners, a sliver of page between
+// one and the next — and no rule anywhere. Click it and it opens.
 .checklist__item {
   // The height of a title's first line. The checkbox and the side columns
   // centre on it, so they sit with the title however many lines it wraps to.
@@ -57,8 +57,12 @@ $star: 1.25rem;
   gap: var(--space-3);
   align-items: flex-start;
   padding-block: var(--space-3);
-  border-bottom: var(--border);
+  padding-right: $inset;
+  background-color: var(--paper-card);
+  border-radius: var(--radius-sm);
   overflow: hidden;
+
+  & + & { margin-top: var(--space-1); }
 
   @include playful-motion {
     animation: checklist-drop-in 240ms ease-out both;
@@ -71,15 +75,17 @@ $star: 1.25rem;
 
 .checklist__form { flex: none; }
 
-// Left of the checkbox, on the title's first line. Hidden, but holding its
-// room, until sortable_controller.js is there to make it work.
+// Left of the checkbox, on the title's first line. It takes the whole of its
+// room and gives the row's gap back, so the dots sit in the middle of it,
+// clear of the card's corner. Hidden, but holding its room, until
+// sortable_controller.js is there to make it work.
 .checklist__handle {
   flex: none;
   display: grid;
   place-items: center;
-  width: $handle;
+  width: $handle-room;
   height: var(--first-line);
-  margin-right: calc(var(--space-2) - var(--space-3));
+  margin-right: calc(-1 * var(--space-3));
   padding: 0;
   border: 0;
   background: none;
@@ -111,10 +117,10 @@ $star: 1.25rem;
   .checklist.is-sortable .checklist__handle:focus-visible { opacity: 1; }
 }
 
-// Lifted: a sunken fill under the row in hand, and nothing else moves but its
-// neighbours.
+// Lifted: the row in hand goes a step greyer than the cards around it, and
+// nothing else moves but its neighbours.
 .checklist__item.is-dragging {
-  background-color: var(--paper-sunken);
+  background-color: var(--accent-wash);
 
   .checklist__handle { color: var(--accent); cursor: grabbing; }
 }
@@ -126,8 +132,8 @@ $star: 1.25rem;
 .checklist__details { flex: 1; min-width: 0; }
 
 // --- The priority star -------------------------------------------------------
-// Right of the row, on the title's first line. An outline that fills with ink
-// when the task is a priority.
+// Right of the row, on the title's first line. A faint outline that lights up
+// gold when the task is a priority.
 
 .checklist__star-form { flex: none; }
 
@@ -139,7 +145,7 @@ $star: 1.25rem;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink-tertiary);
+  color: var(--rule-strong);
   cursor: pointer;
   transition: color var(--transition), transform var(--transition);
 
@@ -151,12 +157,12 @@ $star: 1.25rem;
     stroke-linejoin: round;
   }
 
-  &:hover { color: var(--accent); }
+  &:hover { color: var(--star); }
   &:active { transform: scale(0.9); }
   &:focus-visible { @include focus-ring; color: var(--ink); }
 
   &[aria-pressed="true"] {
-    color: var(--accent);
+    color: var(--star);
 
     svg { fill: currentColor; }
   }
@@ -414,7 +420,6 @@ summary.checklist__summary:hover .checklist__title,
 
 .checklist-empty {
   padding: var(--space-8) var(--space-5);
-  border-bottom: var(--border);
   text-align: center;
   color: var(--ink-secondary);
 }

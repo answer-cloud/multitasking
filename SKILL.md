@@ -267,8 +267,10 @@ one-off value. Buttons are pills: a hairline on white, a step greyer on hover.
 The primary is solid ink, and `.btn--send`, in the composer, is a solid circle
 with an arrow and no words. The twelve palette colours
 (`--sun` to `--sand`) exist so twelve projects can each wear one, as a dot or
-a chart block — never as a button's fill. They and the status colours are the
-only colour on the page. The app is one centred column
+a chart block — never as a button's fill. They, the status colours and the
+gold of a lit priority star (`--star`) are the only colour on the page. A task
+is a row on its own grey card (`--paper-card`), with no rule between rows. The
+app is one centred column
 (`--width-wide`); the narrow containers are for reading pages and small forms
 only.
 

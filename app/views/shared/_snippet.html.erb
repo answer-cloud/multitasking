@@ -1,0 +1,6 @@
+<%# A command or a piece of config to copy, with the button in its corner. %>
+<%# Long lines wrap on screen and are copied whole. %>
+<div class="snippet" data-controller="clipboard">
+  <pre class="snippet__code" data-clipboard-target="source"><%= code %></pre>
+  <button type="button" class="btn btn--sm snippet__copy" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+</div>
