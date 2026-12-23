@@ -1,8 +1,8 @@
 @use "../abstracts/mixins" as *;
 @use "../abstracts/breakpoints" as *;
 
-// The task list. It reads like the to-do list Claude Code prints while it
-// works: a small box, a title, and dim mono facts at the end of the line. A
+// The task list. It reads like a list in a chat: a round tick, a title, and
+// small grey facts at the end of the line. A
 // tick that draws itself, a strike across the title, and confetti that is not
 // ours to style beyond its colour. The choreography lives in checklist_controller.js; this file is the
 // look of each frame.
@@ -117,7 +117,7 @@ $star: 1.25rem;
 .checklist__details { flex: 1; min-width: 0; }
 
 // --- The priority star -------------------------------------------------------
-// Right of the row, on the title's first line. An outline that fills with clay
+// Right of the row, on the title's first line. An outline that fills with ink
 // when the task is a priority.
 
 .checklist__star-form { flex: none; }
@@ -203,14 +203,14 @@ summary.checklist__summary:hover .checklist__title,
     right: -0.15em;
     top: 55%;
     height: 1px;
-    background-color: var(--accent);
+    background-color: var(--ink-tertiary);
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform 280ms ease-out 140ms;
   }
 }
 
-// The project, a small mono headline over the title, so a glance down the
+// The project, a small grey headline over the title, so a glance down the
 // list reads by project first.
 .checklist__project {
   @include label;
@@ -231,7 +231,7 @@ summary.checklist__summary:hover .checklist__title,
 .checklist__from { grid-area: from; }
 
 .checklist__age {
-  @include mono-type;
+  @include tabular-type;
   grid-area: age;
   font-size: var(--text-xs);
   color: var(--ink-tertiary);
@@ -327,7 +327,7 @@ summary.checklist__summary:hover .checklist__title,
   margin-top: calc(var(--headline, 0px) + (var(--first-line, #{$checkbox}) - #{$checkbox}) / 2);
   background-color: var(--paper-raised);
   border: 1.5px solid var(--ink-tertiary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   color: var(--accent);
   cursor: pointer;
   transition: background-color var(--transition), border-color var(--transition),
@@ -368,8 +368,8 @@ summary.checklist__summary:hover .checklist__title,
   color: var(--ink-tertiary);
 }
 
-// The moment of ticking gets the clay. Once it is done, it is just a quiet
-// ticked box.
+// The moment of ticking fills the circle with ink. Once it is done, it is
+// just a quiet ticked circle.
 .is-checked .checkbox {
   background-color: var(--accent);
   border-color: var(--accent);
@@ -379,11 +379,11 @@ summary.checklist__summary:hover .checklist__title,
 }
 
 // --- Sources -------------------------------------------------------------------
-// Where a task came from, in plain words, in mono. No colour: that belongs to
+// Where a task came from, in plain words. No colour: that belongs to
 // the project, and two coloured columns side by side would say neither.
 
 .source {
-  @include mono-type;
+  @include tabular-type;
   font-size: var(--text-xs);
   color: var(--ink-tertiary);
   white-space: nowrap;
@@ -421,9 +421,8 @@ summary.checklist__summary:hover .checklist__title,
 }
 
 .checklist-empty__art {
-  font-family: var(--font-mono);
   font-size: var(--text-lg);
-  color: var(--accent);
+  color: var(--ink-tertiary);
 
   @include playful-motion { animation: checklist-twinkle 3s ease-in-out infinite; }
 }
@@ -431,45 +430,34 @@ summary.checklist__summary:hover .checklist__title,
 .checklist:has(.checklist__item) + .checklist-empty { display: none; }
 
 // --- Quick add -----------------------------------------------------------------
-// The prompt: the first thing on the page, and the same box you type into in
-// Claude Code. A clay `>` waits at the left, the buttons sit inside at the
-// right, and the whole box takes the focus ring — the field inside it has no
-// edge of its own.
+// The composer: the first thing on the page, and the same box you type into
+// in ChatGPT. One big round box, the words on the left, a microphone and a
+// round send button inside at the right. The whole box takes the focus ring —
+// the field inside it has no edge of its own.
 
 .quick-add { margin-bottom: var(--space-7); }
 
 // On a phone the field takes the whole first line and the buttons drop
 // under it, still inside the box, rather than squeezing it to a few letters.
 .quick-add__row {
-  --field: calc(var(--space-6) + var(--space-2));
-  // The prompt mark and the gap after it, which the field leaves room for.
-  --prompt: calc(var(--text-md) + var(--space-2));
+  // The height of the field and of the two round buttons beside it.
+  --field: calc(var(--space-6) + var(--space-1));
 
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
   justify-content: flex-end;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
   background-color: var(--paper-raised);
   border: var(--border-strong);
   border-radius: var(--radius-lg);
   transition: border-color var(--transition), box-shadow var(--transition);
 
-  &::before {
-    content: ">";
-    flex: none;
-    width: calc(var(--prompt) - var(--space-2));
-    font-family: var(--font-mono);
-    font-size: var(--text-md);
-    font-weight: var(--weight-medium);
-    color: var(--accent);
-  }
-
   &:hover { border-color: var(--ink-tertiary); }
 
   &:focus-within {
-    border-color: var(--accent);
+    border-color: var(--ink-tertiary);
     box-shadow: 0 0 0 3px var(--accent-wash);
   }
 }
@@ -483,7 +471,7 @@ summary.checklist__summary:hover .checklist__title,
 }
 
 .quick-add__input {
-  flex: 1 1 calc(100% - var(--prompt));
+  flex: 1 1 100%;
   min-width: 0;
   height: var(--field);
   padding: 0;
@@ -498,11 +486,10 @@ summary.checklist__summary:hover .checklist__title,
   @include sm { flex: 1; }
 }
 
-.quick-add__row .btn { height: var(--field); }
+.quick-add__row .btn { width: var(--field); height: var(--field); }
 
 .quick-add__mic {
   flex: none;
-  width: var(--field);
   padding: 0;
   border-color: transparent;
   background-color: transparent;
@@ -527,18 +514,17 @@ summary.checklist__summary:hover .checklist__title,
   }
 }
 
-// The line under the prompt, where a terminal keeps its shortcuts.
+// The small print under the composer: the shortcuts.
 .quick-add__hint {
   margin-top: var(--space-2);
-  padding-inline: var(--space-4);
-  font-family: var(--font-mono);
+  padding-inline: var(--space-5);
   font-size: var(--text-xs);
   color: var(--ink-tertiary);
 }
 
 // --- The cheer -------------------------------------------------------------------
-// A line of praise that rises from the bottom of the screen: ink on the page,
-// a clay tick, and the serif, because it is the app talking.
+// A line of praise that rises from the bottom of the screen: an ink pill with
+// a tick in front.
 
 .cheer {
   position: fixed;
@@ -548,11 +534,11 @@ summary.checklist__summary:hover .checklist__title,
   max-width: calc(100vw - var(--space-6));
   padding: var(--space-2) var(--space-4);
   background-color: var(--ink);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-float);
   color: var(--paper);
-  font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, 1rem);
@@ -561,8 +547,7 @@ summary.checklist__summary:hover .checklist__title,
   &::before {
     content: "\2713";
     margin-right: var(--space-2);
-    font-family: var(--font-mono);
-    color: var(--art-ground);
+    opacity: 0.6;
   }
 
   &.is-showing {

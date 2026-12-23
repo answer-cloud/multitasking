@@ -1,10 +1,11 @@
 @use "breakpoints" as *;
 
-// Label — section headings, table headers, eyebrows, facts. Set in mono and
-// dimmed, the way a terminal prints what it knows about a thing. Sentence
-// case: nothing in this system is in capitals.
+// Label — section headings, table headers, eyebrows, facts. The same sans as
+// everything else, small and grey: a label is told apart by size and colour,
+// not by a face of its own. Sentence case: nothing in this system is in
+// capitals.
 @mixin label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-xs);
   font-weight: var(--weight-normal);
   letter-spacing: var(--tracking-normal);
@@ -14,8 +15,8 @@
 
 // Display type.
 //
-// The serif voice: headings, and anything Claude wrote. Set light and tight,
-// in sentence case. Size carries the emphasis; weight and capitals do not.
+// Headings. The same sans, set medium and tight, in sentence case. Size
+// carries the emphasis; heavy weight and capitals do not.
 @mixin display-type {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
@@ -24,9 +25,8 @@
   text-transform: none;
 }
 
-// Terminal type: counts, ages, times, keys. Tabular, so columns line up.
-@mixin mono-type {
-  font-family: var(--font-mono);
+// Figures: counts, ages, times. Tabular, so columns line up. Still the sans.
+@mixin tabular-type {
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-normal);
 }

@@ -169,22 +169,22 @@ SASS, organised as `abstracts/` (tokens, mixins, breakpoints), `base/`,
 `components/`, and `pages/`. `application.scss` is a manifest and nothing else —
 the import order is part of the design, so there is no glob.
 
-The look is Claude Code's, because Done sits beside it: warm ivory paper,
-near-black ink, one clay accent, soft corners, quiet buttons, no gradients, no
-decorative shadows. Change `abstracts/_variables.scss` and the whole
+The look is OpenAI's, the way ChatGPT is dressed: a white page, near-black
+ink, neutral greys, no accent colour, pill buttons, round corners, no
+gradients, no decorative shadows. Change `abstracts/_variables.scss` and the whole
 application follows, including dark mode. `/styleguide` shows every token and
 component, rendered from the real stylesheet.
 
-Type is three voices. **Source Serif 4** for headings and anything Claude
-wrote, **Lexend Deca** for the interface, and the system's own mono for labels,
-counts and keys. The two webfonts are self-hosted in `app/assets/fonts` — one
-variable file each, fingerprinted by Propshaft and preloaded in the layout.
-Nothing is fetched from a font CDN: that would be a render-blocking
-third-party request, and serving Google Fonts from Google exposes visitor IPs
-in a way EU courts have found to be a GDPR problem.
+Type is one voice: the reader's own system sans, for headings and the
+interface alike, with mono kept for code and keys. The app downloads no font.
+The public home page keeps its own look and its own serif, **Source Serif 4**,
+self-hosted in `app/assets/fonts` — one variable file, fingerprinted by
+Propshaft and preloaded in that page's layout. Nothing is fetched from a font
+CDN: that would be a render-blocking third-party request, and serving Google
+Fonts from Google exposes visitor IPs in a way EU courts have found to be a
+GDPR problem.
 
-Email is the exception. Mail clients strip `@font-face` unpredictably, so the
-templates use a system serif for the heading and a system sans for the rest.
+Email uses the same system sans, so it needs no font either.
 
 ## Billing
 

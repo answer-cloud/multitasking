@@ -21,14 +21,13 @@ h1 { font-size: var(--text-2xl); }
 h2 { font-size: var(--text-xl); }
 h3 { font-size: var(--text-lg); }
 h4 {
-  font-family: var(--font-body);
   font-size: var(--text-base);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-snug);
   letter-spacing: var(--tracking-normal);
 }
 
-// The page's opening statement: the serif at its largest.
+// The page's opening statement: the sans at its largest.
 .display {
   @include display-type;
   font-size: var(--text-3xl);
@@ -44,9 +43,9 @@ a {
   text-decoration-color: var(--rule-strong);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
-  transition: color var(--transition), text-decoration-color var(--transition);
+  transition: text-decoration-color var(--transition);
 
-  &:hover { color: var(--accent); text-decoration-color: currentColor; }
+  &:hover { text-decoration-color: currentColor; }
   &:focus-visible { @include focus-ring; }
 }
 
@@ -68,10 +67,9 @@ code {
 // A key to press, drawn as a key.
 kbd {
   padding: 0.05em 0.4em;
-  background-color: var(--paper-raised);
-  border: var(--border-strong);
-  border-bottom-width: 2px;
-  border-radius: var(--radius-sm);
+  background-color: var(--paper-sunken);
+  border: var(--border);
+  border-radius: calc(var(--radius-sm) * 0.75);
   color: var(--ink-secondary);
 }
 
@@ -90,9 +88,8 @@ pre {
 
 blockquote {
   padding-left: var(--space-4);
-  border-left: 2px solid var(--accent);
-  font-family: var(--font-display);
-  font-size: var(--text-md);
+  border-left: 2px solid var(--rule-strong);
+  color: var(--ink-secondary);
 }
 
 // --- Utility type roles ----------------------------------------------------
@@ -115,6 +112,6 @@ blockquote {
 .muted { color: var(--ink-secondary); }
 .quiet { color: var(--ink-tertiary); }
 
-.numeric { @include mono-type; }
+.numeric { @include tabular-type; }
 
 .visually-hidden { @include visually-hidden; }

@@ -66,7 +66,7 @@
 
   blockquote {
     padding-left: var(--space-4);
-    border-left: 2px solid var(--accent);
+    border-left: 2px solid var(--rule-strong);
     color: var(--ink-secondary);
   }
 
@@ -143,7 +143,7 @@
   background-color: var(--paper-raised);
   transition: border-color var(--transition), box-shadow var(--transition);
 
-  // The same clay edge and ring a focused .input wears.
+  // The same ink edge and ring a focused .input wears.
   &:focus-within {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-wash);

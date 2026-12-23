@@ -1,8 +1,8 @@
 @use "../abstracts/mixins" as *;
 
 // Flash messages and inline notices. Colour is a reinforcement, never the only
-// signal — each variant also opens with its own mark, set in mono the way a
-// terminal prefixes a line: a tick, a cross, a bang, an arrow.
+// signal — each variant also opens with its own mark: a tick, a cross, a
+// bang, an arrow.
 .alert {
   display: flex;
   gap: var(--space-3);
@@ -16,7 +16,6 @@
   &::before {
     content: "\2022";
     flex: none;
-    font-family: var(--font-mono);
     font-weight: var(--weight-bold);
     color: var(--ink-tertiary);
   }
@@ -41,7 +40,7 @@
 }
 
 .alert--notice {
-  border-color: var(--positive);
+  border-color: transparent;
   background-color: var(--positive-wash);
 
   &::before { content: "\2713"; color: var(--positive); }
@@ -49,24 +48,24 @@
 
 .alert--alert,
 .alert--error {
-  border-color: var(--critical);
+  border-color: transparent;
   background-color: var(--critical-wash);
 
   &::before { content: "\2715"; color: var(--critical); }
 }
 
 .alert--warning {
-  border-color: var(--caution);
+  border-color: transparent;
   background-color: var(--caution-wash);
 
   &::before { content: "!"; color: var(--caution); }
 }
 
 .alert--info {
-  border-color: var(--rule-strong);
+  border-color: transparent;
   background-color: var(--paper-sunken);
 
-  &::before { content: "\2192"; color: var(--accent); }
+  &::before { content: "\2192"; color: var(--ink-secondary); }
 }
 
 // Toast stack — flashes rendered over the page and dismissed by the flash
@@ -105,30 +104,31 @@
 }
 
 // A count in a chip — today's tally, in the masthead and over the done list.
-// Mono on a clay wash, sized in em so it scales with whatever text it sits in.
+// Ink on a grey pill, sized in em so it scales with whatever text it sits in.
 .tally {
-  @include mono-type;
+  @include tabular-type;
   display: inline-block;
   min-width: 1.9em;
   padding: 0.2em 0.55em;
   background-color: var(--accent-wash);
   border-radius: var(--radius-pill);
   color: var(--accent);
-  font-size: 0.6em;
+  font-size: 0.65em;
   font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
   line-height: 1.2;
   text-align: center;
   vertical-align: middle;
 }
 
-// A status chip: mono on a wash, like a tag in a terminal.
+// A status chip: a small pill on a wash.
 .badge {
-  @include mono-type;
+  @include tabular-type;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   padding: 0.1rem var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background-color: var(--paper-sunken);
   color: var(--ink-secondary);
   font-size: var(--text-xs);

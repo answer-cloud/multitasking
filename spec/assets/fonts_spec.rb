@@ -2,15 +2,15 @@
 
 require "rails_helper"
 
-# The webfont is easy to break silently: a renamed file, a missed rebuild, or a
-# copy that never made it into the repository all fail at runtime rather than at
-# build time, and the page just quietly falls back to a system sans.
-RSpec.describe "Self-hosted fonts" do
+# The app is set in the reader's own system sans and downloads no font. The
+# public home page has one self-hosted serif. Both are easy to break silently:
+# a renamed file or a missed rebuild fails at runtime, and a webfont creeping
+# back into the app's tokens costs every page a download nobody asked for.
+RSpec.describe "Fonts" do
   let(:font_dir) { Rails.root.join("app/assets/fonts") }
   let(:compiled_css) { Rails.root.join("app/assets/builds/application.css") }
 
-  it "ships the Lexend Deca and Source Serif 4 files" do
-    expect(font_dir.glob("lexend-deca-*.woff2")).not_to be_empty
+  it "ships the home page's Source Serif 4 file" do
     expect(font_dir.glob("source-serif-4-*.woff2")).not_to be_empty
   end
 
@@ -54,13 +54,19 @@ RSpec.describe "Self-hosted fonts" do
       "These files fetch a font from a third-party host: #{offenders.join(', ')}"
   end
 
-  it "points the type tokens at the self-hosted families" do
+  it "sets the app in the system sans, with no webfont" do
     skip "run `npm run build:css` first" unless compiled_css.exist?
 
+    # The first declaration of each token is :root's — the app's own.
     css = compiled_css.read
 
-    expect(css).to include("@font-face")
-    expect(css).to match(/--font-body:\s*"Lexend Deca"/)
-    expect(css).to match(/--font-display:\s*"Source Serif 4"/)
+    expect(css[/--font-body:\s*([^;]+);/, 1]).to start_with("ui-sans-serif")
+    expect(css[/--font-display:\s*([^;]+);/, 1]).to start_with("ui-sans-serif")
+  end
+
+  it "preloads no font in the app's own layouts" do
+    %w[application admin].each do |layout|
+      expect(Rails.root.join("app/views/layouts/#{layout}.html.erb").read).not_to include("preload_link_tag")
+    end
   end
 end

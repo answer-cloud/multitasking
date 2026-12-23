@@ -28,9 +28,9 @@
 
   tbody tr:hover { background-color: var(--paper-sunken); }
 
-  // Numbers line up when they are mono and right-aligned.
+  // Numbers line up when they are tabular and right-aligned.
   .is-numeric {
-    @include mono-type;
+    @include tabular-type;
     text-align: right;
   }
 
