@@ -11,7 +11,7 @@ class TasksController < ApplicationController
     done = found.done
     @days = tallies_of_days_done(found)
     @day = day
-    @page = paginate(done.done_on(@day).recently_done.includes(:project))
+    @page = paginate(done.done_on(@day).recently_done.includes(project: :latest_linked_task))
     @summaries = summaries_for(@page.map { |task| task.completed_at.to_date }.uniq)
     set_month_chart
   end
@@ -127,8 +127,8 @@ class TasksController < ApplicationController
   # was finished, and on each day an agent pinged about it once more
   # (Task.done_tally). So a task can show up more than once.
   def counted_by_day(tasks, during)
-    finished = tasks.done.where(completed_at: during).includes(:project).map { |task| [ task.completed_at, task ] }
-    pinged = tasks.pinged_in(during).includes(task: :project).map { |ping| [ ping.created_at, ping.task ] }
+    finished = tasks.done.where(completed_at: during).includes(project: :latest_linked_task).map { |task| [ task.completed_at, task ] }
+    pinged = tasks.pinged_in(during).includes(task: { project: :latest_linked_task }).map { |ping| [ ping.created_at, ping.task ] }
 
     (finished + pinged).sort_by(&:first).group_by { |at, _| at.to_date }.transform_values { |counted| counted.map(&:last) }
   end

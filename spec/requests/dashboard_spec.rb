@@ -130,7 +130,9 @@ RSpec.describe "Dashboard" do
     expect(page.css(".today__section[aria-label='To do'] .checklist-columns span").map(&:text)).to eq(%w[Task Project Age])
     expect(row.at_css(".checklist__summary .checklist__project").text.strip).to eq("Storefront")
     expect(row.at_css(".checklist__summary .source")).to be_nil
-    expect(row.at_css(".checklist__panel .source").text).to eq("Slack")
+
+    get task_panel_path(task)
+    expect(Nokogiri::HTML(response.body).at_css(".checklist__panel .source").text).to eq("Slack")
   end
 
   it "leaves the project column unlabelled by project, where the heading already names it" do
@@ -163,10 +165,10 @@ RSpec.describe "Dashboard" do
 
   it "links a pushed task back to its conversation in the agent's app" do
     tenant = create_tenant
-    create(:task, team: tenant.team, assignee: tenant.owner, source: "claude", url: "claude://code/continue?session=local_abc-123")
+    task = create(:task, team: tenant.team, assignee: tenant.owner, source: "claude", url: "claude://code/continue?session=local_abc-123")
     sign_in tenant.owner
 
-    get dashboard_path
+    get task_panel_path(task)
 
     expect(response.body).to include('href="claude://code/continue?session=local_abc-123"')
     expect(response.body).to include("Open in Claude ↗")

@@ -15,7 +15,7 @@ module ProjectsHelper
   # place its latest linked task's "Open" button goes. Plain text when none of
   # its tasks has a link, and for Other.
   def project_link(project, **options)
-    if (task = project&.latest_linked_task)
+    if (task = project&.latest_linked_task)&.link
       open_link(task, project.name, css: options.delete(:class), title: "Back to: #{task.title.truncate(80)}", **options)
     else
       tag.span(project_name(project), **options)

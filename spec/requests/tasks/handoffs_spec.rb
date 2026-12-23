@@ -33,19 +33,19 @@ RSpec.describe "Handing a task to an agent" do
     post task_handoff_path(task), params: { agent: "claude" }
 
     expect(task.reload.handed_to).to eq("claude")
-    get dashboard_path
-    expect(Nokogiri::HTML(response.body).at_css("##{ActionView::RecordIdentifier.dom_id(task)} .source").text).to eq("With Claude")
+    get task_panel_path(task)
+    expect(Nokogiri::HTML(response.body).at_css(".checklist__panel .source").text).to eq("With Claude")
   end
 
   it "offers every agent on a task, and none on one that is already an agent's conversation" do
-    create(:task, team: tenant.team, assignee: tenant.member, title: "Review Claude: tests", source: "claude", url: "claude://code/continue?session=local_abc")
+    session = create(:task, team: tenant.team, assignee: tenant.member, title: "Review Claude: tests", source: "claude", url: "claude://code/continue?session=local_abc")
 
-    get dashboard_path
+    buttons = [ task, session ].map do |row|
+      get task_panel_path(row)
+      Nokogiri::HTML(response.body).css(".checklist__panel button.btn").map(&:text)
+    end
 
-    rows = Nokogiri::HTML(response.body).css(".checklist__item")
-    buttons = rows.to_h { |row| [ row.at_css(".checklist__title").text, row.css("button.btn").map(&:text) ] }
-    expect(buttons["Fix the login bug"]).to eq([ "Complete on Claude ↗", "Complete on Codex ↗", "Complete on Antigravity ↗" ])
-    expect(buttons["tests"]).to be_empty
+    expect(buttons).to eq([ [ "Complete on Claude ↗", "Complete on Codex ↗", "Complete on Antigravity ↗" ], [] ])
   end
 
   it "leads an agent's or Slack's task with its logo instead of the review prefix" do
