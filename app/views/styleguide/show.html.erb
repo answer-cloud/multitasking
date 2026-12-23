@@ -1090,6 +1090,22 @@
   </div>
 
   <div class="sg-spec">
+    <div>
+      <%= render "shared/snippet", code: "mkdir -p ~/.config/example &&\ncurl -fsSL https://example.com/hook -o ~/.config/example/hook &&\nchmod +x ~/.config/example/hook" %>
+    </div>
+    <div>
+      <span class="sg-spec__class">render "shared/snippet", code: …<br>.snippet .snippet__code<br>.snippet__copy</span>
+      <p class="sg-spec__note">
+        A command or a piece of config to copy. The button sits in the box's
+        corner and is the clipboard controller. Long lines wrap and never
+        scroll sideways, so the whole command is on screen; the clipboard gets
+        the text without the wrapping. On a phone the button has a band of its
+        own above the code.
+      </p>
+    </div>
+  </div>
+
+  <div class="sg-spec">
     <div class="cluster">
       <div class="dropdown" data-controller="dropdown">
         <button type="button" class="masthead__link" data-action="dropdown#toggle" data-dropdown-target="button" aria-expanded="false">

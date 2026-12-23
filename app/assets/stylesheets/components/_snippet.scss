@@ -1,0 +1,27 @@
+@use "../abstracts/mixins" as *;
+@use "../abstracts/breakpoints" as *;
+
+// A command or a piece of config to copy: the code in its grey box, and the
+// Copy button in the box's top corner, where a hand already goes for it.
+.snippet { position: relative; }
+
+// Wrapped, never scrolled sideways: a command you cannot see the end of is a
+// command you paste on trust. The clipboard gets the text, not the wrapping.
+// The right padding is the button's room, so no line runs under it. A phone
+// has no width to give away, so there the button gets a band above the code.
+.snippet__code {
+  padding-right: calc(var(--space-8) + var(--space-5));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  @include below-sm {
+    padding-top: calc(var(--space-7) + var(--space-1));
+    padding-right: var(--space-4);
+  }
+}
+
+.snippet__copy {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}

@@ -1,0 +1,51 @@
+@use "../abstracts/mixins" as *;
+
+// The connections page. Down the main column: the two steps that set the
+// hook up, then the optional ways in, each a heading, a line saying what to
+// do, and the thing to copy or press.
+
+.setup > * + * { margin-top: var(--space-8); }
+
+.setup__step {
+  max-width: var(--width-text);
+
+  > * + * { margin-top: var(--space-4); }
+  > h2 + *, > h3 + * { margin-top: var(--space-2); }
+}
+
+// The optional ways in sit closer together than the steps: they are one
+// group, under one heading.
+.setup__more > * + * { margin-top: var(--space-7); }
+
+// Small print under a snippet: why it is so, for whoever wonders.
+.setup__note {
+  font-size: var(--text-sm);
+  color: var(--ink-tertiary);
+}
+
+// What an inbox post may carry, a field a line.
+.setup__fields {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+// An app that can reach your list, in the rail: its name over since when,
+// and the way to cut it off.
+.connected-app {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-4);
+}
+
+.connected-app__since {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--ink-tertiary);
+}
