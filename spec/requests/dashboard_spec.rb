@@ -117,7 +117,34 @@ RSpec.describe "Dashboard" do
     expect(response.body).not_to include("Theirs")
   end
 
-  it "lists what got done today newest first, each under its project" do
+  it "gives each row its project as a column, and says where it came from only inside the row" do
+    tenant = create_tenant
+    task = create(:task, team: tenant.team, assignee: tenant.owner, source: "slack",
+      project: create(:project, team: tenant.team, name: "Storefront"))
+    sign_in tenant.owner
+
+    get dashboard_path
+
+    page = Nokogiri::HTML(response.body)
+    row = page.at_css("##{ActionView::RecordIdentifier.dom_id(task)}")
+    expect(page.css(".today__section[aria-label='To do'] .checklist-columns span").map(&:text)).to eq(%w[Task Project Age])
+    expect(row.at_css(".checklist__summary .checklist__project").text.strip).to eq("Storefront")
+    expect(row.at_css(".checklist__summary .source")).to be_nil
+    expect(row.at_css(".checklist__panel .source").text).to eq("Slack")
+  end
+
+  it "leaves the project column unlabelled by project, where the heading already names it" do
+    tenant = create_tenant
+    create(:task, team: tenant.team, assignee: tenant.owner)
+    sign_in tenant.owner
+
+    get dashboard_path(view: "projects")
+
+    labels = Nokogiri::HTML(response.body).css(".today__section[aria-label='To do'] .checklist-columns span").map(&:text)
+    expect(labels).to eq([ "Task", "", "Age" ])
+  end
+
+  it "lists what got done today newest first, each beside its project" do
     # Midday, so two hours ago is still today.
     travel_to Time.utc(2026, 10, 29, 12, 0) do
       tenant = create_tenant

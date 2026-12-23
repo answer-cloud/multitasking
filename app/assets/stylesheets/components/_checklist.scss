@@ -8,10 +8,9 @@
 // look of each frame.
 
 // Every row, open or done, and the column labels above them, share one set of
-// tracks, so the columns run straight down the page. The project is not a
-// column: it is a small headline over the title. Below md the side columns
-// fold under the title.
-$columns: minmax(0, 1fr) 7rem 4.5rem;
+// tracks, so the columns run straight down the page: the title, its project,
+// its age. Below md the side columns fold under the title.
+$columns: minmax(0, 1fr) 9rem 4.5rem;
 $checkbox: 1.25rem;
 // The grip a row is dragged by, left of the checkbox and closer to it than
 // the row's own gap. Done rows have none but keep its room, so every
@@ -47,16 +46,12 @@ $star: 1.25rem;
   .checklist-columns--starred { padding-right: calc(#{$star} + var(--space-4)); }
 }
 
-// A row in a catalogue: checkbox, the project over the title, where it came
-// from, how old it is.
+// A row in a catalogue: checkbox, the title, its project, how old it is.
 // Hairline between every row, nothing else. Click it and it opens.
 .checklist__item {
   // The height of a title's first line. The checkbox and the side columns
   // centre on it, so they sit with the title however many lines it wraps to.
   --first-line: calc(var(--text-md) * var(--leading-snug));
-  // The project headline and the gap under it. The handle and the checkbox
-  // drop by this much, so they sit beside the title, not the headline.
-  --headline: calc(var(--text-xs) * var(--leading-snug) + var(--space-1));
 
   display: flex;
   gap: var(--space-3);
@@ -84,7 +79,6 @@ $star: 1.25rem;
   place-items: center;
   width: $handle;
   height: var(--first-line);
-  margin-top: var(--headline);
   margin-right: calc(var(--space-2) - var(--space-3));
   padding: 0;
   border: 0;
@@ -142,7 +136,6 @@ $star: 1.25rem;
   place-items: center;
   width: $star;
   height: var(--first-line);
-  margin-top: var(--headline);
   padding: 0;
   border: 0;
   background: none;
@@ -171,8 +164,8 @@ $star: 1.25rem;
 
 .checklist__summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "project project" "title title" "from age";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "project age";
   gap: var(--space-1) var(--space-3);
   align-items: center;
   flex: 1;
@@ -182,7 +175,7 @@ $star: 1.25rem;
 
   @include md {
     grid-template-columns: $columns;
-    grid-template-areas: "project . ." "title from age";
+    grid-template-areas: "title project age";
     column-gap: var(--space-5);
     align-items: start;
   }
@@ -225,17 +218,8 @@ summary.checklist__summary:hover .checklist__title,
   }
 }
 
-// The project, a small grey headline over the title, so a glance down the
-// list reads by project first.
-.checklist__project {
-  @include label;
-  grid-area: project;
-  min-width: 0;
-  line-height: var(--leading-snug);
-}
-
 // The side columns sit on the title's first line, however many it wraps to.
-.checklist__from,
+.checklist__project,
 .checklist__age {
   display: flex;
   align-items: center;
@@ -243,7 +227,14 @@ summary.checklist__summary:hover .checklist__title,
   @include md { min-height: var(--first-line); }
 }
 
-.checklist__from { grid-area: from; }
+// The project, small and grey beside the title. A long name is cut short
+// rather than squeezing the title.
+.checklist__project {
+  @include label;
+  grid-area: project;
+  min-width: 0;
+  line-height: var(--leading-snug);
+}
 
 .checklist__age {
   @include tabular-type;
@@ -307,7 +298,7 @@ summary.checklist__summary:hover .checklist__title,
   .checklist__title::after { transform: scaleX(1); }
 }
 
-// What got finished today. The same columns and headline, quieter: smaller
+// What got finished today. The same columns, quieter: smaller
 // type, struck through, the time it went in, and nothing to open.
 .checklist--done {
   .checklist__item {
@@ -339,7 +330,7 @@ summary.checklist__summary:hover .checklist__title,
   width: $checkbox;
   height: $checkbox;
   padding: 0;
-  margin-top: calc(var(--headline, 0px) + (var(--first-line, #{$checkbox}) - #{$checkbox}) / 2);
+  margin-top: calc((var(--first-line, #{$checkbox}) - #{$checkbox}) / 2);
   background-color: var(--paper-raised);
   border: 1.5px solid var(--ink-tertiary);
   border-radius: var(--radius-pill);
@@ -395,7 +386,7 @@ summary.checklist__summary:hover .checklist__title,
 
 // --- Sources -------------------------------------------------------------------
 // Where a task came from, in plain words. No colour: that belongs to
-// the project, and two coloured columns side by side would say neither.
+// the project.
 
 .source {
   @include tabular-type;
