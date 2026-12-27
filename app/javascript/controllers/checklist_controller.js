@@ -10,6 +10,11 @@ import { Controller } from "@hotwired/stimulus"
 //         <form action="/tasks/1/completion" method="post">
 //           <button type="submit" data-action="checklist#check">…</button>
 //         </form>
+//         <details data-action="pointerenter->checklist#warm pointerleave->checklist#cool
+//                               pointerdown->checklist#warm focusin->checklist#warm">
+//           <summary>…</summary>
+//           <turbo-frame src="/tasks/1/panel" loading="lazy"></turbo-frame>
+//         </details>
 //       </li>
 //     </ul>
 //     <span data-checklist-target="count">2</span>
@@ -22,6 +27,12 @@ import { Controller } from "@hotwired/stimulus"
 // the chime and the send-off while the request is in flight. The server's
 // Turbo Stream would yank the row out mid-animation, so holdStream makes it
 // wait for the send-off to finish.
+//
+// It also warms a row before it is opened. A row's panel is a lazy frame, so
+// the click that opened the row used to be what asked the server for it, and
+// the open row sat empty until the answer came. warm asks as soon as the
+// pointer settles on the row — or a finger or the keyboard lands on it — so
+// the panel is usually there by the time of the click.
 //
 // Everything visual respects prefers-reduced-motion; the sound has its own
 // switch and remembers it.
@@ -52,6 +63,9 @@ const SHAPES = ["square", "strip", "star"]
 const COLOURS = ["accent", "sun", "sky", "pink", "leaf", "lilac"]
 const STARS = ["✦", "★", "✧", "✶"]
 const SOUND_KEY = "multitasking:sound"
+// How long the pointer rests on a row before its panel is fetched, so a sweep
+// down the list does not ask for every panel it crosses.
+const HOVER_INTENT = 80
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 const between = (min, max) => min + Math.random() * (max - min)
@@ -69,6 +83,21 @@ export default class extends Controller {
 
   disconnect() {
     clearTimeout(this.cheerTimer)
+    clearTimeout(this.warmTimer)
+  }
+
+  // Making the frame eager is what fetches it. A press or a focus means the
+  // row is about to open, so only a passing mouse has to wait.
+  warm(event) {
+    const frame = event.currentTarget.querySelector("turbo-frame[loading=lazy]")
+    if (!frame) return
+
+    clearTimeout(this.warmTimer)
+    this.warmTimer = setTimeout(() => { frame.loading = "eager" }, event.type === "pointerenter" ? HOVER_INTENT : 0)
+  }
+
+  cool() {
+    clearTimeout(this.warmTimer)
   }
 
   check(event) {
@@ -165,8 +194,9 @@ export default class extends Controller {
     })
   }
 
-  // The tick draws and the line strikes through in CSS. Then the row hops,
-  // winds up, and zips off towards the jar, and the gap closes behind it.
+  // The tick draws, the wash spreads from it across the card and the words
+  // dim, all in CSS. Then the row hops, winds up, and zips off towards the
+  // jar, and the gap closes behind it.
   async sendOff(item) {
     if (this.calm) return this.fadeOut(item, 500)
 
