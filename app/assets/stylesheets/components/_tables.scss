@@ -62,11 +62,10 @@
   color: var(--ink);
 }
 
-// Finished work, struck through like the done list on the dashboard.
+// Finished work, grey and unstruck like the done list on the dashboard.
 .table__primary.is-done {
   color: var(--ink-tertiary);
   font-weight: var(--weight-normal);
-  text-decoration: line-through var(--rule-strong);
 }
 
 // Two tables in a row, like a project's open and done work.

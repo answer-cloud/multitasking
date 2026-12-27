@@ -1,8 +1,9 @@
 <%# A task still to do. The checkbox is a real submit button inside a real %>
 <%# form, so ticking works without JavaScript; checklist#check adds the fun. %>
 <%# The rest of the row is a native <details>: click anywhere on it and it %>
-<%# opens, like a catalogue entry — no JavaScript there either. The handle %>
-<%# drags the row up and down the list; see sortable_controller.js. %>
+<%# opens, like a catalogue entry — no JavaScript there either. checklist#warm %>
+<%# only fetches its panel early, so it is there by the time of the click. %>
+<%# The handle drags the row up and down the list; see sortable_controller.js. %>
 <li id="<%= dom_id(task) %>" class="checklist__item" data-checklist-item>
   <button type="button" class="checklist__handle" aria-label="Move: <%= task.title %>"
           title="Drag to move, or use the arrow keys"
@@ -22,16 +23,18 @@
     </button>
   <% end %>
 
-  <details class="checklist__details">
+  <details class="checklist__details"
+           data-action="pointerenter->checklist#warm pointerleave->checklist#cool pointerdown->checklist#warm focusin->checklist#warm">
     <summary class="checklist__summary">
       <span class="checklist__title"><%= task_title(task) %></span>
       <%= project_badge(task) %>
       <%= task_age(task) %>
     </summary>
 
-    <%# The panel is fetched the first time the row is opened: a closed row is %>
-    <%# not on screen, so the lazy frame waits. Its links and buttons act on the %>
-    <%# whole page, not on the frame. Without JavaScript the task has its own page. %>
+    <%# The panel is fetched when the pointer reaches the row, or at the latest %>
+    <%# when the row is opened: a closed row is not on screen, so the lazy frame %>
+    <%# waits. Its links and buttons act on the whole page, not on the frame. %>
+    <%# Without JavaScript the task has its own page. %>
     <%= turbo_frame_tag dom_id(task, :panel), src: task_panel_path(task), loading: :lazy, target: "_top" do %>
       <noscript><p class="checklist__panel"><%= link_to "Open task", task %></p></noscript>
     <% end %>

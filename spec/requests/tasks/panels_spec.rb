@@ -20,6 +20,15 @@ RSpec.describe "A task's panel" do
       expect(response.body).not_to include("Start with the session cookie.")
     end
 
+    # The fetch used to start at the click, and the open row sat empty while
+    # it ran. The row now asks as the pointer, a finger or the keyboard lands.
+    it "has the row fetch it early, before the click that opens it" do
+      get dashboard_path
+
+      row = Nokogiri::HTML(response.body).at_css("turbo-frame##{panel_frame}").parent
+      expect(row["data-action"]).to include("pointerenter->checklist#warm", "pointerdown->checklist#warm", "focusin->checklist#warm")
+    end
+
     # Edit and Delete answer with a redirect. Inside the frame, Turbo would
     # look for the frame in the page that comes back and find nothing.
     it "sends its links and buttons to the whole page, never into the frame" do
