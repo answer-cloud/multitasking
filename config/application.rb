@@ -75,6 +75,11 @@ module Multitasking
     config.x.app_host     = ENV["APP_HOST"].presence || credentials.app_host.presence ||
                             ("localhost:3000" unless Rails.env.production?)
     config.x.app_protocol = ENV.fetch("APP_PROTOCOL") { Rails.env.production? ? "https" : "http" }
+
+    # Names the app used to live at, comma-separated. Still answered, because a
+    # hook, a connector or a webhook set up under an old name cannot be told
+    # it moved — see RedirectsFormerHosts for what a browser gets instead.
+    config.x.former_hosts = ENV.fetch("APP_FORMER_HOSTS", "").split(",").map(&:strip).compact_blank
     config.x.mailer_from  = ENV.fetch("MAILER_FROM", "noreply@example.com")
     config.x.support_email = ENV.fetch("SUPPORT_EMAIL", "support@example.com")
 

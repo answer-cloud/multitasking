@@ -87,8 +87,10 @@ Rails.application.configure do
   config.active_record.attributes_for_inspect = [ :id ]
 
   # Enable DNS rebinding protection and other `Host` header attacks.
-  # Only serve requests for the configured application host.
+  # Only serve requests for the configured application host, and for the names
+  # it had before.
   config.hosts << config.x.app_host if config.x.app_host
+  config.hosts.concat(config.x.former_hosts)
 
   # Action Cable rides the same Redis instance as Sidekiq.
   if config.x.app_host
