@@ -363,6 +363,7 @@ and running it twice writes one summary — see `Summaries::ScheduleEveningJob`.
 | `REDIS_URL` | Sidekiq, cache, and Action Cable |
 | `APP_HOST` | Optional. e.g. `app.example.com`, for mail links and `config.hosts`. Unset, `app_host` in credentials is used |
 | `APP_PROTOCOL` | Optional. Defaults to `https` |
+| `APP_FORMER_HOSTS` | Optional. Names the app used to live at, comma-separated. See **Moving to a new domain** |
 | `MAILER_FROM` | Must be a verified SES identity |
 | `SUPPORT_EMAIL` | Shown in security-related email |
 | `AWS_REGION` | For SES and S3 |
@@ -373,6 +374,33 @@ and running it twice writes one summary — see `Summaries::ScheduleEveningJob`.
 
 Sidekiq's web UI is mounted at `/admin/sidekiq`, behind the same platform-admin
 gate as the rest of `/admin`.
+
+### Moving to a new domain
+
+The domain is one variable, `APP_HOST`. Production serves that name and refuses
+every other, so changing it alone cuts off everything set up under the old one:
+each person's hook, each connector, Stripe and Slack. `APP_FORMER_HOSTS` is what
+keeps them working. A page asked for under a former name is redirected to the
+same page under `APP_HOST`; anything that is not a page — the hook, the
+connectors, the webhooks — is answered where it asked. See
+`RedirectsFormerHosts`.
+
+1. Point the new name's DNS at the server, and add it under the app's
+   **Domains** in Hatchbox beside the old one. Wait for its certificate.
+2. Add the new name's addresses wherever a third party keeps a list: the Google
+   OAuth client's redirect URI (`/users/auth/google_oauth2/callback`) and the
+   Slack app's redirect URL (`/slack/connection/callback`). Add, do not replace.
+3. In Hatchbox, set `APP_HOST` to the new name and `APP_FORMER_HOSTS` to the old
+   one, and deploy.
+4. Point Stripe's webhook endpoint (`/billing/webhooks`) and Slack's events URL
+   (`/slack/events`) at the new name. Both keep arriving at the old one until
+   you do.
+
+Everybody signs in once more, because a session cookie belongs to one host.
+Hooks and connectors keep working under the old name for as long as it stays in
+DNS, in Hatchbox and in `APP_FORMER_HOSTS`. To retire it, each person runs the
+install command on the Connections page again and adds the connector again at
+its new address — then the old name can go from all three.
 
 ## Admin area
 

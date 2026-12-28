@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::Base
+  include RedirectsFormerHosts
   include Pundit::Authorization
   include SetsCurrentAttributes
   include SetsTimeZone
