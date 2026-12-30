@@ -33,6 +33,12 @@
   --mk-text-line: clamp(1.375rem, 0.9vw + 1.1rem, 1.875rem);
   --mk-tracking:  -0.01em;
 
+  // The marker over the one person in a halo. Pixels, because the crowd is
+  // drawn in them: a figure stands about 36 wide and 44 tall, from its feet up.
+  --mk-person-width:  36px;
+  --mk-person-height: 44px;
+  --mk-person-rise:   -38px;
+
   // Pinned here so the app's rounder corners do not reach this page.
   --radius-sm:    0.375rem;
 
@@ -61,6 +67,25 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+// The marker: an empty button over the one person in a halo. The halo itself
+// is paint on the canvas; crowd_controller.js sets `left` and `top` to that
+// person's feet.
+.mk-void__person {
+  position: absolute;
+  width: var(--mk-person-width);
+  height: var(--mk-person-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transform: translate(-50%, var(--mk-person-rise));
+
+  &:focus-visible { @include focus-ring; }
+
+  // The crowd stands still, so there is no halo and nothing to gather.
+  @include still { display: none; }
 }
 
 .mk-void__body { position: relative; }

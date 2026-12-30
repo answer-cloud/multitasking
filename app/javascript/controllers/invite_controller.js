@@ -16,6 +16,9 @@ import { Controller } from "@hotwired/stimulus"
 // there as a static site with no Rails behind it (script/build-site). On that
 // site answer.cloud sets `window.aeoSettings`, and its ids win; anywhere else
 // the request is filed under the organization alone.
+//
+// Once a request is in, it dispatches `invite:sent` for whatever else on the
+// page wants to mark the moment.
 const ENDPOINT = "https://app.answer.cloud/api/form_submissions"
 
 export default class extends Controller {
@@ -43,6 +46,7 @@ export default class extends Controller {
 
       this.formTarget.reset()
       this.statusTarget.textContent = "Got it."
+      this.dispatch("sent")
     } catch {
       this.statusTarget.textContent = "That didn’t send. Try again."
     } finally {

@@ -2,12 +2,20 @@ import { Controller } from "@hotwired/stimulus"
 
 // A field of tiny people standing about, seen from a little above, with a
 // clearing in the middle for the words. Bring the pointer near and they run to
-// it; take it away and they linger, then stroll home.
+// it, and stay where they stopped. One of them stands in a yellow halo: point
+// at that one and everybody gathers round. `returnHome` walks them all back to
+// where they started — here, once the invite form has been sent.
 //
-//   <section data-controller="crowd">
+//   <section data-controller="crowd" data-action="invite:sent->crowd#returnHome">
 //     <canvas data-crowd-target="canvas" aria-hidden="true"></canvas>
+//     <button type="button" data-crowd-target="marker" hidden
+//             data-action="pointerenter->crowd#rally click->crowd#rally"></button>
 //     <div data-crowd-target="clearing">Nobody stands here.</div>
 //   </section>
+//
+// The halo is paint on the canvas, which nothing can point at or tab to. The
+// marker is an empty button kept over it, so a mouse, a finger and a keyboard
+// can all reach that person.
 //
 // Everybody who runs keeps their place relative to everybody else: the ground
 // around the pointer is squeezed, not swapped for one spot. That is what packs
@@ -22,6 +30,7 @@ const SQUEEZE = 0.46    // how tightly runners pack; 1 is not at all
 const GAP = 20          // room left around the pointer itself
 const RUN = 210         // pixels a second, before each person's own pace
 const WALK = 52
+const HALO = "#ffdf32"
 
 const SKIN = ["#f3d3bd", "#e6b592", "#cf9468", "#a9704a", "#7d4e33", "#51321f"]
 const HAIR = ["#1d1a19", "#2f211b", "#5b3a26", "#8f5a33", "#c99a56", "#a8a6a2", "#e4e2dd"]
@@ -42,13 +51,16 @@ const random = (seed) => () => {
 const pick = (list, roll) => list[Math.floor(roll() * list.length)]
 
 export default class extends Controller {
-  static targets = ["canvas", "clearing"]
+  static targets = ["canvas", "clearing", "marker"]
 
   connect() {
     // Not `this.context` — Stimulus keeps its own there.
     this.pen = this.canvasTarget.getContext("2d")
     this.people = []
+    // People who have left their spot, kept by grid cell across a resize.
+    this.offscreen = new Map()
     this.pointer = null
+    this.returning = false
     this.seen = false
     this.stillness = window.matchMedia("(prefers-reduced-motion: reduce)")
     this.sync = this.sync.bind(this)
@@ -82,7 +94,12 @@ export default class extends Controller {
     this.stop()
   }
 
+  // Deaf while everybody is on their way somewhere, and over the marker, which
+  // has its own say.
   follow(event) {
+    if (this.returning || this.destinations || this.stillness.matches) return
+    if (event.target === this.markerTarget) return
+
     const box = this.element.getBoundingClientRect()
     this.pointer = { x: event.clientX - box.left, y: event.clientY - box.top }
     this.sync()
@@ -93,11 +110,38 @@ export default class extends Controller {
     this.sync()
   }
 
+  // Everybody gathers round the one in the halo.
+  rally() {
+    if (!this.chosen || this.returning || this.destinations || this.stillness.matches) return
+
+    this.pointer = null
+    this.destinations = this.meetingSpots()
+    this.sync()
+  }
+
+  // Everybody walks back to where they started. The halo goes until they are
+  // there.
+  returnHome() {
+    this.returning = true
+    this.destinations = null
+    this.markerTarget.hidden = true
+    this.offscreen.clear()
+    for (const person of this.people) person.noticed = 0
+    this.forget()
+  }
+
   // The one place that decides whether frames are running.
   sync() {
     if (this.stillness.matches) {
       this.stop()
-      this.people.forEach((person) => this.settle(person))
+      this.pointer = null
+      this.destinations = null
+      for (const person of this.people) {
+        if (this.returning) this.settle(person)
+        else person.moving = 0
+      }
+      this.returning = false
+      this.placeMarker()
       this.draw()
     } else if (this.seen && !document.hidden) {
       this.request ||= requestAnimationFrame(this.frame)
@@ -120,10 +164,16 @@ export default class extends Controller {
 
     let busy = elapsed === 0
     for (const person of this.people) busy = this.move(person, elapsed) || busy
-    this.draw()
 
-    if (busy) this.request = requestAnimationFrame(this.frame)
-    else this.stop()
+    if (busy) {
+      this.request = requestAnimationFrame(this.frame)
+    } else {
+      this.destinations = null
+      this.returning = false
+      this.placeMarker()
+      this.stop()
+    }
+    this.draw()
   }
 
   resize() {
@@ -156,20 +206,92 @@ export default class extends Controller {
   }
 
   // Slanted rows, each person a little off their mark.
+  //
+  // Anyone who has left their spot is carried over by grid cell, not made
+  // again at home. A phone's keyboard resizes the page when it opens, and that
+  // must not snap a gathered crowd back; the ones whose rows it covers wait in
+  // `offscreen` until their rows come back.
   gather() {
+    const moved = this.returning ? new Map() : this.offscreen
+    for (const person of this.people) {
+      const away = person.x !== person.home.x || person.y !== person.home.y
+      if (away || person === this.chosen) moved.set(person.cell, person)
+    }
+
     const roll = random(20)
     const rise = SPACING * 0.8
     this.people = []
 
     for (let row = -1; row * rise < this.height + SPACING; row++) {
       for (let column = -1; column * SPACING < this.width + SPACING; column++) {
+        const cell = `${row},${column}`
         const x = (column + (row % 2) * 0.5) * SPACING + (roll() - 0.5) * 15
         const y = row * rise + column * 5 % rise + (roll() - 0.5) * 11
-        const person = this.born(x, y, roll)
+        // Born even when somebody is carried over: skipping a birth would hand
+        // everybody after it a different face.
+        const newcomer = this.born(x, y, roll)
+        const person = moved.get(cell) ?? newcomer
+        if (this.depth(person.home.x, person.home.y) < 1) continue
 
-        if (this.depth(x, y) >= 1) this.people.push(person)
+        moved.delete(cell)
+        person.cell = cell
+        // A crowd gathered on a wide screen can all be off the edge of a narrow one.
+        if (person.x < 0 || person.x > this.width || person.y < 0 || person.y > this.height) this.settle(person)
+        this.skirt(person)
+        this.people.push(person)
       }
     }
+
+    this.placeMarker()
+    if (this.destinations) this.destinations = this.chosen ? this.meetingSpots() : null
+  }
+
+  // Keeps the marker over the one in the halo, and picks somebody new if that
+  // one is no longer in view. The crowd runs past every edge, so only somebody
+  // whose whole figure is on screen will do — and, where there is room, not
+  // somebody at the very edge.
+  placeMarker() {
+    const inView = this.people.filter((person) =>
+      person.x >= 18 && person.x <= this.width - 18 && person.y >= 40 && person.y <= this.height - 8
+    )
+    if (!inView.includes(this.chosen)) {
+      const margin = Math.sqrt(this.people.length) * 6
+      const roomy = inView.filter((person) =>
+        Math.min(person.x, this.width - person.x, person.y - 30, this.height - person.y) >= margin
+      )
+      this.chosen = pick(roomy.length ? roomy : inView, Math.random)
+    }
+
+    const marker = this.markerTarget
+    marker.hidden = !this.chosen || this.returning
+    if (marker.hidden) return
+
+    marker.style.left = `${this.chosen.x}px`
+    marker.style.top = `${this.chosen.y}px`
+  }
+
+  // A spot for everybody, packed in staggered rows round the one in the halo:
+  // the nearest person gets the nearest spot. Nobody stands on the words or on
+  // the halo itself.
+  meetingSpots() {
+    const roll = random(42)
+    const { chosen } = this
+    const spots = []
+    // Rows sit closer than columns, so a step down counts for a little more.
+    const far = ({ x, y }) => (x - chosen.x) ** 2 + ((y - chosen.y) * 1.25) ** 2
+    const nearest = (one, other) => far(one) - far(other)
+
+    for (let row = 0, y = 32; y < this.height - 6; y += 11, row++) {
+      for (let x = 12 + (row % 2) * 7; x < this.width - 12; x += 14) {
+        const spot = { x: x + roll() * 6 - 3, y: y + roll() * 6 - 3 }
+        const onHalo = Math.hypot(spot.x - chosen.x, (spot.y - chosen.y + 6) * 0.85) < 34
+        if (!onHalo && this.depth(spot.x, spot.y) >= 1) spots.push(spot)
+      }
+    }
+    spots.sort(nearest)
+
+    const runners = this.people.filter((person) => person !== chosen).sort(nearest)
+    return new Map(runners.map((person, index) => [person, spots[index] ?? chosen]))
   }
 
   born(x, y, roll) {
@@ -188,9 +310,8 @@ export default class extends Controller {
       pace: 0.8 + roll() * 0.45,
       nerve: 0.75 + roll() * 0.4,
       delay: roll() * 0.28,
-      linger: 0.9 + roll() * 2.2,
+      returnDelay: roll() * 0.28,
       noticed: 0,
-      waited: 99,
       size: child ? 0.66 + roll() * 0.12 : 0.93 + roll() * 0.17,
       girth: child ? 4.6 : 4.6 + build * build * 4,
       skin: pick(SKIN, roll),
@@ -225,8 +346,12 @@ export default class extends Controller {
     }
   }
 
-  // Where somebody would run to, or nothing if the pointer is not near them.
+  // Where somebody is headed, or nothing if they have no reason to move. The
+  // one in the halo never moves: everybody else comes to them.
   calling(person) {
+    if (this.returning) return person.home
+    if (person === this.chosen) return null
+    if (this.destinations) return this.destinations.get(person)
     if (!this.pointer) return null
 
     const across = person.home.x - this.pointer.x
@@ -240,40 +365,81 @@ export default class extends Controller {
 
   // One step. Answers whether this person still has something to do.
   move(person, elapsed) {
-    const call = this.calling(person)
-    person.noticed = call ? person.noticed + elapsed : 0
-    person.waited = call ? 0 : person.waited + elapsed
-
-    if (call && person.noticed < person.delay) return true
-    if (!call && person.waited < person.linger) {
+    const goal = this.calling(person)
+    if (!goal) {
+      person.noticed = 0
       person.moving = Math.max(0, person.moving - elapsed * 6)
-      return true
+      return person.moving > 0
     }
 
-    const goal = call || person.home
     const across = goal.x - person.x
     const down = goal.y - person.y
     const distance = Math.hypot(across, down)
-    if (distance < 1) {
-      person.moving = Math.max(0, person.moving - elapsed * 8)
-      return person.moving > 0 || Boolean(call && person.noticed < 1)
-    }
+    if (distance < 1) return this.arrive(person, goal, elapsed)
 
-    const speed = (call ? RUN : WALK) * person.pace * Math.min(1, 0.25 + distance / 45)
+    person.noticed += elapsed
+    if (person.noticed < (this.returning ? person.returnDelay : person.delay)) return true
+
+    // A rally crosses the whole page, so its pace comes from the page's size —
+    // then is slowed, so that it reads as a gathering and not a stampede.
+    const tempo = this.destinations ? 0.6 : 1
+    const run = this.destinations ? Math.max(RUN, Math.hypot(this.width, this.height) / 4) * tempo : RUN
+    const speed = (this.returning ? WALK : run) * person.pace * Math.min(1, 0.25 + distance / 45)
     const step = Math.min(distance, speed * elapsed)
-    person.x += across / distance * step
-    person.y += down / distance * step
-    this.skirt(person)
+    const stride = this.roundTheWords(person, across / distance * step, down / distance * step, step)
 
-    if (Math.abs(across) > 2) person.facing = Math.sign(across)
-    person.stride += step / (call ? 5.2 : 3.6)
-    const effort = call ? Math.min(1, distance / 30 + 0.3) : 0.42
+    person.x += stride.x
+    person.y += stride.y
+    if (Math.abs(across) > 2 && stride.x) person.facing = Math.sign(stride.x)
+    person.stride += Math.min(step, RUN * tempo * elapsed) / (this.returning ? 3.6 : 5.2)
+    const effort = this.returning ? 0.42 : Math.min(1, distance / 30 + 0.3)
     person.moving += (effort - person.moving) * Math.min(1, elapsed * 10)
 
     return true
   }
 
-  // Nobody cuts across the words, even on the way to somewhere else.
+  // Standing on the goal. Somebody who has walked home is exactly home again;
+  // somebody at a rally turns to face the one in the halo.
+  arrive(person, goal, elapsed) {
+    if (this.returning) {
+      this.settle(person)
+      person.noticed = 0
+      return false
+    }
+    if (this.destinations) {
+      person.x = goal.x
+      person.y = goal.y
+      person.facing = Math.sign(this.chosen.x - person.x) || person.facing
+    }
+
+    person.moving = Math.max(0, person.moving - elapsed * 8)
+    return person.moving > 0
+  }
+
+  // Nobody cuts across the words. A step that would land in the clearing is
+  // turned along its edge, whichever way round is shorter.
+  //
+  // Pushing the step straight back out is not enough: somebody heading for the
+  // far side would stand at the rim, pushing. And on a phone the clearing can
+  // be as wide as the screen, so it is narrowed here to leave a way past at
+  // the edges.
+  roundTheWords(person, x, y, step) {
+    const { middle } = this
+    const across = Math.max(1, Math.min(middle.across, middle.x - 7))
+    const down = Math.max(1, Math.min(middle.down, middle.y - 32))
+    const fromX = person.x - middle.x
+    const fromY = person.y - middle.y
+    if (Math.hypot((fromX + x) / across, (fromY + y) / down) >= 1) return { x, y }
+
+    const alongX = -fromY * across / down
+    const alongY = fromX * down / across
+    const way = Math.sign(fromX * y - fromY * x) || 1
+    const scale = way * step / (Math.hypot(alongX, alongY) || 1)
+
+    return { x: alongX * scale, y: alongY * scale }
+  }
+
+  // Puts somebody found inside the clearing back on its edge.
   skirt(person) {
     const depth = this.depth(person.x, person.y)
     if (depth >= 1 || depth === 0) return
@@ -395,6 +561,7 @@ export default class extends Controller {
   // Hair that falls behind goes down before the face, and the rest after it.
   head(person, x, y) {
     const { style, hair, scarf, skin } = person
+    if (person === this.chosen && !this.returning && !this.stillness.matches) this.halo(x, y)
 
     this.line(skin, 2, [x - 0.2, y + 4, x, y + 1])
     if (style === "afro") this.dot(hair, x - 0.4, y - 0.9, 4.4)
@@ -411,6 +578,15 @@ export default class extends Controller {
       this.line(scarf, 1.2, [x + 1, y - 0.9, x + 4.4, y - 0.7])
     } else if (style !== "bald") this.crown(hair, x, y, 3.1, 0)
     if (style === "beard" || style === "turban") this.line(hair, 1.9, [x + 0.2, y + 2, x + 1.7, y + 1.5])
+  }
+
+  // Painted under what is already there, so the shoulders stand in front of it.
+  halo(x, y) {
+    const { pen } = this
+    pen.save()
+    pen.globalCompositeOperation = "destination-over"
+    this.dot(HALO, x, y, 9)
+    pen.restore()
   }
 
   // The top and back of a head: what hair, a cap or a scarf covers.
