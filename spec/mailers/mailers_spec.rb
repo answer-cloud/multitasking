@@ -49,6 +49,48 @@ RSpec.describe "Mailers" do
     end
   end
 
+  describe UsageMailer do
+    include ActiveSupport::Testing::TimeHelpers
+
+    describe "limit_resetting" do
+      let(:team) { create(:team, name: "Northwind", time_zone: "London") }
+      let(:membership) { create(:membership, :member, team: team, user: create(:user, email: "sam@example.com")) }
+      let(:limit) do
+        create(:agent_limit, membership: membership, agent: "codex", used_percent: 37.4,
+                             resets_at: Time.utc(2026, 12, 31, 11, 30), reported_at: Time.utc(2026, 12, 30, 9, 0))
+      end
+      let(:mail) { described_class.limit_resetting(limit) }
+
+      around { |example| travel_to(Time.utc(2026, 12, 30, 12, 0)) { example.run } }
+
+      it_behaves_like "an email with both formats"
+
+      it "goes to the person whose limit it is, and to nobody else on the team" do
+        create(:membership, :owner, team: team)
+
+        expect(mail.to).to eq([ "sam@example.com" ])
+      end
+
+      it "says how much is left and when it resets, in the team's time" do
+        expect(mail.subject).to eq("63% of your Codex week is left. It resets Thursday at 11:30am GMT")
+
+        mail.body.parts.each do |part|
+          expect(part.body.to_s).to include("63% of your Codex week is left")
+          expect(part.body.to_s).to include("Thursday 31 December at 11:30am GMT")
+        end
+      end
+
+      # It is the agent's last word, not a live reading. Somebody who has been
+      # away should see that the number is as old as it is.
+      it "says how old the number is, and links to the usage page" do
+        mail.body.parts.each do |part|
+          expect(part.body.to_s).to include("about 3 hours ago")
+          expect(part.body.to_s).to include(Rails.application.routes.url_helpers.usage_path)
+        end
+      end
+    end
+  end
+
   describe BillingMailer do
     let(:team) { create(:team) }
 

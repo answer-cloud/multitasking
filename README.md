@@ -376,12 +376,13 @@ bin/rails db:migrate
 bin/rails assets:precompile
 ```
 
-**Cron job**
+**Cron jobs**
 
-One, set up under the app's Cron Jobs in Hatchbox:
+Two, set up under the app's Cron Jobs in Hatchbox:
 
 ```
 0 * * * *   bin/rails summaries:evening
+0 * * * *   bin/rails usage:reset_reminders
 ```
 
 It runs hourly and queues the day's summary for every team whose time has
@@ -389,6 +390,11 @@ passed 9pm, in the zone set on its team settings page. Sidekiq does the
 writing, through Claude, with `anthropic.api_key` from credentials. With no
 key the job runs and writes nothing. A missed hour is caught up by the next,
 and running it twice writes one summary — see `Summaries::ScheduleEveningJob`.
+
+The second emails each person a day before one of their agents' weekly limits
+resets, saying how much is left. It is the last number the agent reported, so
+it is as fresh as that. One email a limit a week, however often it runs — see
+`Agents::RemindOfResetsJob`. Without the cron line nobody is emailed.
 
 **Required environment variables**
 

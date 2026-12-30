@@ -1,0 +1,9 @@
+<%= @left %>% of your <%= @agent %> week is left
+
+Your weekly <%= @agent %> limit resets on <%= @resets_at.strftime("%A %-d %B at %-l:%M%P %Z") %>.
+What you have not used by then does not carry over.
+
+That is how it stood when <%= @agent %> last reported to <%= @team.name %>,
+<%= time_ago_in_words(@limit.reported_at) %> ago.
+
+<%= usage_url %>

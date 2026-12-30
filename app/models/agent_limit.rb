@@ -17,6 +17,7 @@
 #  id             :bigint           not null, primary key
 #  agent          :string           not null
 #  plan           :string
+#  reminded_at    :datetime
 #  reported_at    :datetime         not null
 #  resets_at      :datetime
 #  used_percent   :decimal(5, 2)    not null
@@ -48,7 +49,19 @@ class AgentLimit < ApplicationRecord
   validates :used_percent, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
   validates :reported_at, presence: true
 
+  # A day's warning: long enough to use what is left, close enough to matter.
+  REMIND_AHEAD = 24.hours
+
   scope :weekly, -> { where(window_minutes: WEEK) }
+
+  # Weekly limits that start again within the day, whose owner has not been
+  # told so in this window. The window is measured back from the reset and
+  # not matched to it exactly, so an agent that gives the reset a few seconds
+  # differently each time still gets its owner one email.
+  scope :due_a_reminder, -> {
+    weekly.where(resets_at: Time.current..REMIND_AHEAD.from_now)
+          .where("reminded_at IS NULL OR reminded_at < resets_at - make_interval(mins => window_minutes)")
+  }
 
   def weekly? = window_minutes == WEEK
 
