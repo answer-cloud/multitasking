@@ -12,6 +12,14 @@ require "tmpdir"
 RSpec.describe "script/agent-hook, on what a session used" do
   let(:home) { Dir.mktmpdir("agent-hook-home") }
 
+  # What one run of the hook said, how it ended, and everything it posted.
+  let(:run_of_the_hook) do
+    Struct.new(:said, :status, :posts) do
+      def usage = posts.select { |path, _| path == "/inbox/usage" }.map(&:last)
+      def tasks = posts.select { |path, _| path == "/inbox/tasks" }.map(&:last)
+    end
+  end
+
   after { FileUtils.remove_entry(home) }
 
   def lines(*entries) = entries.map { |entry| JSON.generate(entry) }.join("\n")
@@ -22,8 +30,9 @@ RSpec.describe "script/agent-hook, on what a session used" do
     path
   end
 
-  # Runs the hook and answers with every usage report it posted.
-  def reported(agent, input, stdin: true)
+  # Runs the hook as its own process against a socket that answers each post
+  # with the next of `answers`, then 204 for the rest.
+  def run(*arguments, stdin: "", answers: [], env: {})
     server = TCPServer.new("127.0.0.1", 0)
     posts = []
     listener = Thread.new do
@@ -32,20 +41,29 @@ RSpec.describe "script/agent-hook, on what a session used" do
         head = +""
         while (line = client.gets) && line != "\r\n" do head << line end
         posts << [ head[/\APOST (\S+)/, 1], JSON.parse(client.read(head[/content-length: (\d+)/i, 1].to_i)) ]
-        client.write("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")
+        client.write("HTTP/1.1 #{answers.shift || "204 No Content"}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
         client.close
       end
     end
 
-    env = { "HOME" => home, "CODEX_HOME" => File.join(home, ".codex"), "TZ" => "UTC",
-            "MULTITASKING_URL" => "http://127.0.0.1:#{server.addr[1]}", "MULTITASKING_TOKEN" => "token" }
-    arguments = stdin ? [ agent ] : [ agent, JSON.generate(input) ]
-    Open3.capture2e(env, RbConfig.ruby, Rails.root.join("script/agent-hook").to_s, *arguments, stdin_data: stdin ? JSON.generate(input) : "")
+    said, status = Open3.capture2e(surroundings(server).merge(env), RbConfig.ruby, Rails.root.join("script/agent-hook").to_s, *arguments, stdin_data: stdin)
 
-    posts.select { |path, _| path == "/inbox/usage" }.map(&:last)
+    run_of_the_hook.new(said, status, posts)
   ensure
     listener&.kill
     server&.close
+  end
+
+  # A home folder of its own, so nothing on the machine running the specs is
+  # read or reported, and no waiting between posts.
+  def surroundings(server)
+    { "HOME" => home, "CODEX_HOME" => File.join(home, ".codex"), "CLAUDE_CONFIG_DIR" => File.join(home, ".claude"), "TZ" => "UTC",
+      "MULTITASKING_URL" => "http://127.0.0.1:#{server.addr[1]}", "MULTITASKING_TOKEN" => "token", "MULTITASKING_PACE" => "0" }
+  end
+
+  # Every usage report the hook posted for one agent's hook input.
+  def reported(agent, input, stdin: true)
+    (stdin ? run(agent, stdin: JSON.generate(input)) : run(agent, JSON.generate(input))).usage
   end
 
   describe "Claude Code" do
@@ -157,6 +175,106 @@ RSpec.describe "script/agent-hook, on what a session used" do
       expect(report).to include("agent" => "antigravity", "external_id" => "conversation-1",
                                 "days" => [ { "day" => "2026-12-30", "input_tokens" => 1_750, "cached_tokens" => 1_450, "output_tokens" => 400 } ])
       expect(report).not_to include("limits")
+    end
+  end
+
+  # Somebody who has just installed the hook shows nothing until each agent
+  # next finishes a turn. `catch-up` sends the week they already had.
+  describe "catch-up" do
+    def claude_session(id, output: 20)
+      write(File.join(home, ".claude/projects/-Users-sam-app/#{id}.jsonl"), lines(
+        { type: "assistant", timestamp: "2026-12-30T09:00:00Z", message: { id: "msg_#{id}", usage: { input_tokens: 10, output_tokens: output } } }
+      ))
+    end
+
+    def codex_thread(id)
+      write(File.join(home, ".codex/sessions/2026/12/29/rollout-2026-12-29T10-00-00-#{id}.jsonl"), lines(
+        { timestamp: "2026-12-29T10:01:00Z", type: "event_msg",
+          payload: { type: "token_count", info: { total_token_usage: { input_tokens: 1_000, cached_input_tokens: 600, output_tokens: 50 } } } }
+      ))
+    end
+
+    def antigravity_conversation(id)
+      write(File.join(home, ".gemini/antigravity/brain/#{id}/.system_generated/logs/transcript.jsonl"), lines(
+        { type: "PLANNER_RESPONSE", created_at: "2026-12-30T09:00:05Z", input_tokens: 1_400, cache_read_tokens: 0, output_tokens: 160 }
+      ))
+    end
+
+    it "sends what each agent's recent sessions used, and makes no task of any of them" do
+      claude_session("session-1")
+      claude_session("session-2")
+      codex_thread("thread-1")
+      antigravity_conversation("conversation-1")
+
+      caught_up = run("catch-up")
+
+      expect(caught_up.usage.map { |report| report.values_at("agent", "external_id") }).to contain_exactly(
+        %w[claude session-1], %w[claude session-2], %w[codex thread-1], %w[antigravity conversation-1]
+      )
+      expect(caught_up.usage.find { |report| report["agent"] == "codex" }["days"]).to eq(
+        [ { "day" => "2026-12-29", "input_tokens" => 400, "cached_tokens" => 600, "output_tokens" => 50 } ]
+      )
+      expect(caught_up.tasks).to be_empty
+      expect(caught_up.said).to include("Sent Claude Code 2, Codex 1, Antigravity 1.")
+      expect(caught_up.status).to be_success
+    end
+
+    # The usage page is the last seven days. An older session would be a
+    # report for nothing, and there can be hundreds of them.
+    it "leaves alone a session nobody has touched for more than a week" do
+      claude_session("this-week")
+      old = claude_session("last-month")
+      File.utime(Time.now - 8 * 86_400, Time.now - 8 * 86_400, old)
+
+      expect(run("catch-up").usage.map { |report| report["external_id"] }).to eq(%w[this-week])
+    end
+
+    it "sends nothing for a session with no tokens in it, and says so" do
+      write(File.join(home, ".claude/projects/-Users-sam-app/empty.jsonl"), lines({ type: "user", message: { content: "Hello" } }))
+
+      caught_up = run("catch-up")
+
+      expect(caught_up.posts).to be_empty
+      expect(caught_up.said).to include("Nothing to send")
+    end
+
+    it "waits and sends a report again when the app has had too many" do
+      claude_session("session-1")
+
+      caught_up = run("catch-up", answers: [ "429 Too Many Requests" ])
+
+      expect(caught_up.usage.map { |report| report["external_id"] }).to eq(%w[session-1 session-1])
+      expect(caught_up.said).to include("Sent Claude Code 1.")
+    end
+
+    # A hook stays quiet whatever happens. This was asked for by somebody
+    # who is waiting to hear, so it fails where they can see it.
+    it "stops and says so when the app will not take a report" do
+      claude_session("session-1")
+      claude_session("session-2")
+
+      caught_up = run("catch-up", answers: [ "401 Unauthorized" ])
+
+      expect(caught_up.posts.size).to eq(1)
+      expect(caught_up.said).to include("would not take it (401)")
+      expect(caught_up.status).not_to be_success
+    end
+
+    it "says so, and sends nothing, when the hook has no token" do
+      claude_session("session-1")
+
+      caught_up = run("catch-up", env: { "MULTITASKING_TOKEN" => "" })
+
+      expect(caught_up.posts).to be_empty
+      expect(caught_up.said).to include("No token")
+      expect(caught_up.status).not_to be_success
+    end
+
+    it "says so when there is nothing on the machine to send" do
+      caught_up = run("catch-up")
+
+      expect(caught_up.posts).to be_empty
+      expect(caught_up.said).to include("No sessions from the last 7 days")
     end
   end
 end

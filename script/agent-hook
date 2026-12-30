@@ -19,14 +19,18 @@
 #   script/assign-skill.md):
 #     script/agent-hook assign "Sam" "Fix the navbar" [--project Slater] [--notes "…"]
 #
+#   Sending what the last week's sessions used, for somebody who has just
+#   installed the hook and would otherwise show nothing until a turn ends:
+#     script/agent-hook catch-up
+#
 # Reads `url=` and `token=` from ~/.config/multitasking/config, or from
 # MULTITASKING_URL and MULTITASKING_TOKEN.
 #
 # Runs on the Ruby 2.6 that ships with macOS, so it needs nothing installed.
 # Stdlib only, and as a hook it always exits 0: a hook that fails or hangs
-# would get in the way of the agent it is meant to be watching. `assign` is
-# the exception — somebody asked for it and is waiting to hear, so it says
-# what happened and fails out loud.
+# would get in the way of the agent it is meant to be watching. `assign` and
+# `catch-up` are the exceptions — somebody asked for them and is waiting to
+# hear, so they say what happened and fail out loud.
 
 require "json"
 require "net/http"
@@ -598,8 +602,102 @@ rescue SystemCallError, SocketError, Timeout::Error => e
   abort "Could not reach #{settings[:url]}: #{e.message}"
 end
 
+# `catch-up`. The hook reports a session when one of its turns ends, so
+# somebody who has just installed it shows nothing until each agent next
+# finishes one, and nothing of the week before. This sends what every recent
+# session used, in one go. Usage only: nothing just finished, so no task.
+#
+# Each report is the session's total, like every other, so running this
+# twice, or beside a hook that is reporting too, counts nothing twice.
+CATCH_UP_DAYS = 7
+
+# The app takes 120 reports a minute from one address, and an office shares
+# an address. So these go slower than that, and wait when told to.
+CATCH_UP_PACE = 0.6
+
+AGENT_NAMES = { "claude" => "Claude Code", "codex" => "Codex", "antigravity" => "Antigravity" }.freeze
+
+# Oldest first, so the newest reading of a limit is the last one sent.
+def recent(*pattern)
+  since = Time.now - CATCH_UP_DAYS * 86_400
+
+  Dir.glob(File.join(*pattern)).select { |file| File.mtime(file) > since }.sort_by { |file| File.mtime(file) }
+end
+
+# Every recent session, as the agent and the hook input that would have
+# reported it had the hook been there when its turn ended.
+def recent_sessions
+  claude = recent(ENV["CLAUDE_CONFIG_DIR"] || File.expand_path("~/.claude"), "projects", "*", "*.jsonl").map do |file|
+    [ "claude", { "hook_event_name" => "Stop", "session_id" => File.basename(file, ".jsonl"), "transcript_path" => file } ]
+  end
+  codex = recent(codex_home, "sessions", "**", "rollout-*.jsonl").map do |file|
+    [ "codex", { "type" => "agent-turn-complete", "thread-id" => File.basename(file, ".jsonl")[/\Arollout-[\dT-]{19}-(.+)\z/, 1] } ]
+  end
+  antigravity = recent(antigravity_home(nil), "brain", "*", ".system_generated", "logs", "transcript.jsonl").map do |file|
+    [ "antigravity", { "hookEventName" => "Stop", "conversationId" => file[%r{/brain/([^/]+)/}, 1], "transcriptPath" => file } ]
+  end
+
+  claude + codex + antigravity
+end
+
+def session_usage(agent, input)
+  case agent
+  when "claude" then claude_usage(input)
+  when "codex" then codex_usage(input)
+  when "antigravity" then antigravity_usage(input)
+  end
+ensure
+  # One session's transcript at a time: a week of them does not fit in memory.
+  TRANSCRIPTS.clear
+end
+
+# Sends one report, and once more after a wait if the app says it has had too
+# many. Anything else it will not take is not going to change by asking again.
+def deliver_at_pace(report, settings)
+  pace = Float(ENV["MULTITASKING_PACE"] || CATCH_UP_PACE)
+  response = deliver(report, settings, "/inbox/usage")
+
+  if response.code == "429"
+    sleep pace * 50
+    response = deliver(report, settings, "/inbox/usage")
+  end
+  abort "#{settings[:url]} would not take it (#{response.code}). Nothing is counted twice, so it is safe to run this again." unless response.is_a?(Net::HTTPSuccess)
+
+  sleep pace
+end
+
+# How many sessions of each agent had something to send.
+def send_usage_of(sessions, settings)
+  sessions.each_with_object(Hash.new(0)) do |(agent, input), sent|
+    report = session_usage(agent, input)
+    next if report.nil?
+
+    deliver_at_pace(report, settings)
+    sent[agent] += 1
+  end
+end
+
+def catch_up(settings)
+  abort "No token. Install the hook from the Connect agents page first." if settings[:token].to_s.empty?
+
+  sessions = recent_sessions
+  abort "No sessions from the last #{CATCH_UP_DAYS} days on this machine." if sessions.empty?
+
+  puts "Reading #{sessions.size} sessions from the last #{CATCH_UP_DAYS} days. This takes about a second for each."
+  sent = send_usage_of(sessions, settings)
+
+  puts sent.empty? ? "Nothing to send: none of them has any tokens in it." : "Sent #{sent.map { |agent, count| "#{AGENT_NAMES[agent]} #{count}" }.join(", ")}."
+rescue SystemCallError, SocketError, Timeout::Error => e
+  abort "Could not reach #{settings[:url]}: #{e.message}. Nothing is counted twice, so it is safe to run this again."
+end
+
 if ARGV.first == "assign"
   assign(ARGV.drop(1), config)
+  exit 0
+end
+
+if ARGV.first == "catch-up"
+  catch_up(config)
   exit 0
 end
 

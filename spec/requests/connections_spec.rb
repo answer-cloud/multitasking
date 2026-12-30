@@ -33,6 +33,14 @@ RSpec.describe "Connections" do
     expect(response.body).to eq(Rails.root.join("script/agent-statusline").binread)
   end
 
+  it "shows how to send the week somebody had before they installed the hook" do
+    sign_in tenant.member
+
+    get connection_path
+
+    expect(response.body).to include("~/.config/multitasking/agent-hook catch-up")
+  end
+
   it "shows how to report a Claude weekly limit, pointed at this app" do
     sign_in tenant.member
 
