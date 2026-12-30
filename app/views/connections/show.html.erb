@@ -25,6 +25,10 @@
           ].join(" &&\n") %>
       <p class="setup__note">It downloads the hook and saves your token beside it. The token is what puts a task on your list and not a colleague’s, so each person runs their own.</p>
       <p class="setup__note">The hook also reports what each session used, which is what fills <%= link_to "Usage", usage_path %>. Installed it before that page existed? Run this again to get the latest one.</p>
+
+      <p>Then run this once, to send what you have used in the last seven days.</p>
+      <%= render "shared/snippet", code: "#{hook} catch-up" %>
+      <p class="setup__note">A session is only reported when one of its turns ends, so without this the page shows nothing of yours until then. It makes no tasks, and running it twice counts nothing twice.</p>
     </section>
 
     <section class="setup__step" aria-labelledby="agent_heading">

@@ -305,8 +305,14 @@ additions, so `Agents::RecordUsage` can take the same report twice.
 A limit is the agent's word from the last turn it finished, not a live reading,
 and a window that has reset since is shown as unused. Somebody running a hook
 from before this page existed reports nothing until they run the install command
-on the Connections page again. The evening summary's own API cost is a separate
-thing, shown to platform admins under `/admin`.
+on the Connections page again.
+
+A session is reported when one of its turns ends, so a new install shows nothing
+until then. `agent-hook catch-up` sends what the last seven days' sessions used
+in one go: usage only, no tasks, and safe to run twice.
+
+The evening summary's own API cost is a separate thing, shown to platform admins
+under `/admin`.
 
 ## Credentials and configuration
 
