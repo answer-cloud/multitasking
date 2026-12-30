@@ -69,6 +69,27 @@ RSpec.describe "Platform admin" do
       expect(response.body).to include("Past due")
     end
 
+    it "shows what this month's evening summaries cost across every team" do
+      create(:daily_summary, team: tenant.team, claude_model: "claude-opus-5-5", input_tokens: 1_200_000, output_tokens: 300_000)
+      create(:daily_summary, team: create_tenant.team, claude_model: "claude-opus-5-5", input_tokens: 300_000, output_tokens: 200_000)
+      # Last month's is not this month's bill.
+      create(:daily_summary, team: tenant.team, day: 2.months.ago.to_date, claude_model: "claude-opus-5-5", input_tokens: 7_000_000, output_tokens: 7_000_000)
+
+      get admin_root_path
+
+      expect(response.body).to include("1,500,000").and include("500,000").and include("$16.00")
+    end
+
+    it "shows one team what its own summaries cost, not what the others' did" do
+      create(:daily_summary, team: tenant.team, claude_model: "claude-opus-5-5", input_tokens: 4_321, output_tokens: 765)
+      create(:daily_summary, team: create_tenant.team, claude_model: "claude-opus-5-5", input_tokens: 98_765, output_tokens: 54_321)
+
+      get admin_team_path(tenant.team)
+
+      expect(response.body).to include("4,321").and include("765").and include("$0.03")
+      expect(response.body).not_to include("98,765")
+    end
+
     it "filters subscriptions by status" do
       create(:subscription, team: tenant.team, status: "canceled")
       other = create_tenant

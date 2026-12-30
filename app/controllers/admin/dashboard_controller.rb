@@ -13,6 +13,7 @@ module Admin
       @failed_events = StripeEvent.failed.count
       @recent_impersonations = ImpersonationEvent.recent.includes(:admin, :user).limit(5)
       @recent_teams = Team.order(created_at: :desc).limit(5)
+      @summary_spend = DailySummary.where(day: Date.current.all_month).spend
     end
   end
 end

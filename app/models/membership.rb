@@ -37,6 +37,10 @@ class Membership < ApplicationRecord
 
   belongs_to :user
 
+  # What this person's agents reported. Theirs, so it goes when they do.
+  has_many :agent_usages, dependent: :delete_all
+  has_many :agent_limits, dependent: :delete_all
+
   validates :user_id, uniqueness: { scope: :team_id }
   validate :team_must_keep_an_owner, on: :update
   before_destroy :ensure_team_keeps_an_owner

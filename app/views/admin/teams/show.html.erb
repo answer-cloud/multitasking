@@ -77,6 +77,7 @@
       <dd><code><%= @team.stripe_customer_id || "—" %></code></dd>
       <dt>Created</dt>
       <dd><%= short_datetime(@team.created_at) %></dd>
+      <%= render "shared/summary_spend", spend: @summary_spend %>
     </dl>
   </aside>
 </div>

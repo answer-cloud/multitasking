@@ -1,0 +1,61 @@
+<% content_for :title, "Usage" %>
+<% lead = @everybody ? "How much of each weekly limit is gone in #{current_team.name}, and the tokens behind it." : "How much of your weekly limits is gone, and the tokens behind it." %>
+
+<%= page_title "Usage", description: "#{lead} As each agent last reported." do %>
+  <%= link_to "Connect agents", connection_path, class: "btn" %>
+<% end %>
+
+<% if @limits.empty? && @tokens.empty? %>
+  <div class="empty">
+    <p class="empty__title">Nothing reported yet</p>
+    <p>Usage comes in with the hook. Run step 1 on <%= link_to "Connect agents", connection_path %> again to get the latest one, then finish a turn in Claude Code, Codex or Antigravity.</p>
+  </div>
+<% else %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Who</th>
+          <th>This week</th>
+          <th>Resets</th>
+          <th>Right now</th>
+          <th class="is-numeric">Tokens, 7 days</th>
+          <th class="is-numeric">Reported</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @memberships.each do |membership| %>
+          <% agents = Task::AGENTS.select { |agent| @limits.key?([ membership.id, agent ]) || @tokens.key?([ membership.id, agent ]) } %>
+
+          <% if agents.empty? %>
+            <tr>
+              <td><span class="table__primary"><%= membership.user.name %></span></td>
+              <td colspan="5" class="quiet">Nothing reported yet.</td>
+            </tr>
+          <% end %>
+
+          <% agents.each do |agent| %>
+            <% limits = @limits.fetch([ membership.id, agent ], []) %>
+            <% week = limits.find(&:weekly?) %>
+            <% short = limits.reject(&:weekly?).min_by(&:window_minutes) %>
+            <tr>
+              <td>
+                <span class="table__primary"><%= membership.user.name %></span>
+                <span class="table__secondary"><%= [ Task::SOURCES.fetch(agent), week&.plan ].compact.join(" · ") %></span>
+              </td>
+              <td><%= week ? usage_meter(week) : tag.span("No limit reported", class: "quiet") %></td>
+              <td><%= week ? resets(week) : "—" %></td>
+              <td class="numeric"><%= short ? "#{short.used.round}% of #{window_name(short)}" : "—" %></td>
+              <td class="is-numeric"><%= token_count(@tokens[[ membership.id, agent ]]) %></td>
+              <td class="is-numeric quiet"><%= reported(limits, @counted[[ membership.id, agent ]]) %></td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="muted" style="margin-top: var(--space-5);">
+    Limits are each agent’s own count, from the last turn it finished. Tokens are what it read and wrote new; what it re-read from cache is left out. Antigravity reports tokens but no limit.
+  </p>
+<% end %>

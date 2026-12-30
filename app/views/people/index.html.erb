@@ -1,6 +1,7 @@
 <% content_for :title, "Team" %>
 
 <%= page_title "Team", description: "Everybody in #{current_team.name}, and what each has on. Open a list to see it all, or to add to it." do %>
+  <%= link_to "Usage", usage_path, class: "btn" %>
   <%= link_to "Members", team_members_path(current_team), class: "btn" %>
 <% end %>
 

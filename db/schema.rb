@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_110100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "agent_limits", force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.bigint "membership_id", null: false
+    t.string "agent", null: false
+    t.integer "window_minutes", null: false
+    t.decimal "used_percent", precision: 5, scale: 2, null: false
+    t.datetime "resets_at"
+    t.string "plan"
+    t.datetime "reported_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["membership_id", "agent", "window_minutes"], name: "idx_on_membership_id_agent_window_minutes_7febbf3f0b", unique: true
+    t.index ["team_id"], name: "index_agent_limits_on_team_id"
+  end
+
+  create_table "agent_usages", force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.bigint "membership_id", null: false
+    t.string "agent", null: false
+    t.string "external_id", null: false
+    t.date "day", null: false
+    t.bigint "input_tokens", default: 0, null: false
+    t.bigint "cached_tokens", default: 0, null: false
+    t.bigint "output_tokens", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["membership_id", "agent", "external_id", "day"], name: "idx_on_membership_id_agent_external_id_day_294baf2f80", unique: true
+    t.index ["team_id", "day"], name: "index_agent_usages_on_team_id_and_day"
+    t.index ["team_id"], name: "index_agent_usages_on_team_id"
+  end
+
   create_table "daily_summaries", force: :cascade do |t|
     t.bigint "team_id", null: false
     t.date "day", null: false
@@ -49,6 +80,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.integer "task_count", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "input_tokens"
+    t.integer "output_tokens"
+    t.string "claude_model"
     t.index ["team_id", "day"], name: "index_daily_summaries_on_team_id_and_day", unique: true
     t.index ["team_id"], name: "index_daily_summaries_on_team_id"
   end
@@ -271,6 +305,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "agent_limits", "memberships"
+  add_foreign_key "agent_limits", "teams"
+  add_foreign_key "agent_usages", "memberships"
+  add_foreign_key "agent_usages", "teams"
   add_foreign_key "daily_summaries", "teams"
   add_foreign_key "impersonation_events", "users"
   add_foreign_key "impersonation_events", "users", column: "admin_id"

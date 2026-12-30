@@ -1,0 +1,25 @@
+// How much of an allowance is used: a track, and a fill as wide as --used, a
+// number from 0 to 100 that the markup sets. Always beside the number in
+// words — the colour only says it again.
+
+.meter {
+  display: inline-block;
+  width: var(--space-9);
+  height: var(--space-2);
+  overflow: hidden;
+  vertical-align: middle;
+  background-color: var(--paper-sunken);
+  border-radius: var(--radius-pill);
+
+  &::before {
+    display: block;
+    width: calc(var(--used) * 1%);
+    height: 100%;
+    content: "";
+    background-color: var(--accent);
+    border-radius: var(--radius-pill);
+  }
+}
+
+.meter--caution::before { background-color: var(--caution); }
+.meter--critical::before { background-color: var(--critical); }

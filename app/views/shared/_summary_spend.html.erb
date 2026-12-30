@@ -1,0 +1,10 @@
+<dt>Summaries this month</dt>
+<dd class="numeric"><%= number_with_delimiter spend.summaries %></dd>
+<% if spend.summaries.positive? %>
+  <dt>Tokens read</dt>
+  <dd class="numeric"><%= number_with_delimiter spend.input_tokens %></dd>
+  <dt>Tokens written</dt>
+  <dd class="numeric"><%= number_with_delimiter spend.output_tokens %></dd>
+  <dt>Estimated cost</dt>
+  <dd class="numeric"><%= spend.dollars < 0.01 ? "Under $0.01" : number_to_currency(spend.dollars) %></dd>
+<% end %>

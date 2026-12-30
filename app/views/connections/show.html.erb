@@ -7,7 +7,9 @@
 <% colleague = (current_team.users.where.not(id: Current.user.id).first || Current.user).first_name.presence || "Sam" %>
 
 <%= page_title "Connect your agents",
-      description: "A task lands on your list in #{current_team.name} whenever Claude Code, Codex or Antigravity finishes a turn or needs you." %>
+      description: "A task lands on your list in #{current_team.name} whenever Claude Code, Codex or Antigravity finishes a turn or needs you." do %>
+  <%= link_to "Usage", usage_path, class: "btn" %>
+<% end %>
 
 <div class="split">
   <div class="setup">
@@ -22,6 +24,7 @@
             "chmod 600 #{config}/config"
           ].join(" &&\n") %>
       <p class="setup__note">It downloads the hook and saves your token beside it. The token is what puts a task on your list and not a colleague’s, so each person runs their own.</p>
+      <p class="setup__note">The hook also reports what each session used, which is what fills <%= link_to "Usage", usage_path %>. Installed it before that page existed? Run this again to get the latest one.</p>
     </section>
 
     <section class="setup__step" aria-labelledby="agent_heading">
@@ -46,12 +49,19 @@
                 }
               ) %>
           <p class="setup__note">You get a task when Claude finishes a turn, when it is waiting on you, and when it stops to ask a question.</p>
+
+          <p>To report your weekly limit as well, run this, then add the <code>statusLine</code> entry to the same file.</p>
+          <%= render "shared/snippet", code: "curl -fsSL #{agent_statusline_url} -o #{config}/agent-statusline &&\nchmod +x #{config}/agent-statusline" %>
+          <%= render "shared/snippet", code: JSON.pretty_generate(
+                "statusLine" => { "type" => "command", "command" => "#{config}/agent-statusline" }
+              ) %>
+          <p class="setup__note">Claude Code tells a status line how much of your plan is used, and tells a hook nothing. This one notes it down for the hook and shows it in Claude Code’s status bar. Without it your tokens are still counted, with no limit beside them. Have a status line already? Put its command after this one and yours is shown instead.</p>
         </div>
 
         <div class="tabs__panel stack" data-tabs-target="panel" data-tab="codex">
           <p>Add this line to <code>~/.codex/config.toml</code>.</p>
           <%= render "shared/snippet", code: %(notify = ["sh", "-c", "exec #{hook} codex \\"$1\\"", "sh"]) %>
-          <p class="setup__note">You get a task after every turn. The line goes through <code>sh</code> because Codex does not expand <code>~</code>.</p>
+          <p class="setup__note">You get a task after every turn, and your weekly limit goes with it. The line goes through <code>sh</code> because Codex does not expand <code>~</code>.</p>
         </div>
 
         <div class="tabs__panel stack" data-tabs-target="panel" data-tab="antigravity">
@@ -62,7 +72,7 @@
                   "Stop" => [ { "type" => "command", "command" => "#{hook} antigravity" } ]
                 }
               ) %>
-          <p class="setup__note">You get a task when Antigravity finishes a turn. It has no hook for waiting on you, so that does not reach your list.</p>
+          <p class="setup__note">You get a task when Antigravity finishes a turn. It has no hook for waiting on you, so that does not reach your list. It reports its tokens but keeps how much of your plan is used to itself.</p>
         </div>
       </div>
 

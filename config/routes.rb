@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     get "terms",   to: "pages#terms"
     get "privacy", to: "pages#privacy"
     get "agent-hook", to: "hooks#show", as: :agent_hook
+    get "agent-statusline", to: "statuslines#show", as: :agent_statusline
     get "agent-skill", to: "skills#show", as: :agent_skill
   end
 
@@ -50,6 +51,9 @@ Rails.application.routes.draw do
   # The team at a glance, and each person's list.
   resources :people, only: %i[index show]
 
+  # How much of their agents' weekly limits each person has used.
+  get "usage", to: "usage#index", as: :usage
+
   # The page that sets up the hooks, and rotates the inbox token they use.
   resource :connection, only: %i[show update]
 
@@ -68,6 +72,9 @@ Rails.application.routes.draw do
   # Inbox::TasksController.
   namespace :inbox do
     resources :tasks, only: :create
+    # What an agent's session used, sent by the same hook. See
+    # Inbox::UsagesController.
+    resource :usage, only: :create
   end
 
   # Claude, ChatGPT and Codex ask what you got done here. Bearer token, no

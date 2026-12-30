@@ -54,7 +54,7 @@
     </div>
   </section>
 
-  <aside>
+  <aside class="stack">
     <section class="panel panel--sunken">
       <div class="panel__header"><h2>Recent impersonations</h2></div>
 
@@ -73,6 +73,14 @@
       <% else %>
         <p class="quiet">None yet.</p>
       <% end %>
+    </section>
+
+    <section class="panel panel--sunken">
+      <div class="panel__header"><h2>Evening summaries</h2></div>
+
+      <dl class="detail-list detail-list--stacked">
+        <%= render "shared/summary_spend", spend: @summary_spend %>
+      </dl>
     </section>
   </aside>
 </div>

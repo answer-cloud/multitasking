@@ -5,10 +5,9 @@ module Inbox
   # today, and the Chrome extension and email later. Slack has its own door; see
   # Slack::EventsController.
   #
-  # There is no session here. The caller proves who it is with a person's
-  # inbox token, sent as a bearer token — never in the URL, where it would end
-  # up in server logs and browser history. The token is a membership's, so it
-  # says both which team is written to and whose list the task lands on.
+  # The caller proves who it is with a person's inbox token, which says both
+  # which team is written to and whose list the task lands on; see
+  # Inbox::BaseController.
   #
   # A caller that sends an `assignee` — a colleague's name or email — puts the
   # task on that person's list instead. This is how "assign Sam: fix the
@@ -30,14 +29,11 @@ module Inbox
   # in — gets the task filed under that folder's project, made on the spot if
   # this is the first task from there. A task somebody has already filed by
   # hand stays where they put it.
-  class TasksController < ActionController::API
-    include ActionController::HttpAuthentication::Token::ControllerMethods
-
+  class TasksController < BaseController
     PUSHED_SOURCES = (Task::SOURCES.keys - Task::IN_APP_SOURCES).freeze
 
     rate_limit to: 120, within: 1.minute, by: -> { request.remote_ip }
 
-    before_action :set_membership
     before_action :set_assignee
 
     def create
@@ -75,15 +71,6 @@ module Inbox
       render json: { id: task.id, created: task.previously_new_record?, assignee: task.owner_name,
                      invited: task.invitation.present? },
              status: task.previously_new_record? ? :created : :ok
-    end
-
-    # The one lookup here that does not start from a team: the token is what
-    # says which team this is.
-    def set_membership
-      @membership = authenticate_with_http_token { |token, _| Membership.find_by(inbox_token: token) if token.present? }
-      return head :unauthorized if @membership.nil?
-
-      @team = @membership.team
     end
 
     # Whose list this is for: the person named, found through the team, or

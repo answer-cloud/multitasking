@@ -14,17 +14,22 @@ RSpec.describe Summaries::SummarizeDay do
 
   before { allow(Rails.configuration.x).to receive(:anthropic_api_key).and_return("sk-ant-test") }
 
-  def claude_says(text, stop_reason: "end_turn")
+  def claude_says(text, stop_reason: "end_turn", model: "claude-opus-5-5", usage: { input_tokens: 10, output_tokens: 20 })
     stub_request(:post, messages_url).to_return(
       status: 200,
       headers: { "Content-Type" => "application/json" },
       body: {
-        id: "msg_test", type: "message", role: "assistant", model: "claude-opus-5-5",
+        id: "msg_test", type: "message", role: "assistant", model: model,
         content: [ { type: "text", text: text } ],
         stop_reason: stop_reason, stop_sequence: nil,
-        usage: { input_tokens: 10, output_tokens: 20 }
+        usage: usage
       }.to_json
     )
+  end
+
+  def attempt(type, model:, input_tokens:, output_tokens:)
+    { type: type, model: model, input_tokens: input_tokens, output_tokens: output_tokens,
+      cache_creation: nil, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }
   end
 
   def finish(title, at:, project: nil)
@@ -87,6 +92,34 @@ RSpec.describe Summaries::SummarizeDay do
       described_class.call(team: team, day: day)
 
       expect(WebMock).to(have_requested(:post, messages_url).with { |request| request.body.exclude?("Theirs") })
+    end
+  end
+
+  describe "what the call cost" do
+    it "keeps the tokens Claude read and wrote, and the model that answered" do
+      claude_says("A Storefront day.", usage: { input_tokens: 412, output_tokens: 96 })
+      finish("Send the invoice", at: evening - 1.hour)
+
+      summary = described_class.call(team: team, day: day).value
+
+      expect(summary).to have_attributes(input_tokens: 412, output_tokens: 96, claude_model: "claude-opus-5-5")
+    end
+
+    # The top-level usage is the last model's alone. The first model read the
+    # whole prompt before it declined, and that is on the invoice too.
+    it "counts every attempt when a fallback answered, not only the last" do
+      claude_says("A Storefront day.", model: "claude-opus-5", usage: {
+        input_tokens: 420, output_tokens: 96,
+        iterations: [
+          attempt("message", model: "claude-opus-5-5", input_tokens: 412, output_tokens: 3),
+          attempt("fallback_message", model: "claude-opus-5", input_tokens: 420, output_tokens: 96)
+        ]
+      })
+      finish("Send the invoice", at: evening - 1.hour)
+
+      summary = described_class.call(team: team, day: day).value
+
+      expect(summary).to have_attributes(input_tokens: 832, output_tokens: 99, claude_model: "claude-opus-5")
     end
   end
 

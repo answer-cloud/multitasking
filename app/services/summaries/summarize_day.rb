@@ -38,10 +38,7 @@ module Summaries
       return success(:nothing_done) if tasks.empty?
       return success(:not_configured) if api_key.blank?
 
-      body = write_summary
-      return failure("Claude declined to summarise #{@day}.") if body.blank?
-
-      success(@team.daily_summaries.create_or_find_by!(day: @day) { |summary| summary.assign_attributes(body: body, task_count: tasks.size) })
+      keep(ask_claude)
     rescue Anthropic::Errors::RateLimitError, Anthropic::Errors::InternalServerError, Anthropic::Errors::APIConnectionError
       raise # transient: the job's retry policy takes it from here
     rescue Anthropic::Errors::APIError => e
@@ -51,6 +48,13 @@ module Summaries
     end
 
     private
+
+    def keep(message)
+      body = text_of(message)
+      return failure("Claude declined to summarise #{@day}.") if body.blank?
+
+      success(@team.daily_summaries.create_or_find_by!(day: @day) { |summary| summary.assign_attributes(body: body, task_count: tasks.size, **spend_on(message)) })
+    end
 
     def tasks
       # The note is shown to the whole team, so it is written from what the
@@ -63,10 +67,9 @@ module Summaries
     def api_key = Rails.configuration.x.anthropic_api_key
 
     # Fallbacks on: if a safety classifier declines the request, the API reruns
-    # it on another model rather than leaving the day without a summary. A
-    # refusal from every model comes back as nil, and the day is skipped.
-    def write_summary
-      message = client.beta.messages.create(
+    # it on another model rather than leaving the day without a summary.
+    def ask_claude
+      client.beta.messages.create(
         model: MODEL,
         max_tokens: 16_000,
         output_config: { effort: :low },
@@ -75,9 +78,24 @@ module Summaries
         betas: [ "server-side-fallback-2026-07-01" ],
         fallbacks: :default
       )
+    end
+
+    # A refusal from every model comes back as nil, and the day is skipped.
+    # What that call cost is not kept: there is no summary to keep it on.
+    def text_of(message)
       return if message.stop_reason == :refusal
 
       message.content.select { |block| block.type == :text }.map(&:text).join("\n\n").strip
+    end
+
+    # Every attempt is counted, not only the one that answered. When a
+    # fallback steps in, the top-level usage covers the last model alone and
+    # usage.iterations lists them all — so reading the top level would lose
+    # what the first model read before it declined.
+    def spend_on(message)
+      attempts = message.usage.iterations.presence || [ message.usage ]
+
+      { claude_model: message.model.to_s, input_tokens: attempts.sum(&:input_tokens), output_tokens: attempts.sum(&:output_tokens) }
     end
 
     def client = Anthropic::Client.new(api_key: api_key)
