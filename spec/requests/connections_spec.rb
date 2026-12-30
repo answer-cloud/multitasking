@@ -26,6 +26,22 @@ RSpec.describe "Connections" do
     expect(response.body).to eq(Rails.root.join("script/agent-hook").binread)
   end
 
+  it "serves the status line script to a signed-out curl" do
+    get agent_statusline_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to eq(Rails.root.join("script/agent-statusline").binread)
+  end
+
+  it "shows how to report a Claude weekly limit, pointed at this app" do
+    sign_in tenant.member
+
+    get connection_path
+
+    expect(response.body).to include(agent_statusline_url)
+    expect(response.body).to include("statusLine")
+  end
+
   it "offers the save-this-tab bookmarklet, pointed at this app" do
     sign_in tenant.member
 

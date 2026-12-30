@@ -192,6 +192,64 @@ RSpec.describe "Policies" do
     end
   end
 
+  # One rule for both: what an agent used, and how much of the plan is gone.
+  [ [ AgentUsagePolicy, :agent_usage, :agent_usages ], [ AgentLimitPolicy, :agent_limit, :agent_limits ] ].each do |policy, factory, association|
+    describe policy do
+      let!(:mine) { create(factory, membership: member.memberships.sole) }
+      let!(:theirs) { create(factory, membership: admin.memberships.sole) }
+
+      def visible_to(user, policy, association)
+        acting_as(user, team: team) { policy::Scope.new(user, team.public_send(association)).resolve.to_a }
+      end
+
+      it "shows owners and admins everybody's" do
+        [ owner, admin ].each do |user|
+          expect(visible_to(user, policy, association)).to contain_exactly(mine, theirs)
+          expect(as(user, mine, :show?)).to be(true)
+        end
+      end
+
+      it "shows a member their own and nobody else's" do
+        expect(visible_to(member, policy, association)).to contain_exactly(mine)
+        expect(as(member, mine, :show?)).to be(true)
+        expect(as(member, theirs, :show?)).to be(false)
+      end
+
+      it "shows a non-member nothing" do
+        expect(visible_to(outsider, policy, association)).to be_empty
+        expect(as(outsider, mine, :show?)).to be(false)
+        expect(as(outsider, mine, :index?)).to be(false)
+      end
+
+      # Only the hook writes them, through Agents::RecordUsage.
+      it "lets no role write, change or delete one" do
+        [ owner, admin, member ].each do |user|
+          %i[create? update? destroy?].each do |question|
+            expect(as(user, mine, question)).to be(false)
+          end
+        end
+      end
+    end
+  end
+
+  describe AgentUsagePolicy::PeopleScope do
+    def people_for(user)
+      acting_as(user, team: team) { described_class.new(user, team.memberships).resolve.map(&:user) }
+    end
+
+    before { [ owner, admin, member ] }
+
+    it "lists the whole team for owners and admins" do
+      expect(people_for(owner)).to contain_exactly(owner, admin, member)
+      expect(people_for(admin)).to contain_exactly(owner, admin, member)
+    end
+
+    it "lists a member alone, and a non-member nobody" do
+      expect(people_for(member)).to contain_exactly(member)
+      expect(people_for(outsider)).to be_empty
+    end
+  end
+
   describe ProjectPolicy do
     let(:project) { create(:project, team: team) }
 

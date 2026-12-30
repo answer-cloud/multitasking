@@ -2,7 +2,8 @@
 # frozen_string_literal: true
 
 # Sends a task to the Multitasking inbox when Claude Code, Codex or
-# Antigravity finishes a turn or needs you.
+# Antigravity finishes a turn or needs you, and with it what the session has
+# used: its tokens, and how much of your weekly limit is gone.
 #
 #   Claude Code (~/.claude/settings.json), on Stop, Notification, and
 #   PreToolUse for AskUserQuestion and ExitPlanMode:
@@ -29,6 +30,7 @@
 
 require "json"
 require "net/http"
+require "time"
 require "uri"
 
 CONFIG_PATH = File.expand_path("~/.config/multitasking/config")
@@ -90,10 +92,14 @@ def clip(text, length = 500)
   text.length > length ? "#{text[0, length - 1]}…" : text
 end
 
+# Read once however many times it is asked for: the task and the usage both
+# come out of the same transcript, and a long session's runs to megabytes.
+TRANSCRIPTS = {}
+
 def transcript_entries(transcript_path)
   return [] if transcript_path.to_s.empty? || !File.exist?(transcript_path)
 
-  File.foreach(transcript_path).map { |line| JSON.parse(line) rescue nil }.compact
+  TRANSCRIPTS[transcript_path] ||= File.foreach(transcript_path).map { |line| JSON.parse(line) rescue nil }.compact
 end
 
 def entry_text(entry)
@@ -217,11 +223,16 @@ def codex_home
   ENV["CODEX_HOME"] || File.expand_path("~/.codex")
 end
 
-def codex_subagent?(thread_id)
-  return false unless thread_id.to_s.match?(/\A[\w-]+\z/)
+# The file Codex keeps a thread in: every turn, and after each one a count of
+# the tokens so far.
+def codex_rollout(thread_id)
+  return unless thread_id.to_s.match?(/\A[\w-]+\z/)
 
-  sessions = File.join(codex_home, "sessions")
-  rollout = Dir.glob(File.join(sessions, "**", "rollout-*-#{thread_id}.jsonl")).first
+  Dir.glob(File.join(codex_home, "sessions", "**", "rollout-*-#{thread_id}.jsonl")).first
+end
+
+def codex_subagent?(thread_id)
+  rollout = codex_rollout(thread_id)
   return false if rollout.nil?
 
   meta = JSON.parse(File.open(rollout, encoding: "UTF-8", &:gets).to_s)["payload"].to_h
@@ -364,14 +375,178 @@ def antigravity_task(input)
   }
 end
 
+# --- What the session used ---------------------------------------------------
+#
+# Each agent keeps count in its own transcript, so the numbers are read from
+# there and nothing is measured here. They go to the app as totals, a day at a
+# time: sent again after the next turn, they replace what was sent before.
+
+# A session older than this sends its latest days. The app takes no more.
+USAGE_DAYS = 31
+
+def tally
+  Hash.new { |days, day| days[day] = { input_tokens: 0, cached_tokens: 0, output_tokens: 0 } }
+end
+
+# Onto the day it happened, by this machine's clock. Tokens read from cache
+# are counted apart: an agent re-reads its whole conversation on every step,
+# and that would bury what it was actually given and wrote.
+def count(days, at, input, cached, output)
+  day = Time.parse(at.to_s).localtime.strftime("%Y-%m-%d")
+  days[day][:input_tokens] += [ input.to_i, 0 ].max
+  days[day][:cached_tokens] += [ cached.to_i, 0 ].max
+  days[day][:output_tokens] += [ output.to_i, 0 ].max
+rescue ArgumentError
+  nil
+end
+
+def usage_report(agent, external_id, days, limits = {})
+  days = days.sort.last(USAGE_DAYS).map { |day, tokens| { day: day }.merge(tokens) }
+  return if external_id.to_s.empty? || days.empty? && limits.empty?
+
+  { agent: agent, external_id: external_id, days: days }.merge(limits)
+end
+
+# What a Claude Code session and its subagents used. Subagents keep
+# transcripts of their own beside the session's, and their tokens are the
+# session's too.
+def claude_usage(input)
+  return unless input["hook_event_name"] == "Stop"
+
+  days = tally
+  claude_messages(input["transcript_path"].to_s).each_value do |at, usage|
+    count(days, at, usage["input_tokens"].to_i + usage["cache_creation_input_tokens"].to_i,
+          usage["cache_read_input_tokens"], usage["output_tokens"])
+  end
+
+  usage_report("claude", input["session_id"], days, claude_limits)
+end
+
+# Claude Code writes a message to the transcript once for each block in it,
+# every copy carrying the message's usage. So a message counts once, by its
+# id, at the highest count any copy gives.
+def claude_messages(path)
+  files = [ path ] + Dir.glob(File.join(path.sub(/\.jsonl\z/, ""), "subagents", "*.jsonl"))
+
+  files.flat_map { |file| transcript_entries(file) }.each_with_index.with_object({}) do |(entry, index), messages|
+    usage = claude_reply_usage(entry)
+    next if usage.nil?
+
+    id = entry["message"]["id"] || index
+    messages[id] = [ entry["timestamp"], usage ] if messages[id].nil? || messages[id].last["output_tokens"].to_i < usage["output_tokens"].to_i
+  end
+end
+
+def claude_reply_usage(entry)
+  message = entry["message"]
+  message["usage"] if entry["type"] == "assistant" && message.is_a?(Hash) && message["usage"].is_a?(Hash)
+end
+
+# Claude Code tells its status line how much of the plan is used and tells a
+# hook nothing, so script/agent-statusline writes down what it hears and this
+# reads it. Nothing there means the status line is not set up, and the tokens
+# go without a limit.
+CLAUDE_LIMITS_PATH = File.expand_path("~/.config/multitasking/claude-limits.json")
+CLAUDE_WINDOWS = { "five_hour" => 300, "seven_day" => 10_080 }.freeze
+
+def claude_limits
+  heard = JSON.parse(File.read(CLAUDE_LIMITS_PATH))
+  limits = CLAUDE_WINDOWS.map { |name, minutes|
+    window = heard.dig("rate_limits", name)
+    next unless window.is_a?(Hash) && window["used_percentage"]
+
+    { window_minutes: minutes, used_percent: window["used_percentage"], resets_at: window["resets_at"] }
+  }.compact
+
+  limits.empty? ? {} : { limits: limits, seen_at: heard["at"] }
+rescue SystemCallError, JSON::ParserError
+  {}
+end
+
+# What a Codex thread used, and the plan's limits as its last count gave
+# them. A subagent's thread is counted like any other: it makes no task, but
+# its tokens were still spent.
+def codex_usage(input)
+  return unless input["type"] == "agent-turn-complete"
+
+  rollout = codex_rollout(input["thread-id"])
+  return if rollout.nil?
+
+  days = tally
+  before = [ 0, 0, 0 ]
+  limits = {}
+
+  codex_counts(rollout) do |at, total, rate_limits|
+    before = codex_moved(days, at, total, before) if total.is_a?(Hash)
+    limits = codex_limits(rate_limits, at) if rate_limits.is_a?(Hash)
+  end
+
+  usage_report("codex", input["thread-id"], days, limits)
+rescue SystemCallError
+  nil
+end
+
+# Every count Codex wrote in the thread, oldest first: when, the thread's
+# total so far, and the limits.
+def codex_counts(rollout)
+  File.foreach(rollout, encoding: "UTF-8") do |line|
+    next unless line.include?('"token_count"')
+
+    event = JSON.parse(line) rescue next
+    payload = event["payload"].to_h
+    yield event["timestamp"], payload.dig("info", "total_token_usage"), payload["rate_limits"] if payload["type"] == "token_count"
+  end
+end
+
+# Codex writes a running total, not what each turn used, so a day's share is
+# how far the total moved that day. Answers the total, for the next count to
+# be measured from. A total that went down is a counter that started again.
+def codex_moved(days, at, total, before)
+  cached = total["cached_input_tokens"].to_i
+  now = [ total["input_tokens"].to_i - cached, cached, total["output_tokens"].to_i ]
+  before = [ 0, 0, 0 ] if now.zip(before).any? { |after, earlier| after < earlier }
+
+  count(days, at, *now.zip(before).map { |after, earlier| after - earlier })
+  now
+end
+
+# Codex counts in one window or two, and says how long each is: a week is
+# 10080 minutes. Which is "primary" changes with the plan, so both go as they
+# are and the app tells them apart by length.
+def codex_limits(rate_limits, at)
+  limits = rate_limits.values_at("primary", "secondary").map { |window|
+    next unless window.is_a?(Hash) && window["window_minutes"] && window["used_percent"]
+
+    { window_minutes: window["window_minutes"], used_percent: window["used_percent"], resets_at: window["resets_at"] }
+  }.compact
+
+  limits.empty? ? {} : { limits: limits, plan: rate_limits["plan_type"], seen_at: at }
+end
+
+# Antigravity puts the count on each step, and has no limit to report: it
+# keeps how much of the plan is used to itself.
+def antigravity_usage(input)
+  return unless input["hookEventName"] == "Stop"
+
+  days = tally
+  transcript_entries(input["transcriptPath"]).each do |step|
+    next unless step.key?("input_tokens")
+
+    count(days, step["created_at"], step["input_tokens"], step["cache_read_tokens"], step["output_tokens"])
+  end
+
+  usage_report("antigravity", input["conversationId"], days)
+end
+
 # Tries once more when the app is slow to answer, because a hook that gives up
 # quietly loses the task and nobody is told. A connection that never opened
 # sent nothing, so that is always safe to send again. One that opened and then
 # went quiet may have been saved: sending it again is safe only with an
 # `external_id`, which makes the second post update the first. Without one
-# (`assign`) it could put the same task on somebody's list twice.
-def deliver(task, settings)
-  uri = URI.join(settings[:url], "/inbox/tasks")
+# (`assign`) it could put the same task on somebody's list twice. A usage
+# report always has one, and is a total, so it is always safe.
+def deliver(task, settings, path = "/inbox/tasks")
+  uri = URI.join(settings[:url], path)
   request = Net::HTTP::Post.new(uri, "Content-Type" => "application/json",
                                      "Authorization" => "Bearer #{settings[:token]}")
   request.body = JSON.generate(task)
@@ -433,14 +608,26 @@ begin
   settings = config
   exit 0 if settings[:token].to_s.empty?
 
-  task =
+  exit 0 unless %w[claude codex antigravity].include?(agent)
+
+  input = JSON.parse(agent == "codex" ? ARGV.last : $stdin.read)
+  task, usage =
     case agent
-    when "claude" then claude_task(JSON.parse($stdin.read))
-    when "codex" then codex_task(JSON.parse(ARGV.last))
-    when "antigravity" then antigravity_task(JSON.parse($stdin.read))
+    when "claude" then [ -> { claude_task(input) }, -> { claude_usage(input) } ]
+    when "codex" then [ -> { codex_task(input) }, -> { codex_usage(input) } ]
+    when "antigravity" then [ -> { antigravity_task(input) }, -> { antigravity_usage(input) } ]
     end
 
-  deliver(task, settings) if task
+  # Each on its own, so a transcript the usage cannot read still leaves you
+  # the task, and the other way about.
+  [ [ task, "/inbox/tasks" ], [ usage, "/inbox/usage" ] ].each do |build, path|
+    begin
+      body = build&.call
+      deliver(body, settings, path) if body
+    rescue StandardError => e
+      warn "multitasking agent-hook: #{e.class}: #{e.message}" if ENV["MULTITASKING_DEBUG"]
+    end
+  end
 rescue StandardError => e
   warn "multitasking agent-hook: #{e.class}: #{e.message}" if ENV["MULTITASKING_DEBUG"]
 end

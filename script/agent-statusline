@@ -1,0 +1,65 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Claude Code's status line, and how Done learns how much of your plan is
+# used.
+#
+# Claude Code tells a status line command what is gone of the five-hour and
+# the seven-day allowance. It tells a hook nothing of the kind. So this writes
+# down what it hears, beside the hook's config, and script/agent-hook sends it
+# on with the next turn.
+#
+#   ~/.claude/settings.json:
+#     "statusLine": { "type": "command", "command": "~/.config/multitasking/agent-statusline" }
+#
+# It prints the two numbers, which is what Claude Code then shows. To keep a
+# status line you already have, put its command after this one and its output
+# is shown instead:
+#
+#     "command": "~/.config/multitasking/agent-statusline ~/.claude/my-statusline.sh"
+#
+# Runs on the Ruby 2.6 that ships with macOS. Stdlib only, sends nothing
+# anywhere, and always exits 0: Claude Code runs it many times a turn.
+
+require "json"
+require "open3"
+
+LIMITS_PATH = File.expand_path("~/.config/multitasking/claude-limits.json")
+WINDOWS = { "five_hour" => "5h", "seven_day" => "7d" }.freeze
+
+# Written whole and then moved into place, so the hook never reads half a
+# file. Only when there is something to say: an API-key session has no plan
+# to count against, and must not wipe what a subscriber's session wrote.
+def remember(limits)
+  return unless limits.is_a?(Hash) && WINDOWS.keys.any? { |name| limits[name].is_a?(Hash) }
+
+  draft = "#{LIMITS_PATH}.#{Process.pid}"
+  File.write(draft, JSON.generate(at: Time.now.to_i, rate_limits: limits), perm: 0o600)
+  File.rename(draft, LIMITS_PATH)
+rescue SystemCallError
+  nil
+end
+
+def line(limits)
+  WINDOWS.map { |name, label|
+    used = limits.is_a?(Hash) && limits.dig(name, "used_percentage")
+    "#{label} #{used.to_f.round}%" if used
+  }.compact.join(" · ")
+end
+
+begin
+  raw = $stdin.read
+  limits = JSON.parse(raw)["rate_limits"]
+  remember(limits)
+
+  if ARGV.empty?
+    puts line(limits)
+  else
+    output, = Open3.capture2(*ARGV, stdin_data: raw)
+    print output
+  end
+rescue StandardError => e
+  warn "multitasking agent-statusline: #{e.class}: #{e.message}" if ENV["MULTITASKING_DEBUG"]
+end
+
+exit 0

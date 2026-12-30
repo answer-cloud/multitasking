@@ -25,6 +25,8 @@ class Team < ApplicationRecord
   has_many :projects, dependent: :destroy
   has_many :daily_summaries, dependent: :destroy
   has_many :slack_connections, dependent: :destroy
+  has_many :agent_usages, dependent: :delete_all
+  has_many :agent_limits, dependent: :delete_all
   has_one :subscription, dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 120 }

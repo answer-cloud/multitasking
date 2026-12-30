@@ -285,6 +285,29 @@ refresh tokens change on every use. Each person disconnects their own apps on
 the Connections page. A day is cut in the team's time zone
 (**Team settings**), because there is no browser to ask.
 
+## What the agents used
+
+`/usage` shows how much of their weekly limit each person has used in Claude
+Code, Codex and Antigravity, and the tokens behind it over the last seven days.
+Admins see the whole team; anybody else sees their own.
+
+None of it is measured here. The hook (`script/agent-hook`) reads each agent's
+own transcript when a turn ends and posts totals to `/inbox/usage` with the
+person's inbox token: tokens a day, and the limit as it stands. Totals, not
+additions, so `Agents::RecordUsage` can take the same report twice.
+
+| Agent | Tokens | Weekly limit |
+|---|---|---|
+| Claude Code | From the session transcript and its subagents' | Only through a status line: `script/agent-statusline` notes down what Claude Code tells it and the hook sends that on |
+| Codex | From the thread's rollout file | From the same file |
+| Antigravity | From the conversation transcript | Not reported: Antigravity does not write it anywhere the hook can read |
+
+A limit is the agent's word from the last turn it finished, not a live reading,
+and a window that has reset since is shown as unused. Somebody running a hook
+from before this page existed reports nothing until they run the install command
+on the Connections page again. The evening summary's own API cost is a separate
+thing, shown to platform admins under `/admin`.
+
 ## Credentials and configuration
 
 The split is deliberate:
