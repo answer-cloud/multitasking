@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.integer "task_count", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "input_tokens"
+    t.integer "output_tokens"
+    t.string "claude_model"
     t.index ["team_id", "day"], name: "index_daily_summaries_on_team_id_and_day", unique: true
     t.index ["team_id"], name: "index_daily_summaries_on_team_id"
   end
