@@ -311,6 +311,13 @@ A session is reported when one of its turns ends, so a new install shows nothing
 until then. `agent-hook catch-up` sends what the last seven days' sessions used
 in one go: usage only, no tasks, and safe to run twice.
 
+Claude Code tells its status line the plan's limits and the desktop app runs no
+status line. There the limit comes from a scheduled task in the app, which asks
+the app for the limits and writes the same file the status line would. Its
+prompt has the line `Done: no task`: a Claude Code session whose first message
+has that line puts nothing on anybody's list when it finishes, though it still
+says so when it is stuck waiting, and its usage is still counted.
+
 The evening summary's own API cost is a separate thing, shown to platform admins
 under `/admin`.
 

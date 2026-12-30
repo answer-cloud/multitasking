@@ -178,6 +178,54 @@ RSpec.describe "script/agent-hook, on what a session used" do
     end
   end
 
+  # A run that only does a chore has nothing in it to review. The scheduled
+  # one that notes down the plan's limits would otherwise put three tasks a
+  # day on somebody's list.
+  describe "a session that asks for no task" do
+    let(:transcript) { File.join(home, "projects", "session-1.jsonl") }
+    let(:stop) { { hook_event_name: "Stop", session_id: "session-1", transcript_path: transcript, cwd: home } }
+    let(:scheduled) { "<scheduled-task name=\"refresh-limit\">\nDone: no task\n\nRefresh one small file.\n</scheduled-task>" }
+
+    def session(opening)
+      write(transcript, lines(
+        { type: "queue-operation", operation: "enqueue", content: opening },
+        { type: "user", message: { content: opening } },
+        { type: "assistant", timestamp: "2026-12-30T09:00:00Z", message: { id: "msg_1", usage: { input_tokens: 10, output_tokens: 20 } } }
+      ))
+    end
+
+    it "puts nothing on the list when it finishes, and still counts what it used" do
+      session(scheduled)
+
+      finished = run("claude", stdin: JSON.generate(stop))
+
+      expect(finished.tasks).to be_empty
+      expect(finished.usage.sole["days"]).to eq([ { "day" => "2026-12-30", "input_tokens" => 10, "cached_tokens" => 0, "output_tokens" => 20 } ])
+    end
+
+    # Nobody is watching a scheduled run, so being stuck is the one thing
+    # worth hearing about.
+    it "still says so when it is waiting for you" do
+      session(scheduled)
+
+      waiting = run("claude", stdin: JSON.generate(stop.merge(hook_event_name: "Notification", message: "Claude needs your permission")))
+
+      expect(waiting.tasks.sole["title"]).to start_with("Claude needs you")
+    end
+
+    it "makes a task as usual for a session that only mentions the words" do
+      session("Why does the hook say Done: no task for some runs?")
+
+      expect(run("claude", stdin: JSON.generate(stop)).tasks.sole["title"]).to start_with("Review Claude")
+    end
+
+    it "makes a task as usual for a scheduled run that does not ask" do
+      session("<scheduled-task name=\"heartbeat\">\nCheck the servers.\n</scheduled-task>")
+
+      expect(run("claude", stdin: JSON.generate(stop)).tasks.sole["title"]).to start_with("Review Claude")
+    end
+  end
+
   # Somebody who has just installed the hook shows nothing until each agent
   # next finishes a turn. `catch-up` sends the week they already had.
   describe "catch-up" do

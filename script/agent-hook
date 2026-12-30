@@ -19,6 +19,9 @@
 #   script/assign-skill.md):
 #     script/agent-hook assign "Sam" "Fix the navbar" [--project Slater] [--notes "…"]
 #
+#   A Claude Code session whose first message has the line "Done: no task"
+#   makes no task when it finishes. Its usage is still sent.
+#
 #   Sending what the last week's sessions used, for somebody who has just
 #   installed the hook and would otherwise show nothing until a turn ends:
 #     script/agent-hook catch-up
@@ -179,23 +182,43 @@ def alert(input)
   end
 end
 
-def claude_task(input)
-  event = input["hook_event_name"]
+# A session whose first message has the line "Done: no task" finishes without
+# putting anything on your list. It is for a run that only does a chore, like
+# the scheduled one that notes down your plan's limits three times a day:
+# there is nothing in it to review. It still says so when it is stuck waiting
+# for you, and what it used is still counted.
+NO_TASK = /^\s*done:\s*no task\.?\s*$/i
+
+def no_task?(entries)
+  opening = entries.find { |entry| entry["type"] == "user" }
+
+  !opening.nil? && entry_text(opening).match?(NO_TASK)
+end
+
+def claude_waiting?(input)
+  %w[Notification PreToolUse].include?(input["hook_event_name"])
+end
+
+def claude_task?(input, entries)
   # A PreToolUse hook set up too broadly fires before every tool; only a
   # question means Claude is waiting.
-  return if event == "PreToolUse" && !QUESTION_TOOLS.include?(input["tool_name"])
+  return false if input["hook_event_name"] == "PreToolUse" && !QUESTION_TOOLS.include?(input["tool_name"])
 
-  project = project_name(input["cwd"])
+  claude_waiting?(input) || !no_task?(entries)
+end
+
+def claude_task(input)
   entries = transcript_entries(input["transcript_path"])
+  return unless claude_task?(input, entries)
+
   prompt = first_prompt(entries)
   asked = without_pastes(prompt)
-  topic = session_title(entries) || (asked.empty? ? "session in #{project}" : summary(asked))
-  waiting = %w[Notification PreToolUse].include?(event)
+  topic = session_title(entries) || (asked.empty? ? "session in #{project_name(input["cwd"])}" : summary(asked))
 
   {
     source: "claude",
     external_id: input["session_id"],
-    title: waiting ? "Claude needs you: #{topic}" : "Review Claude: #{topic}",
+    title: claude_waiting?(input) ? "Claude needs you: #{topic}" : "Review Claude: #{topic}",
     url: claude_link,
     directory: repository(input["cwd"]),
     prompt: one_line(prompt),
