@@ -61,3 +61,8 @@
 @mixin playful-motion {
   @media (prefers-reduced-motion: no-preference) { @content; }
 }
+
+// The other side of it: for what only exists to set something moving.
+@mixin still {
+  @media (prefers-reduced-motion: reduce) { @content; }
+}

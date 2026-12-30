@@ -1,8 +1,11 @@
 <% content_for :title, app_name %>
 
-<section class="mk-void" data-controller="crowd">
+<section class="mk-void" data-controller="crowd" data-action="invite:sent->crowd#returnHome">
   <%# Decoration only. See crowd_controller.js. %>
   <canvas class="mk-void__crowd" data-crowd-target="canvas" aria-hidden="true"></canvas>
+  <%# Sits over the one person in a halo, who is only paint. The script places and shows it. %>
+  <button type="button" class="mk-void__person" hidden aria-label="Gather everyone around this person"
+          data-crowd-target="marker" data-action="pointerenter->crowd#rally click->crowd#rally"></button>
 
   <div class="mk-void__body" data-crowd-target="clearing">
     <h1 class="mk-void__line">How is your team employing <br>abundant intelligence?</h1>
