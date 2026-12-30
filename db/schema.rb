@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_110100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,6 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_110100) do
     t.datetime "reported_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "reminded_at"
     t.index ["membership_id", "agent", "window_minutes"], name: "idx_on_membership_id_agent_window_minutes_7febbf3f0b", unique: true
     t.index ["team_id"], name: "index_agent_limits_on_team_id"
   end

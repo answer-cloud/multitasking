@@ -1,0 +1,16 @@
+<h1 style="margin:0 0 16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:24px; font-weight:600; line-height:1.2; letter-spacing:-0.02em; color:#0d0d0d;">
+  <%= @left %>% of your <%= @agent %> week is left
+</h1>
+
+<p style="margin:0 0 16px;">
+  Your weekly <%= @agent %> limit resets on
+  <strong><%= @resets_at.strftime("%A %-d %B at %-l:%M%P %Z") %></strong>.
+  What you have not used by then does not carry over.
+</p>
+
+<p style="margin:0 0 16px;">
+  That is how it stood when <%= @agent %> last reported to
+  <%= @team.name %>, <%= time_ago_in_words(@limit.reported_at) %> ago.
+</p>
+
+<%= render "shared/email_button", url: usage_url, label: "See usage" %>

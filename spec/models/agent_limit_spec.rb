@@ -30,6 +30,23 @@ RSpec.describe AgentLimit do
     expect(build(:agent_limit, window_minutes: 300)).not_to be_weekly
   end
 
+  describe "due a reminder" do
+    it "is a weekly limit that resets within the day and has not been spoken for" do
+      due = create(:agent_limit, resets_at: 23.hours.from_now)
+      create(:agent_limit, resets_at: 25.hours.from_now)
+      create(:agent_limit, resets_at: 1.hour.ago)
+      create(:agent_limit, resets_at: 23.hours.from_now, reminded_at: 1.hour.ago)
+
+      expect(described_class.due_a_reminder).to contain_exactly(due)
+    end
+
+    it "is due again once the reminder it had was for an earlier week" do
+      limit = create(:agent_limit, resets_at: 23.hours.from_now, reminded_at: 7.days.ago)
+
+      expect(described_class.due_a_reminder).to contain_exactly(limit)
+    end
+  end
+
   it "refuses a percentage that is not one" do
     expect(build(:agent_limit, used_percent: 140)).not_to be_valid
     expect(build(:agent_limit, used_percent: -1)).not_to be_valid

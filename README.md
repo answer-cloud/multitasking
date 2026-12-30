@@ -311,6 +311,13 @@ A session is reported when one of its turns ends, so a new install shows nothing
 until then. `agent-hook catch-up` sends what the last seven days' sessions used
 in one go: usage only, no tasks, and safe to run twice.
 
+Claude Code tells its status line the plan's limits and the desktop app runs no
+status line. There the limit comes from a scheduled task in the app, which asks
+the app for the limits and writes the same file the status line would. Its
+prompt has the line `Done: no task`: a Claude Code session whose first message
+has that line puts nothing on anybody's list when it finishes, though it still
+says so when it is stuck waiting, and its usage is still counted.
+
 The evening summary's own API cost is a separate thing, shown to platform admins
 under `/admin`.
 
@@ -369,12 +376,13 @@ bin/rails db:migrate
 bin/rails assets:precompile
 ```
 
-**Cron job**
+**Cron jobs**
 
-One, set up under the app's Cron Jobs in Hatchbox:
+Two, set up under the app's Cron Jobs in Hatchbox:
 
 ```
 0 * * * *   bin/rails summaries:evening
+0 * * * *   bin/rails usage:reset_reminders
 ```
 
 It runs hourly and queues the day's summary for every team whose time has
@@ -382,6 +390,11 @@ passed 9pm, in the zone set on its team settings page. Sidekiq does the
 writing, through Claude, with `anthropic.api_key` from credentials. With no
 key the job runs and writes nothing. A missed hour is caught up by the next,
 and running it twice writes one summary — see `Summaries::ScheduleEveningJob`.
+
+The second emails each person a day before one of their agents' weekly limits
+resets, saying how much is left. It is the last number the agent reported, so
+it is as fresh as that. One email a limit a week, however often it runs — see
+`Agents::RemindOfResetsJob`. Without the cron line nobody is emailed.
 
 **Required environment variables**
 
