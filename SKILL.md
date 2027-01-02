@@ -231,6 +231,33 @@ person may write to. And the editor's JSON (`content`) is a convenience for
 reopening the editor, rebuilt from the HTML when absent, never the source of
 truth.
 
+### The iOS app
+
+`ios/` is a Hotwire Native shell: a tab bar and navigation stacks drawn by iOS,
+around these same pages in a web view. **There is no JSON API and there must
+not be one for it** — a screen in the app is a page here, so a feature built
+for the web is already in the app.
+
+The app says who it is in its user agent, and `hotwire_native_app?` reads it.
+The places the server answers it differently are few, and `spec/requests/
+ios_app_spec.rb` is the list:
+
+- The layout leaves out the masthead and footer and puts `.is-native` on
+  `<body>`. A style only the app needs hangs off that class, beside the
+  component it changes — never in a stylesheet of its own
+- The masthead's menu is also a page, `/menu`, behind the app's last tab. Both
+  render `shared/_menu_items`; add a row there, not in either caller
+- **Signed out, a GET from the app gets 401, not a redirect**
+  (`AuthenticationFailure`). A web view follows a redirect silently, and the
+  sign-in form would appear under the tab bar as if it were a tab
+- Sign in with Google is off in the app: Google refuses a web view
+- **Nothing is sold in the app.** `billing_link?` hides the way to Stripe
+  there. Apple allows an app to go with a service paid for on the web only
+  while the app itself takes no money; do not add a link to checkout
+
+Which pages come up as sheets, and which belong to somebody signed out, is
+`ios/Done/path-configuration.json`. Setup is in [ios/README.md](ios/README.md).
+
 ---
 
 ## 5. Styling — SASS only

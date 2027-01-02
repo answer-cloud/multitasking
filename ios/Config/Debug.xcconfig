@@ -1,0 +1,11 @@
+// Where a debug build looks for Done: the Rails server on this Mac, which the
+// simulator reaches at localhost.
+//
+// The scheme and the host are two settings because an xcconfig reads "//" as
+// the start of a comment, so a whole address cannot be written on one line.
+DONE_SCHEME = http
+DONE_HOST = localhost:3000
+
+// Running the server on another port? Put DONE_HOST = localhost:3005 in a
+// Local.xcconfig beside this file. It is not checked in.
+#include? "Local.xcconfig"

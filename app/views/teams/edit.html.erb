@@ -5,7 +5,7 @@
 <nav class="subnav" aria-label="Team">
   <%= link_to "Settings", edit_team_path(@team), class: "nav-link", "aria-current": "page" %>
   <%= link_to "Members", team_members_path(@team), class: "nav-link" %>
-  <% if policy(billing_subject_for(@team)).show? %>
+  <% if billing_link?(@team) %>
     <%= link_to "Billing", billing_subscription_path, class: "nav-link" %>
   <% end %>
 </nav>

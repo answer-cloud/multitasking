@@ -593,6 +593,9 @@ $tick-centre: calc(#{$handle-room} + #{$checkbox} / 2) calc(var(--space-3) + var
   &:empty { display: none; }
 }
 
+// Clear of the iOS app's tab bar rather than behind it — see .toasts.
+.is-native .cheer { bottom: var(--space-9); }
+
 // --- Confetti ----------------------------------------------------------------------
 
 .confetti {

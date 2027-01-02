@@ -19,6 +19,11 @@
   margin-bottom: var(--space-2);
 }
 
+// The iOS app's navigation bar already says which form this is, and a phone
+// has no height to spend on centring it.
+.is-native .auth { padding-block: var(--space-5); }
+.is-native .auth__title { display: none; }
+
 .auth__subtitle {
   color: var(--ink-secondary);
   margin-bottom: var(--space-6);

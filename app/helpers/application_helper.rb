@@ -8,7 +8,14 @@ module ApplicationHelper
 
   # Sign in with Google is on when a Google OAuth client is configured and off
   # otherwise; the button is the only thing that asks.
-  def google_sign_in_enabled? = Rails.configuration.x.google_client_id.present?
+  #
+  # Off in the iOS app whatever is configured. Google refuses to sign anybody
+  # in from a web view inside an app, so the button there would lead to an
+  # error page of Google's — do not take this out without giving the app a
+  # way to sign in through the system browser first.
+  def google_sign_in_enabled?
+    Rails.configuration.x.google_client_id.present? && !hotwire_native_app?
+  end
 
   # Maps a subscription status to a badge variant, so status colour is decided
   # in one place rather than in each view that happens to render one.
@@ -53,6 +60,14 @@ module ApplicationHelper
   # a later read of team.subscription would return the blank record.
   def billing_subject_for(team)
     team.subscription || Subscription.new(team_id: team.id)
+  end
+
+  # Whether a page shows the way to billing. The policy says who may see it;
+  # this adds where. Nothing is sold inside the iOS app — Apple lets an app go
+  # with a service paid for on the web only while the app itself takes no
+  # money — so there the link is left out for everybody.
+  def billing_link?(team)
+    policy(billing_subject_for(team)).show? && !hotwire_native_app?
   end
 
   # A rich text field, sanitised on the way out. The one way editor HTML reaches

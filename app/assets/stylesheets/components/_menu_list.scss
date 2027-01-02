@@ -1,0 +1,50 @@
+@use "../abstracts/mixins" as *;
+
+// The menu as a page: what the iOS app's Menu tab shows where the web has the
+// masthead's dropdown. The same rows, grown to the size of a thumb — each one
+// a card of its own, the way a task is.
+
+.menu-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+// button_to wraps its button in a form, which must not become the grid item.
+.menu-list form { display: contents; }
+
+.menu-list__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background-color: var(--paper-card);
+  color: var(--ink);
+  font-size: var(--text-base);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover { color: var(--ink); }
+  &:focus-visible { @include focus-ring; }
+}
+
+.menu-list__item--danger { color: var(--critical); }
+.menu-list__item--danger:hover { color: var(--critical); }
+
+.menu-list__label {
+  @include label;
+  display: block;
+  padding: 0 var(--space-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// A gap rather than a line: the cards already keep themselves apart.
+.menu-list__divider {
+  height: 0;
+  margin: var(--space-3) 0 0;
+  border: 0;
+}

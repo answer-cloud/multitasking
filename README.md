@@ -186,6 +186,16 @@ GDPR problem.
 
 Email uses the same system sans, so it needs no font either.
 
+## The iOS app
+
+`ios/` holds a [Hotwire Native](https://native.hotwired.dev) app: a tab bar and
+navigation drawn by iOS, around these same pages in a web view. It has no API
+of its own — a page built for the web is already a screen in the app.
+
+Open `ios/Done.xcodeproj` in Xcode and press Run with the Rails server up.
+[ios/README.md](ios/README.md) covers the rest; SKILL.md §4 covers what the
+server does differently for it.
+
 ## Billing
 
 Billing belongs to the **team**, never to a user. Subscriptions are **per seat**:

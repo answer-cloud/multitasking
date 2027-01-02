@@ -1,0 +1,7 @@
+<% content_for :title, "Menu" %>
+
+<%= page_title "Menu" %>
+
+<nav class="menu-list" aria-label="Menu">
+  <%= render "shared/menu_items", block: "menu-list", primary: false %>
+</nav>

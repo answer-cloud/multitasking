@@ -1,0 +1,37 @@
+{
+  "settings": {},
+  "rules": [
+    {
+      "patterns": ["/new$", "/edit$"],
+      "properties": {
+        "context": "modal",
+        "pull_to_refresh_enabled": false
+      },
+      "comment": "A form comes up as a sheet, and goes away when it is sent."
+    },
+    {
+      "patterns": ["^/teams/[^/]+/edit$"],
+      "properties": {
+        "context": "default",
+        "pull_to_refresh_enabled": true
+      },
+      "comment": "Team settings is a place with its own tabs, not a form to fill in and leave, so it stays on the stack."
+    },
+    {
+      "patterns": ["^/users/sign_in", "^/users/sign_up", "^/users/password", "^/users$"],
+      "properties": {
+        "audience": "signed_out",
+        "context": "default",
+        "pull_to_refresh_enabled": false
+      },
+      "comment": "The front door. Landing on one of these from a tab means nobody is signed in any more. See SceneDelegate."
+    },
+    {
+      "patterns": ["^/$", "^/terms$", "^/privacy$"],
+      "properties": {
+        "audience": "anyone"
+      },
+      "comment": "Pages that open on either side of the front door without changing which side is showing."
+    }
+  ]
+}
