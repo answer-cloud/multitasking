@@ -7,6 +7,7 @@ class ApplicationController < ActionController::Base
   include SetsTimeZone
   include Impersonation
   include TeamResolution
+  include RegistersPushDevice
   include Pagination
 
   # Only modern browsers. Keeps the CSS and JS free of legacy fallbacks.

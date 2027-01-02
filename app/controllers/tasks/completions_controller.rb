@@ -6,12 +6,21 @@ module Tasks
   # A singular resource under the task rather than a `done` flag on update, so
   # the request says what happened. Both actions set absolute state, so a
   # double-click or a retried request lands in the same place.
+  #
+  # The answer redraws the screen that asked. Every other open copy of the
+  # list — the same person's phone, a colleague looking on — hears by
+  # broadcast, the way it hears about an agent's ping (Task#broadcast_arrival).
+  # The screen that asked hears it too, and nothing moves there: each of these
+  # lands where the answer already put it.
   class CompletionsController < ApplicationController
     before_action :set_task
 
     def create
       authorize @task, :complete?
-      @task.complete! unless @task.done?
+      unless @task.done?
+        @task.complete!
+        broadcast_done
+      end
 
       respond_to do |format|
         format.turbo_stream { load_jar }
@@ -21,7 +30,10 @@ module Tasks
 
     def destroy
       authorize @task, :complete?
-      @task.reopen! if @task.done?
+      if @task.done?
+        @task.reopen!
+        broadcast_reopened
+      end
 
       respond_to do |format|
         format.turbo_stream { load_jar }
@@ -41,6 +53,31 @@ module Tasks
       list = policy_scope(current_team.tasks).assigned_to(@task.assignee)
       @done_today = list.done_today.recently_done.includes(project: :latest_linked_task)
       @tally = list.done_tally
+    end
+
+    # One row each way, not the whole done list the answer sends: a list is
+    # drawn for whoever asked, and a broadcast has nobody to ask.
+    def broadcast_done
+      broadcast do |streams|
+        streams.broadcast_remove_to(*@task.stream, target: @task)
+        streams.broadcast_prepend_to(*@task.stream, target: "done_today", partial: "tasks/done_task", locals: { task: @task })
+      end
+    end
+
+    def broadcast_reopened
+      broadcast do |streams|
+        streams.broadcast_remove_to(*@task.stream, target: helpers.dom_id(@task, :done))
+        streams.broadcast_prepend_to(*@task.stream, target: helpers.task_list_id(@task), partial: "tasks/task", locals: { task: @task })
+      end
+    end
+
+    # Nobody's task is on no list, so there is nobody to tell.
+    def broadcast
+      return if @task.assignee.nil?
+
+      yield Turbo::StreamsChannel
+      Turbo::StreamsChannel.broadcast_update_to(*@task.stream, targets: helpers.done_count_selector(@task.assignee),
+                                                               html: @task.assignee_tally.to_s)
     end
   end
 end

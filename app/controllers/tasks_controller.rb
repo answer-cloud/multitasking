@@ -44,7 +44,7 @@ class TasksController < ApplicationController
     authorize @task
     @task = add_from_slack(@task) || @task
 
-    if @task.persisted? || @task.save
+    if @task.persisted? || save_and_tell(@task)
       respond_to do |format|
         format.turbo_stream
         format.html { redirect_to list_path, notice: "Added." }
@@ -131,6 +131,16 @@ class TasksController < ApplicationController
     pinged = tasks.pinged_in(during).includes(task: { project: :latest_linked_task }).map { |ping| [ ping.created_at, ping.task ] }
 
     (finished + pinged).sort_by(&:first).group_by { |at, _| at.to_date }.transform_values { |counted| counted.map(&:last) }
+  end
+
+  # A task put on a colleague's list is news to their phone. One that came in
+  # from Slack is saved already, and was announced on its way in
+  # (Task#broadcast_arrival).
+  def save_and_tell(task)
+    return false unless task.save
+
+    Push::TaskArrivalJob.announce(task)
+    true
   end
 
   def build_quick_add_task

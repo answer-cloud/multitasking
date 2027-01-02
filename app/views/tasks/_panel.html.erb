@@ -1,7 +1,7 @@
 <%# What an open row shows under its title. Fetched by the row's frame, so %>
 <%# there is always somebody signed in to ask the policy about. %>
 <div class="checklist__panel">
-  <% if task.link %>
+  <% if openable?(task) %>
     <p class="checklist__open"><%= open_link(task) %></p>
   <% end %>
 
@@ -10,7 +10,9 @@
   <% end %>
 
   <%# A task that is already an agent's conversation opens that instead. %>
-  <% unless task.app_link? %>
+  <%# The iOS app has no agent to hand it to, and the button would still mark %>
+  <%# the task as handed over. %>
+  <% if desktop_agents? && !task.app_link? %>
     <div class="checklist__actions">
       <% Task::AGENTS.each do |agent| %>
         <%= hand_off_button(task, agent) %>

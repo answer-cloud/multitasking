@@ -23,7 +23,7 @@
       <p class="muted">No notes.</p>
     <% end %>
 
-    <% if @task.link %>
+    <% if openable?(@task) %>
       <p><%= open_link(@task, "Open where this came from ↗", css: "btn") %></p>
     <% end %>
   </div>

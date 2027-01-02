@@ -3,7 +3,9 @@
 <%# handles the rest. %>
 <%= form_with model: task, id: "quick_add", class: "quick-add",
       data: { controller: "quick-add",
-              action: "turbo:submit-end->quick-add#reset keydown@document->quick-add#shortcut" } do |form| %>
+              action: "turbo:submit-end->quick-add#reset keydown@document->quick-add#shortcut",
+              quick_add_listening_value: ("Listening… tap the microphone again to add it." if hotwire_native_app?),
+              quick_add_blocked_value: ("The microphone is blocked. Allow it for #{app_name} in Settings, then try again." if hotwire_native_app?) } do |form| %>
   <div class="quick-add__row">
     <%= form.hidden_field :source, value: "typed", data: { quick_add_target: "source" } %>
     <%# Whose list the box sits on. Left out on your own: a task is yours unless it says otherwise. %>

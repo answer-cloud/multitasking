@@ -56,6 +56,8 @@ class User < ApplicationRecord
   has_many :slack_connections, dependent: :destroy
   # The apps that may ask what this person got done. See McpController.
   has_many :oauth_grants, dependent: :destroy
+  # The phones the iOS app is signed in on. See PushDevice.
+  has_many :push_devices, dependent: :delete_all
   has_many :performed_impersonations, class_name: "ImpersonationEvent",
                                       foreign_key: :admin_id, dependent: :destroy,
                                       inverse_of: :admin

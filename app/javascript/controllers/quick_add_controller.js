@@ -21,6 +21,10 @@ import { Controller } from "@hotwired/stimulus"
 //     <button type="button" hidden data-quick-add-target="mic" data-action="quick-add#listen">Mic</button>
 //   </form>
 //
+// The two things it says about the microphone name a shortcut and an address
+// bar. A screen with neither, like the iOS app, passes its own words as
+// data-quick-add-listening-value and data-quick-add-blocked-value.
+//
 // Voice uses the browser's own speech recognition, so nothing is recorded or
 // sent anywhere by this app. Browsers without it never see the microphone.
 //
@@ -31,6 +35,10 @@ const SILENCE_MS = 2500
 
 export default class extends Controller {
   static targets = ["input", "source", "mic", "hint"]
+  static values = {
+    listening: { type: String, default: "Listening… press the shortcut again to add it, or Esc to cancel." },
+    blocked: { type: String, default: "The microphone is blocked. Allow it in the address bar, then try again." }
+  }
 
   connect() {
     this.Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -75,14 +83,14 @@ export default class extends Controller {
       this.waitForSilence()
     }
     recognition.onerror = (error) => {
-      if (error.error === "not-allowed") this.hintTarget.textContent = "The microphone is blocked. Allow it in the address bar, then try again."
+      if (error.error === "not-allowed") this.hintTarget.textContent = this.blockedValue
     }
     recognition.onend = () => this.heard()
 
     this.recognition = recognition
     this.cancelled = false
     this.hintHTML = this.hintTarget.innerHTML
-    this.hintTarget.textContent = "Listening… press the shortcut again to add it, or Esc to cancel."
+    this.hintTarget.textContent = this.listeningValue
     this.inputTarget.value = ""
     this.inputTarget.placeholder = "Listening…"
     this.micTarget.classList.add("is-listening")

@@ -1,0 +1,17 @@
+<%# What the iOS app shows where a browser shows the setup steps. Nothing here %>
+<%# copies a command or drags a bookmark: there is no terminal to paste into. %>
+<div class="setup">
+  <section class="setup__step" aria-labelledby="computer_heading">
+    <h2 id="computer_heading">Set up on your computer</h2>
+    <p class="muted">An agent is connected from the machine it runs on. Open <strong><%= request.host %></strong> there, sign in, and choose Connect agents from the menu.</p>
+    <p class="setup__note">Nothing to do on this phone. Once an agent is connected, its tasks land here too.</p>
+  </section>
+
+  <% if @slack %>
+    <section class="setup__step" aria-labelledby="slack_heading">
+      <h3 id="slack_heading">Slack</h3>
+      <p class="muted">Connected to <%= @slack.slack_team_name.presence || "your Slack" %>. React to any message with 📌 <code>:<%= SlackConnection::EMOJI %>:</code> and it lands on your list.</p>
+      <p><%= button_to "Disconnect Slack", slack_connection_path, method: :delete, class: "btn btn--sm btn--ghost" %></p>
+    </section>
+  <% end %>
+</div>

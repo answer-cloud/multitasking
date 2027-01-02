@@ -152,7 +152,7 @@ module TasksHelper
   # project, instead. It gets no target: there is no page to open, and a new
   # tab would be left blank.
   def open_link(task, label = nil, css: "btn-link", **options)
-    return if task.link.nil?
+    return unless openable?(task)
     return link_to(label || "Open in #{task.app_name} ↗", task.link, class: css, **options) if task.app_link?
 
     link_to label || "Open ↗", task.link, class: css, target: "_blank", rel: "noopener noreferrer", **options
@@ -193,6 +193,17 @@ module TasksHelper
   def source_badge(task)
     tag.span(task.with_agent? ? "With #{task.handed_to_name}" : task.source_label, class: "source")
   end
+
+  # Whether this screen can open the agents' desktop apps. They live on a
+  # computer, and a phone has nothing to hand their links to, so the iOS app
+  # shows none of the buttons that need them. Only a page somebody asked for
+  # can know: a row sent by broadcast is rendered once for every screen, and
+  # components/_project_tag.scss covers the one app link such a row carries.
+  def desktop_agents? = !hotwire_native_app?
+
+  # A task whose link this screen can follow: any web link, and an agent's
+  # conversation only where the agent's app is.
+  def openable?(task) = task.link.present? && (desktop_agents? || !task.app_link?)
 
   # Starts a new Claude, Codex or Antigravity session on the task. A real form
   # posted without Turbo: see Tasks::HandoffsController for why.

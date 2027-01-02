@@ -60,6 +60,15 @@ gem "stripe", "~> 19.0"
 gem "anthropic", "~> 2.4"
 
 # ---------------------------------------------------------------------------
+# Push — notifications to the iOS app. Apple's push service speaks HTTP/2 and
+# nothing else, which Ruby's own Net::HTTP does not, so this is the one place a
+# second HTTP client earns its keep. jwt signs the token Apple asks for; it was
+# already here by way of the Google sign-in gems.
+# ---------------------------------------------------------------------------
+gem "httpx", "~> 1.4"
+gem "jwt", "~> 3.1"
+
+# ---------------------------------------------------------------------------
 # AWS — SES for mail, S3 for Active Storage.
 # Credentials come from the EC2 instance IAM role, never from static keys.
 # ---------------------------------------------------------------------------

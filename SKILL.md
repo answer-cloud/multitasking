@@ -254,6 +254,24 @@ ios_app_spec.rb` is the list:
 - **Nothing is sold in the app.** `billing_link?` hides the way to Stripe
   there. Apple allows an app to go with a service paid for on the web only
   while the app itself takes no money; do not add a link to checkout
+- **Nothing that needs a computer is offered on a phone.** The agents'
+  desktop apps are not there, so `desktop_agents?` leaves out the hand-off
+  buttons and `openable?` the links back to a conversation; Connect agents
+  says to set up on a computer. A new button that opens `claude://` or the
+  like goes behind the same two helpers
+
+**Notifications.** A task that lands on somebody's list is sent to their phone
+when it is news to them: an agent reporting in, or a colleague giving them
+something (`Task#news_to_owner?`). `Push::TaskArrivalJob.announce` queues the
+job, which sends through Apple with `Push::Apns`. Three things to keep:
+
+- The app does not post its push token. It leaves it in a cookie and
+  `RegistersPushDevice` claims it — see `PushDevice` for why. Do not add an
+  endpoint for it
+- A `PushDevice` belongs to a person, not a team. The job checks the person is
+  still on the task's team before it sends
+- Blank credentials mean off. Nothing may depend on a notification arriving:
+  the list is the record, and a phone is only told about it
 
 Which pages come up as sheets, and which belong to somebody signed out, is
 `ios/Done/path-configuration.json`. Setup is in [ios/README.md](ios/README.md).
@@ -356,7 +374,7 @@ Price ids come from credentials via `Plan#stripe_price_id`, never from
 
 | Goes in | What |
 |---|---|
-| **Rails credentials** | Stripe keys and webhook secret, Stripe price ids, Sentry DSN, the production app host, Google OAuth client (optional), Anthropic API key (optional) |
+| **Rails credentials** | Stripe keys and webhook secret, Stripe price ids, Sentry DSN, the production app host, Google OAuth client (optional), Anthropic API key (optional), Apple push key (optional) |
 | **Environment variables** | `DATABASE_URL`, `REDIS_URL`, ports, thread counts, AWS region and bucket |
 | **Nowhere** | AWS access keys |
 

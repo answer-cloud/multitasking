@@ -34,6 +34,10 @@ import { Controller } from "@hotwired/stimulus"
 // pointer settles on the row — or a finger or the keyboard lands on it — so
 // the panel is usually there by the time of the click.
 //
+// A tick made on another screen arrives as a stream and moves the count
+// without a word to this controller, so the next tick here counts on from the
+// number on screen.
+//
 // Everything visual respects prefers-reduced-motion; the sound has its own
 // switch and remembers it.
 const CHEERS = [
@@ -113,7 +117,7 @@ export default class extends Controller {
 
     const finale = this.remaining === 0
     if (finale) this.newFace()
-    this.countValue += 1
+    this.countValue = this.shown + 1
     this.chime(finale)
     this.burst(button, finale ? 90 : 28)
     this.cheer(finale ? "Inbox zero! ✦ Go do something fun." : MILESTONES[this.countValue] || pick(CHEERS))
@@ -132,7 +136,7 @@ export default class extends Controller {
     button.setAttribute("aria-checked", "false")
     button.form.requestSubmit()
 
-    this.countValue = Math.max(0, this.countValue - 1)
+    this.countValue = Math.max(0, this.shown - 1)
     this.boing()
     this.cheer("Back on the list. No judgement.")
     this.depart(item, this.fadeOut(item))
@@ -252,6 +256,12 @@ export default class extends Controller {
   // Across every list — the priority list and the rest.
   get remaining() {
     return this.listTargets.reduce((sum, list) => sum + list.querySelectorAll("[data-checklist-item]:not(.is-leaving)").length, 0)
+  }
+
+  // The number on screen, which is not always the one this controller last
+  // wrote: a tick on another screen moves it by stream.
+  get shown() {
+    return this.hasCountTarget ? Number(this.countTarget.textContent) || 0 : this.countValue
   }
 
   get calm() {

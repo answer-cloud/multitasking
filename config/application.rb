@@ -104,5 +104,15 @@ module Multitasking
     config.x.slack_client_id      = credentials.dig(:slack, :client_id).then { |id| id if id.is_a?(String) }
     config.x.slack_client_secret  = credentials.dig(:slack, :client_secret)
     config.x.slack_signing_secret = credentials.dig(:slack, :signing_secret)
+
+    # Push notifications to the iOS app, through Apple's push service.
+    # Optional — blank means off: devices still register and nothing is sent.
+    # The key is the text of the .p8 file from the Apple Developer account,
+    # the key id names it, and the team id names the account. The topic is the
+    # app's bundle id. See Push::Apns and README.md.
+    config.x.apns_key     = credentials.dig(:apns, :key)
+    config.x.apns_key_id  = credentials.dig(:apns, :key_id)
+    config.x.apns_team_id = credentials.dig(:apns, :team_id)
+    config.x.apns_topic   = ENV.fetch("APNS_TOPIC", "site.ansr.done")
   end
 end
