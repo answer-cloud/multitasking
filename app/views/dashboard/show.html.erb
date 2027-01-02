@@ -5,6 +5,8 @@
 <% content_for :title, list_title(@person) %>
 
 <%= turbo_stream_from current_team, @person, :tasks %>
+<%# Tasks in a project kept to admins come down a stream of their own. See Task#stream. %>
+<%= turbo_stream_from current_team, @person, :tasks, :admins if current_membership.admin_or_above? %>
 
 <div class="today"
      data-controller="checklist hidden-projects"

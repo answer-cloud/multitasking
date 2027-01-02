@@ -296,8 +296,10 @@ class Task < ApplicationRecord
   end
 
   # The stream an open copy of its assignee's list listens to. One per
-  # person, so a task never shows up on a list it is not on.
-  def stream = [ team, assignee, :tasks ]
+  # person, so a task never shows up on a list it is not on — and a second
+  # for a task in a project kept to admins, which only an admin's copy of the
+  # list listens to. A broadcast has no policy scope to keep it off the rest.
+  def stream = [ team, assignee, :tasks, *(:admins if project&.admin_only?) ]
 
   # Whose list it is on, as the form's picker says it: a person's id, or an
   # invitation's. See TasksController#owner_attributes.
