@@ -50,3 +50,9 @@
 
 # The static home page, built by script/build-site
 /site/dist
+
+# The iOS app: Xcode's per-person state, build output, and the file that
+# points a debug build at a port other than 3000.
+/ios/**/xcuserdata
+/ios/build
+/ios/Config/Local.xcconfig

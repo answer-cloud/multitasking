@@ -1,0 +1,52 @@
+<%# The menu's rows, for the two places that show them: the masthead's dropdown %>
+<%# on the web, and the page behind the iOS app's Menu tab. `block` is the class %>
+<%# the rows are named under. The app's tab bar already holds the four places %>
+<%# people go most, so its page passes primary: false and leaves them out. %>
+<% if primary %>
+  <%= link_to "To do", dashboard_path, class: "#{block}__item",
+        "aria-current": current_page?(dashboard_path) ? "page" : nil %>
+  <%= link_to "Team", people_path, class: "#{block}__item",
+        "aria-current": controller_name == "people" ? "page" : nil %>
+<% end %>
+<%= link_to "Usage", usage_path, class: "#{block}__item",
+      "aria-current": controller_name == "usage" ? "page" : nil %>
+<% if primary %>
+  <%= link_to "Done pile", tasks_path, class: "#{block}__item",
+        "aria-current": controller_name == "tasks" ? "page" : nil %>
+  <%= link_to "Projects", projects_path, class: "#{block}__item",
+        "aria-current": controller_name == "projects" ? "page" : nil %>
+<% end %>
+<%= link_to "Connect agents", connection_path, class: "#{block}__item",
+      "aria-current": controller_name == "connections" ? "page" : nil %>
+
+<% if current_team %>
+  <hr class="<%= block %>__divider">
+  <span class="<%= block %>__label"><%= current_team.name %></span>
+
+  <%= link_to "Members", team_members_path(current_team), class: "#{block}__item" %>
+  <% if policy(current_team).update? %>
+    <%= link_to "Team settings", edit_team_path(current_team), class: "#{block}__item" %>
+  <% end %>
+  <% if billing_link?(current_team) %>
+    <%= link_to "Billing", billing_subscription_path, class: "#{block}__item" %>
+  <% end %>
+
+  <%# A whole-page post on the web. In the app it goes through Turbo, which is %>
+  <%# how the app hears a form went in and knows its other tabs are stale. %>
+  <% (available_teams - [current_team]).each do |team| %>
+    <%= button_to "Switch to #{team.name}", team_switch_path(team),
+          class: "#{block}__item", form: { data: { turbo: hotwire_native_app? } } %>
+  <% end %>
+  <%= link_to "New team", new_team_path, class: "#{block}__item" %>
+<% end %>
+
+<hr class="<%= block %>__divider">
+<span class="<%= block %>__label"><%= Current.user.email %></span>
+<%= link_to "Account settings", account_path, class: "#{block}__item" %>
+
+<% if Current.true_user&.admin? && !Current.impersonating? %>
+  <%= link_to "Platform admin", admin_root_path, class: "#{block}__item" %>
+<% end %>
+
+<%= button_to "Sign out", destroy_user_session_path, method: :delete,
+      class: "#{block}__item #{block}__item--danger" %>

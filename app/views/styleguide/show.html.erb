@@ -1169,6 +1169,27 @@
   </div>
 
   <div class="sg-spec">
+    <nav class="menu-list" aria-label="Menu, as the iOS app shows it">
+      <a class="menu-list__item" href="#surfaces">Usage</a>
+      <a class="menu-list__item" href="#surfaces">Connect agents</a>
+      <hr class="menu-list__divider">
+      <span class="menu-list__label">Acme</span>
+      <a class="menu-list__item" href="#surfaces">Members</a>
+      <hr class="menu-list__divider">
+      <a class="menu-list__item menu-list__item--danger" href="#surfaces">Sign out</a>
+    </nav>
+    <div>
+      <span class="sg-spec__class">.menu-list<br>.menu-list__item<br>.menu-list__label</span>
+      <p class="sg-spec__note">
+        The same menu as a page, for the iOS app, whose tab bar stands where
+        the masthead would be. Each row is a card the size of a thumb, the way
+        a task is. Both menus render <code>shared/_menu_items</code>, so a row
+        added to one is in the other.
+      </p>
+    </div>
+  </div>
+
+  <div class="sg-spec">
     <div>
       <hr class="rule">
       <p class="quiet" style="font-size: var(--text-xs);">.rule — a hairline between sections</p>

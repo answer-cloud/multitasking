@@ -54,6 +54,9 @@ Rails.application.routes.draw do
   # How much of their agents' weekly limits each person has used.
   get "usage", to: "usage#index", as: :usage
 
+  # The masthead's menu as a page, for the iOS app's last tab.
+  resource :menu, only: :show
+
   # The page that sets up the hooks, and rotates the inbox token they use.
   resource :connection, only: %i[show update]
 

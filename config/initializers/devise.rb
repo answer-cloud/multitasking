@@ -302,6 +302,12 @@ Devise.setup do |config|
   #   manager.default_strategies(scope: :user).unshift :some_external_strategy
   # end
 
+  # A lambda, so the class is looked up when a request fails rather than when
+  # this file loads — it is autoloaded, and reloaded in development.
+  config.warden do |manager|
+    manager.failure_app = ->(env) { AuthenticationFailure.call(env) }
+  end
+
   # ==> Mountable engine configurations
   # When using Devise inside an engine, let's call it `MyEngine`, and this engine
   # is mountable, there are some extra configurations to be taken into account.

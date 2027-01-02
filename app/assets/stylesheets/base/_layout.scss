@@ -104,6 +104,14 @@
 }
 
 .page-header__text { max-width: var(--measure); }
+
+// The iOS app prints the page's title in its own navigation bar, directly
+// above where this would be. Saying it twice helps nobody.
+.is-native .page-header h1 { display: none; }
+
+// And a header that held nothing but its title is then an empty box with a
+// rule under it.
+.is-native .page-header:not(:has(.eyebrow, .page-header__description, .button-row)) { display: none; }
 .page-header__description {
   margin-top: var(--space-3);
   color: var(--ink-secondary);

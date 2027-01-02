@@ -70,6 +70,14 @@
 
 // Toast stack — flashes rendered over the page and dismissed by the flash
 // Stimulus controller.
+// The iOS app's tab bar floats over the bottom of the page, which is where a
+// toast rises from, so there it stops short of the bar.
+//
+// A fixed clearance, not env(safe-area-inset-bottom): the page only learns
+// the safe area with viewport-fit=cover, and with that the web view stops
+// keeping the page out from under the navigation bar as well.
+.is-native .toasts { padding-bottom: var(--space-9); }
+
 .toasts {
   position: fixed;
   z-index: 60;

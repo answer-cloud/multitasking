@@ -15,15 +15,17 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body>
+  <%# The iOS app draws its own navigation bar and tab bar around the page, %>
+  <%# so there the masthead and the footer stay out of it. %>
+  <body class="<%= "is-native" if hotwire_native_app? %>">
     <%= render "shared/impersonation_banner" %>
-    <%= render "shared/masthead" %>
+    <%= render "shared/masthead" unless hotwire_native_app? %>
 
     <main class="container page" id="main">
       <%= yield %>
     </main>
 
-    <%= render "shared/footer" %>
+    <%= render "shared/footer" unless hotwire_native_app? %>
 
     <%# Fixed overlays are direct children of body. Nesting them inside the %>
     <%# padded .container makes their positioning depend on page layout. %>

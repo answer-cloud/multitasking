@@ -22,6 +22,18 @@
         "site/dist"
       ],
       "port": 4173
+    },
+    {
+      "name": "done-3005",
+      "runtimeExecutable": "bin/rails",
+      "runtimeArgs": [
+        "server",
+        "-p",
+        "3005",
+        "--pid",
+        "tmp/pids/server-3005.pid"
+      ],
+      "port": 3005
     }
   ]
 }

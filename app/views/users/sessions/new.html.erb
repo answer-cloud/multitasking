@@ -21,7 +21,11 @@
         <%= f.password_field :password, autocomplete: "current-password", class: "input" %>
       </div>
 
-      <% if devise_mapping.rememberable? %>
+      <%# An app has no window to close at the end of the day, so it stays %>
+      <%# signed in without asking. %>
+      <% if hotwire_native_app? %>
+        <%= f.hidden_field :remember_me, value: "1" %>
+      <% elsif devise_mapping.rememberable? %>
         <div class="field">
           <label class="choice">
             <%= f.check_box :remember_me, class: "choice__control" %>
