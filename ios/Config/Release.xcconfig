@@ -1,3 +1,16 @@
 // Where a release build looks for Done: production.
 DONE_SCHEME = https
 DONE_HOST = done.ansr.site
+
+// What the app is signed to be allowed: notifications, and nothing else.
+DONE_ENTITLEMENTS = Config/Done.entitlements
+
+// Who signs the app is each person's own business. Put DEVELOPMENT_TEAM in a
+// Signing.xcconfig beside this file; it is not checked in. A free Apple team
+// cannot sign for notifications, so such a team also says, for builds that go
+// on a phone:
+//
+//   DONE_ENTITLEMENTS[sdk=iphoneos*] =
+//
+// The app then runs as it is, without them.
+#include? "Signing.xcconfig"

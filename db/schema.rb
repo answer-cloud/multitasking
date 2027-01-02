@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -161,6 +161,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
     t.index ["team_id", "directory"], name: "index_projects_on_team_id_and_directory", unique: true, where: "(directory IS NOT NULL)"
     t.index ["team_id", "name"], name: "index_projects_on_team_id_and_name"
     t.index ["team_id"], name: "index_projects_on_team_id"
+  end
+
+  create_table "push_devices", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token", null: false
+    t.string "environment", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_push_devices_on_token", unique: true
+    t.index ["user_id"], name: "index_push_devices_on_user_id"
   end
 
   create_table "slack_connections", force: :cascade do |t|
@@ -319,6 +329,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
   add_foreign_key "oauth_grants", "users"
   add_foreign_key "projects", "teams"
   add_foreign_key "projects", "users", column: "created_by_id"
+  add_foreign_key "push_devices", "users"
   add_foreign_key "slack_connections", "teams"
   add_foreign_key "slack_connections", "users"
   add_foreign_key "subscriptions", "teams"

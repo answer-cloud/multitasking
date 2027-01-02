@@ -10,6 +10,9 @@ abort("The Rails environment is running in production mode!") if Rails.env.produ
 require "rspec/rails"
 require "capybara/rspec"
 require "webmock/rspec"
+# HTTPX opens its own sockets, so WebMock only sees it once this is loaded.
+# Without it a spec could reach Apple's push service and nothing would say so.
+require "httpx/adapters/webmock"
 
 # Every request to the outside world must be explicitly stubbed. A spec that
 # accidentally calls Stripe should fail loudly, not quietly hit the network.

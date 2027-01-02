@@ -170,4 +170,185 @@ RSpec.describe "The iOS app" do
       expect(response.body).not_to include(stranger.team.name)
     end
   end
+
+  # The agents' desktop apps are on a computer. A button that opens one does
+  # nothing on a phone, or worse: handing a task over marks it as the agent's
+  # when no agent ever heard of it.
+  describe "what only a computer can do" do
+    let(:tenant) { create_tenant }
+    let(:project) { create(:project, team: tenant.team, name: "storefront") }
+    let!(:task) { create(:task, team: tenant.team, assignee: tenant.member, created_by: tenant.member, title: "Fix the login bug") }
+    let!(:session_task) do
+      create(:task, team: tenant.team, assignee: tenant.member, created_by: tenant.member, project: project,
+                    title: "Review Claude: Fix the navbar", source: "claude", external_id: "session-1",
+                    url: "claude://code/continue?session=local_abc123")
+    end
+
+    before { sign_in tenant.member }
+
+    it "leaves the hand-off buttons out of a task's panel in the app" do
+      get task_panel_path(task), headers: ios
+
+      expect(response.body).not_to include("Complete on")
+      expect(response.body).to include("Edit")
+    end
+
+    it "keeps them for a browser" do
+      get task_panel_path(task)
+
+      expect(response.body).to include("Complete on Claude", "Complete on Codex")
+    end
+
+    it "leaves out the way back to an agent's conversation, in the panel and on the task's page" do
+      get task_panel_path(session_task), headers: ios
+      panel = response.body
+      get task_path(session_task), headers: ios
+
+      expect(panel).not_to include("claude://")
+      expect(response.body).not_to include("claude://")
+    end
+
+    it "keeps a link to the web, which a phone can open" do
+      task.update!(url: "https://example.com/thread")
+
+      get task_panel_path(task), headers: ios
+
+      expect(Nokogiri::HTML(response.body).at_css("a[href='https://example.com/thread']")).to be_present
+    end
+
+    it "shows a project whose work is in an agent's app as a label, not a link to it" do
+      get dashboard_path, headers: ios
+
+      tag = Nokogiri::HTML(response.body).at_css(".project-tag")
+      expect(tag.name).to eq("span")
+      expect(tag.text).to eq("storefront")
+      expect(response.body).not_to include("claude://")
+    end
+
+    it "keeps that link for a browser" do
+      get dashboard_path
+
+      expect(Nokogiri::HTML(response.body).at_css("a.project-tag")["href"]).to eq("claude://code/continue?session=local_abc123")
+    end
+
+    it "says to connect agents from a computer, and shows no command to run on a phone" do
+      get connection_path, headers: ios
+
+      expect(response.body).to include("Set up on your computer")
+      expect(response.body).not_to include("curl", "bookmarks bar", "Connect Slack")
+    end
+
+    it "keeps the two panels that work anywhere: a new token, and the apps to disconnect" do
+      get connection_path, headers: ios
+
+      expect(response.body).to include("Make a new token", "Connected apps")
+    end
+
+    it "keeps the setup steps for a browser" do
+      get connection_path
+
+      expect(response.body).to include("1. Install the hook", "curl -fsSL")
+      expect(response.body).not_to include("Set up on your computer")
+    end
+
+    it "tells the quick-add box what to say where there is no keyboard shortcut" do
+      get dashboard_path, headers: ios
+
+      form = Nokogiri::HTML(response.body).at_css("form#quick_add")
+      expect(form["data-quick-add-listening-value"]).to include("tap the microphone")
+      expect(form["data-quick-add-blocked-value"]).to include("Settings")
+    end
+
+    it "leaves the box its own words in a browser" do
+      get dashboard_path
+
+      expect(Nokogiri::HTML(response.body).at_css("form#quick_add")["data-quick-add-listening-value"]).to be_nil
+    end
+  end
+
+  # The app leaves its push token in a cookie and the next request claims it.
+  # See PushDevice for why it is a cookie and not a form.
+  describe "the phone to notify" do
+    let(:tenant) { create_tenant }
+    let(:token) { "ab12" * 16 }
+
+    # Into the cookie jar and not a Cookie header, which would replace the
+    # session's cookie along with it.
+    def with_phone(claim = "sandbox:#{token}")
+      cookies[:push_device] = claim
+      ios
+    end
+
+    it "belongs to whoever is signed in on it" do
+      sign_in tenant.member
+
+      get dashboard_path, headers: with_phone
+
+      expect(tenant.member.push_devices.pluck(:token, :environment)).to eq([ [ token, "sandbox" ] ])
+    end
+
+    it "is claimed once, however many pages are asked for" do
+      sign_in tenant.member
+
+      3.times { get dashboard_path, headers: with_phone }
+
+      expect(PushDevice.count).to eq(1)
+    end
+
+    it "is nobody's while nobody is signed in" do
+      get new_user_session_path, headers: with_phone
+
+      expect(PushDevice.count).to eq(0)
+    end
+
+    # The cookie is only the app's word. A browser has no phone to notify, and
+    # one that says it has is not believed.
+    it "is not taken from a browser that sends the same cookie" do
+      sign_in tenant.member
+
+      with_phone
+      get dashboard_path
+
+      expect(PushDevice.count).to eq(0)
+    end
+
+    it "is not made from a cookie that is not a token" do
+      sign_in tenant.member
+
+      [ "sandbox:not-hex", "staging:#{token}", token, "" ].each { |claim| get dashboard_path, headers: with_phone(claim) }
+
+      expect(PushDevice.count).to eq(0)
+    end
+
+    it "moves to the next person to sign in on it, so the last one stops hearing" do
+      create(:push_device, user: tenant.owner, token: token)
+      sign_in tenant.member
+
+      get dashboard_path, headers: with_phone
+
+      expect(tenant.owner.push_devices).to be_empty
+      expect(tenant.member.push_devices.pluck(:token)).to eq([ token ])
+    end
+
+    it "is forgotten when they sign out on it" do
+      sign_in tenant.member
+      get dashboard_path, headers: with_phone
+
+      delete destroy_user_session_path, headers: with_phone
+
+      expect(PushDevice.count).to eq(0)
+    end
+
+    # The phone is the admin's. Claimed while impersonating, it would get the
+    # other person's notifications.
+    it "is never claimed for somebody an admin is impersonating" do
+      admin = create(:user, :admin)
+      sign_in admin
+      post admin_impersonations_path, params: { user_id: tenant.member.id }
+
+      get dashboard_path, headers: with_phone
+
+      expect(tenant.member.push_devices).to be_empty
+    end
+  end
 end

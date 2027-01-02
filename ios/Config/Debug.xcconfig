@@ -9,3 +9,16 @@ DONE_HOST = localhost:3000
 // Running the server on another port? Put DONE_HOST = localhost:3005 in a
 // Local.xcconfig beside this file. It is not checked in.
 #include? "Local.xcconfig"
+
+// What the app is signed to be allowed: notifications, and nothing else.
+DONE_ENTITLEMENTS = Config/Done.entitlements
+
+// Who signs the app is each person's own business. Put DEVELOPMENT_TEAM in a
+// Signing.xcconfig beside this file; it is not checked in. A free Apple team
+// cannot sign for notifications, so such a team also says, for builds that go
+// on a phone:
+//
+//   DONE_ENTITLEMENTS[sdk=iphoneos*] =
+//
+// The app then runs as it is, without them.
+#include? "Signing.xcconfig"

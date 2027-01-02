@@ -196,6 +196,39 @@ Open `ios/Done.xcodeproj` in Xcode and press Run with the Rails server up.
 [ios/README.md](ios/README.md) covers the rest; SKILL.md §4 covers what the
 server does differently for it.
 
+### Notifications
+
+The app tells its owner when a task lands on their list that they did not put
+there: an agent finished a turn or needs them, or a colleague gave them
+something. Apple delivers these, and needs to know the server is allowed to
+ask. That takes a paid Apple Developer account, and it is **off until the key
+is in credentials** — devices still register, and nothing is sent.
+
+1. In the Apple Developer account, under Certificates, Identifiers & Profiles
+   → Keys, make a key with **Apple Push Notifications service** ticked.
+   Download its `.p8` file. Apple offers it once.
+2. Put it in credentials, for each environment that should send:
+
+   ```yaml
+   apns:
+     key_id: "ABC123DEFG"      # beside the key on the Keys page
+     team_id: "DEF456GHIJ"     # top right of the developer account
+     key: |
+       -----BEGIN PRIVATE KEY-----
+       …the whole .p8 file…
+       -----END PRIVATE KEY-----
+   ```
+
+   Quote the two ids: an id made only of digits is otherwise read as a number.
+3. Sign the app with the same team ([ios/README.md](ios/README.md)).
+
+One key serves both of Apple's push services. A build run from Xcode is sent
+to through the sandbox one and a build from TestFlight or the App Store
+through production; the app says which it is when it registers.
+
+The bundle id is the only other setting. It is `site.ansr.done`; set
+`APNS_TOPIC` if yours differs.
+
 ## Billing
 
 Billing belongs to the **team**, never to a user. Subscriptions are **per seat**:
@@ -337,7 +370,7 @@ The split is deliberate:
 
 | Goes in | What |
 |---|---|
-| **Rails credentials** (encrypted, committed) | Stripe keys, Stripe webhook secret, Stripe price ids, Sentry DSN, the production `app_host`, and — optionally — `google.{client_id,client_secret}`, `anthropic.api_key` and `slack.{client_id,client_secret,signing_secret}` |
+| **Rails credentials** (encrypted, committed) | Stripe keys, Stripe webhook secret, Stripe price ids, Sentry DSN, the production `app_host`, and — optionally — `google.{client_id,client_secret}`, `anthropic.api_key`, `slack.{client_id,client_secret,signing_secret}` and `apns.{key_id,team_id,key}` |
 | **Environment variables** (`.env.example`) | `DATABASE_URL`, `REDIS_URL`, ports, thread counts, AWS region and bucket |
 | **Nowhere** | AWS access keys — see below |
 

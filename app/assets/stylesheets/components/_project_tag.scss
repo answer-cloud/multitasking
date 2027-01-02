@@ -40,6 +40,12 @@ $dot: 0.625rem;
 // you point at it.
 a.project-tag:hover { color: var(--ink); text-decoration: underline; }
 
+// The iOS app cannot open an agent's desktop app, so there a tag that goes to
+// one is a label again. ProjectsHelper#project_link already leaves the link
+// out of a page the app asked for. This is for the row that reaches it by
+// broadcast, which is rendered once for every screen.
+.is-native a.project-tag:is([href^="claude:"], [href^="codex:"], [href^="antigravity:"]) { pointer-events: none; }
+
 .project-tag--sun       { --dot: var(--sun); }
 .project-tag--sky       { --dot: var(--sky); }
 .project-tag--pink      { --dot: var(--pink); }

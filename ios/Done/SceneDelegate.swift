@@ -20,6 +20,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var frontDoor: Navigator?
     private var isSwapping = false
 
+    /// Where a tapped notification wants to go, while there are no tabs to go
+    /// there in: the app is still starting, or nobody is signed in yet.
+    private var awaited: URL?
+
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
@@ -31,6 +35,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
 
+        Notifications.shared.onOpen = { [weak self] url in self?.open(url) }
         showFirstScreen()
     }
 
@@ -61,6 +66,33 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.tabs = tabs
         window?.rootViewController = tabs
         tabs.load(HotwireTab.all)
+
+        Notifications.shared.enable()
+        if let awaited { open(awaited) }
+    }
+
+    /// A notification was tapped. It names a page, and the page is shown in
+    /// the tab it belongs to: fresh, and with nothing left on top of it.
+    private func open(_ url: URL) {
+        guard let tabs else {
+            awaited = url
+            return
+        }
+        awaited = nil
+
+        let tab = tab(for: url) ?? HotwireTab.all[0]
+        guard let index = HotwireTab.all.firstIndex(of: tab), let navigator = tabs.navigator(for: tab) else { return }
+
+        // A sheet left open on the tab in front would sit over the new one.
+        tabs.activeNavigator.rootViewController.dismiss(animated: false)
+        tabs.selectedIndex = index
+
+        if navigator.rootViewController.viewControllers.isEmpty {
+            navigator.start()
+        } else {
+            navigator.clearAll()
+        }
+        if tab.url.path != url.path { navigator.route(url) }
     }
 
     private func showFrontDoor(at url: URL) {

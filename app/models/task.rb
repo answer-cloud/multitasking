@@ -235,6 +235,15 @@ class Task < ApplicationRecord
   # does, the inbox takes the task over and it is the agent's own.
   def with_agent? = handed_to.present? && external_id.nil?
 
+  # An agent's own session reporting in, which its hook marks with the
+  # session's id. Not a task somebody asked an agent to write down.
+  def agent_session? = external_id.present? && source.in?(AGENTS)
+
+  # Whether its owner would want their phone to say it has landed: an agent
+  # reporting in, or a task somebody else put there. Not one they just added
+  # themself — they were there.
+  def news_to_owner? = assignee.present? && (agent_session? || created_by_id != assignee_id)
+
   # Working on a task includes giving it to somebody else to do.
   def hand_to!(agent) = update!(handed_to: agent, handed_at: Time.current, last_activity_at: Time.current)
 
@@ -302,8 +311,13 @@ class Task < ApplicationRecord
   # priority list. For tasks that arrive from outside — the inbox, Slack —
   # where no request is there to answer with a stream of its own. Nobody's
   # task is on no list, so there is nothing to tell.
+  #
+  # The owner's phone hears too, when it is news to them: they may have no
+  # copy of the list open at all.
   def broadcast_arrival
     return if assignee.nil?
+
+    Push::TaskArrivalJob.announce(self)
 
     Turbo::StreamsChannel.broadcast_remove_to(*stream, target: self)
     Turbo::StreamsChannel.broadcast_remove_to(*stream, target: ActionView::RecordIdentifier.dom_id(self, :done))

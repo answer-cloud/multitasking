@@ -51,8 +51,9 @@
 # The static home page, built by script/build-site
 /site/dist
 
-# The iOS app: Xcode's per-person state, build output, and the file that
-# points a debug build at a port other than 3000.
+# The iOS app: Xcode's per-person state, build output, the file that points a
+# debug build at a port other than 3000, and the one that says who signs it.
 /ios/**/xcuserdata
 /ios/build
 /ios/Config/Local.xcconfig
+/ios/Config/Signing.xcconfig
